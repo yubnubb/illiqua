@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { uploadFileToPinata } from "@/lib/pinata";
 
 export async function GET() {
   try {
     const WIDTH = 6000;
     const HEIGHT = 4000;
-    const GRID_SIZE = 100; // Lighter grid for SVG
+    const GRID_SIZE = 100;
 
     const cellWidth = WIDTH / GRID_SIZE;
     const cellHeight = HEIGHT / GRID_SIZE;
@@ -27,32 +26,15 @@ export async function GET() {
       <text x="${WIDTH / 2}" y="${HEIGHT / 2 + 160}" font-family="monospace" font-size="40" fill="rgba(0,0,0,0.15)" text-anchor="middle">1,000,000 cells — 1000 x 1000 grid</text>
     </svg>`;
 
-    // Upload SVG directly to Pinata
-    const buffer = Buffer.from(svg, "utf-8");
-    const ipfsHash = await uploadFileToPinata(
-      buffer,
-      "ominous-ripples-placeholder.svg",
-      "image/svg+xml"
-    );
-
-    // Update artwork record in Supabase with IPFS hash
-    const { supabaseAdmin } = await import("@/lib/supabase");
-    await supabaseAdmin
-      .from("artwork")
-      .update({ ipfs_master_url: ipfsHash })
-      .eq("name", "Ominous Ripples");
-
-    return NextResponse.json({
-      success: true,
-      message: "Placeholder uploaded to IPFS",
-      ipfsHash,
-      ipfsUrl: `https://gateway.pinata.cloud/ipfs/${ipfsHash}`,
-      dimensions: `${WIDTH}x${HEIGHT}`,
-      aspectRatio: "3:2",
+    return new NextResponse(svg, {
+      status: 200,
+      headers: {
+        "Content-Type": "image/svg+xml",
+        "Cache-Control": "no-store",
+      },
     });
 
   } catch (error) {
-    console.error(error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed" },
       { status: 500 }
