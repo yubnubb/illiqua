@@ -21,7 +21,9 @@ const ILLIQUA_TAXON = 1337;
 
 // Connect to XRPL
 export async function getClient(): Promise<Client> {
-  const client = new Client(XRPL_NETWORK);
+  const client = new Client(XRPL_NETWORK, {
+    connectionTimeout: 10000,
+  });
   await client.connect();
   return client;
 }
