@@ -1,65 +1,140 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Illiqua — Own a piece of Ominous Ripples",
+  description:
+    "A signed Shepard Fairey original, tokenized on the XRP Ledger. One million certificates. One painting. One ledger.",
+};
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="relative flex h-screen w-full flex-col justify-between overflow-hidden bg-[#0a0a08] px-10 py-9">
+
+      {/* Ripple rings */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        {[200, 350, 500, 680, 860].map((size) => (
+          <div
+            key={size}
+            className="absolute rounded-full border border-white/[0.05]"
+            style={{
+              width: size,
+              height: size,
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Nav */}
+      <nav className="relative z-10 flex items-center justify-between">
+        <span
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase"
+        >
+          Illiqua
+        </span>
+        <span
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
+        >
+          Patina Protocol · XRPL
+        </span>
+      </nav>
+
+      {/* Hero */}
+      <div className="relative z-10 text-center">
+        <p
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="mb-7 text-[10px] tracking-[0.25em] text-white/28 uppercase"
+        >
+          Physical art · Fractional ownership · XRP Ledger
+        </p>
+
+        <h1
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          className="text-[58px] font-light leading-[1.05] tracking-[-0.01em] text-white/92"
+        >
+          Own a piece of
+          <br />
+          <em className="text-white/40 italic">Ominous Ripples</em>
+        </h1>
+
+        <p
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          className="mt-5 text-[17px] font-light tracking-[0.04em] text-white/35"
+        >
+          A signed Shepard Fairey original, tokenized.
+          <br />
+          One million certificates. One print. One ledger.
+        </p>
+
+        <div className="mt-9 flex items-center justify-center gap-4">
+          <button
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="rounded-[2px] bg-white/88 px-8 py-3 text-[11px] tracking-[0.2em] text-[#0a0a08] uppercase transition-colors hover:bg-white cursor-pointer"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Claim your piece
+          </button>
+          <button
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer"
           >
-            Documentation
-          </a>
+            Learn more
+          </button>
         </div>
-      </main>
-    </div>
+      </div>
+
+      {/* Footer */}
+      <div className="relative z-10 flex items-end justify-between">
+
+        {/* Stats */}
+        <div className="flex items-center">
+          {[
+            { num: "1,000,000", label: "Total certificates" },
+            { num: "1 XRP", label: "Per certificate" },
+            { num: "Ed. 388/500", label: "Signed original" },
+          ].map((stat, i) => (
+            <div key={stat.label} className="flex items-center">
+              {i > 0 && (
+                <div className="mx-8 h-10 w-px bg-white/8" />
+              )}
+              <div>
+                <div
+                  style={{ fontFamily: "'DM Mono', monospace" }}
+                  className="text-[18px] tracking-[-0.02em] text-white/75"
+                >
+                  {stat.num}
+                </div>
+                <div
+                  style={{ fontFamily: "'DM Mono', monospace" }}
+                  className="mt-1 text-[9px] tracking-[0.18em] text-white/22 uppercase"
+                >
+                  {stat.label}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Artwork credit */}
+        <div
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          className="text-right text-[13px] italic leading-relaxed text-white/20"
+        >
+          Ominous Ripples
+          <br />
+          Shepard Fairey, 2025
+          <br />
+          <span
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="not-italic text-[9px] tracking-[0.15em] uppercase border border-white/10 px-2 py-1 rounded-[2px] mt-1 inline-block"
+          >
+            Built on XRPL
+          </span>
+        </div>
+      </div>
+    </main>
   );
 }
