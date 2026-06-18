@@ -91,7 +91,7 @@ export async function GET() {
     const { error } = await supabaseAdmin
       .from("artwork")
       .update({
-        ipfs_master_url: artworkId,
+        arweave_master_url: artworkId,
         gallery_name: `gold_mask:${goldMaskId}`,
       })
       .eq("name", "Ominous Ripples");

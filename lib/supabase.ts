@@ -24,7 +24,7 @@ export type Cell = {
   owner_wallet: string | null;
   nft_id: string | null;
   minted_at: string | null;
-  ipfs_url: string | null;
+  arweave_url: string | null;
   created_at: string;
 };
 
@@ -46,7 +46,7 @@ export type Artwork = {
   edition_number: number;
   total_tokens: number;
   grid_size: number;
-  ipfs_master_url: string | null;
+  arweave_master_url: string | null;  
   gallery_name: string | null;
   gallery_location: string | null;
   appraised_value: number | null;
@@ -125,7 +125,7 @@ export async function createCell(
     grid_y: gridY,
     owner_wallet: walletAddress,
     nft_id: nftId,
-    ipfs_url: arweaveUrl,
+    arweave_url: arweaveUrl,
     minted_at: new Date().toISOString(),
   });
 
