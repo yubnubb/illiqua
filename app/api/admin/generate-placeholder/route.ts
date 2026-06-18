@@ -15,7 +15,7 @@ export async function GET() {
     const OFFSET_Y = (SCREEN_HEIGHT - ARTWORK_HEIGHT) / 2; // 60px top and bottom
 
     // Grid
-    const GRID_SIZE = 100;
+    const GRID_SIZE = 1000;
     const cellWidth = ARTWORK_WIDTH / GRID_SIZE;
     const cellHeight = ARTWORK_HEIGHT / GRID_SIZE;
 
