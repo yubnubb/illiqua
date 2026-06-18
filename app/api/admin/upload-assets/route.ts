@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
-import { uploadFileToPinata } from "@/lib/pinata";
-import { supabaseAdmin } from "@/lib/supabase";
+import { uploadToArweave, arweaveUrl } from "@/lib/arweave";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function GET() {
   try {
@@ -72,28 +72,27 @@ export async function GET() {
       ${gridLines}
     </svg>`;
 
-    // ── Step 3: Upload both to Pinata ─────────────────────────────────────
-    const [artworkHash, goldMaskHash] = await Promise.all([
-      uploadFileToPinata(
+    // ── Step 3: Upload both to Arweave permanently ────────────────────────
+    const [artworkId, goldMaskId] = await Promise.all([
+      uploadToArweave(
         Buffer.from(artworkSvg, "utf-8"),
-        "ominous-ripples-artwork.svg",
-        "image/svg+xml"
+        "image/svg+xml",
+        { "Asset-Type": "Artwork", "Artwork-Name": "Ominous-Ripples" }
       ),
-      uploadFileToPinata(
+      uploadToArweave(
         Buffer.from(goldMaskSvg, "utf-8"),
-        "ominous-ripples-gold-mask.svg",
-        "image/svg+xml"
+        "image/svg+xml",
+        { "Asset-Type": "Gold-Mask", "Artwork-Name": "Ominous-Ripples" }
       ),
     ]);
 
-    // ── Step 4: Save hashes to Supabase ───────────────────────────────────
+    // ── Step 4: Save Arweave IDs to Supabase ─────────────────────────────
+    const supabaseAdmin = getSupabaseAdmin();
     const { error } = await supabaseAdmin
       .from("artwork")
       .update({
-        ipfs_master_url: artworkHash,
-        // Store gold mask hash in gallery_name field temporarily
-        // We'll add a proper column later
-        gallery_name: `gold_mask:${goldMaskHash}`,
+        ipfs_master_url: artworkId,
+        gallery_name: `gold_mask:${goldMaskId}`,
       })
       .eq("name", "Ominous Ripples");
 
@@ -102,14 +101,14 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       artwork: {
-        ipfsHash: artworkHash,
-        ipfsUrl: `https://gateway.pinata.cloud/ipfs/${artworkHash}`,
+        arweaveId: artworkId,
+        arweaveUrl: arweaveUrl(artworkId),
       },
       goldMask: {
-        ipfsHash: goldMaskHash,
-        ipfsUrl: `https://gateway.pinata.cloud/ipfs/${goldMaskHash}`,
+        arweaveId: goldMaskId,
+        arweaveUrl: arweaveUrl(goldMaskId),
       },
-      message: "Both assets uploaded to IPFS and saved to Supabase",
+      message: "Both assets uploaded to Arweave permanently and saved to Supabase",
     });
 
   } catch (error) {

@@ -1,14 +1,19 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_KEY!;
+// Lazy clients — only initialised at runtime, never at build time
+export function getSupabase() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
 
-// Public client — safe for frontend use
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-// Admin client — server side only, never expose to frontend
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+export function getSupabaseAdmin() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_KEY!
+  );
+}
 
 // Types
 export type Cell = {
@@ -54,8 +59,8 @@ export type Certificate = {
   wallet_address: string;
   nft_token_id: string | null;
   xrpl_tx_hash: string | null;
-  metadata_ipfs_url: string | null;
-  image_ipfs_url: string | null;
+  metadata_arweave_url: string | null;
+  image_arweave_url: string | null;
   issued_at: string;
 };
 
@@ -69,23 +74,19 @@ export type Holder = {
   created_at: string;
 };
 
-// Helper — get next available cell
-export async function getNextAvailableCell(): Promise<Cell | null> {
-  const { data, error } = await supabaseAdmin
+// Helper — get next available cell number
+export async function getNextCellNumber(): Promise<number> {
+  const db = getSupabaseAdmin();
+  const { count } = await db
     .from("cells")
-    .select()
-    .is("owner_wallet", null)
-    .order("cell_number")
-    .limit(1)
-    .single();
-
-  if (error) return null;
-  return data as Cell;
+    .select("*", { count: "exact", head: true });
+  return (count ?? 0) + 1;
 }
 
 // Helper — get all cells owned by a wallet
 export async function getCellsByWallet(walletAddress: string): Promise<Cell[]> {
-  const { data, error } = await supabaseAdmin
+  const db = getSupabaseAdmin();
+  const { data, error } = await db
     .from("cells")
     .select()
     .eq("owner_wallet", walletAddress)
@@ -97,7 +98,8 @@ export async function getCellsByWallet(walletAddress: string): Promise<Cell[]> {
 
 // Helper — get total sold count
 export async function getTotalSold(): Promise<number> {
-  const { count, error } = await supabaseAdmin
+  const db = getSupabaseAdmin();
+  const { count, error } = await db
     .from("cells")
     .select("*", { count: "exact", head: true })
     .not("owner_wallet", "is", null);
@@ -106,36 +108,41 @@ export async function getTotalSold(): Promise<number> {
   return count ?? 0;
 }
 
-// Helper — assign cell to wallet after purchase
-export async function assignCell(
-  cellId: string,
+// Helper — create cell record on purchase
+export async function createCell(
+  cellNumber: number,
   walletAddress: string,
   nftId: string,
-  ipfsUrl: string
+  arweaveUrl: string
 ): Promise<boolean> {
-  const { error } = await supabaseAdmin
-    .from("cells")
-    .update({
-      owner_wallet: walletAddress,
-      nft_id: nftId,
-      ipfs_url: ipfsUrl,
-      minted_at: new Date().toISOString(),
-    })
-    .eq("id", cellId);
+  const db = getSupabaseAdmin();
+  const gridX = cellNumber % 1000;
+  const gridY = Math.floor(cellNumber / 1000);
+
+  const { error } = await db.from("cells").insert({
+    cell_number: cellNumber,
+    grid_x: gridX,
+    grid_y: gridY,
+    owner_wallet: walletAddress,
+    nft_id: nftId,
+    ipfs_url: arweaveUrl,
+    minted_at: new Date().toISOString(),
+  });
 
   return !error;
 }
 
 // Helper — update holder stats
 export async function upsertHolder(walletAddress: string): Promise<void> {
-  const { data: existing } = await supabaseAdmin
+  const db = getSupabaseAdmin();
+  const { data: existing } = await db
     .from("holders")
     .select()
     .eq("wallet_address", walletAddress)
     .single();
 
   if (existing) {
-    await supabaseAdmin
+    await db
       .from("holders")
       .update({
         cells_owned: existing.cells_owned + 1,
@@ -143,11 +150,24 @@ export async function upsertHolder(walletAddress: string): Promise<void> {
       })
       .eq("wallet_address", walletAddress);
   } else {
-    await supabaseAdmin.from("holders").insert({
+    await db.from("holders").insert({
       wallet_address: walletAddress,
       cells_owned: 1,
       first_purchase: new Date().toISOString(),
       last_purchase: new Date().toISOString(),
     });
   }
+}
+
+// Helper — get artwork record
+export async function getArtwork(): Promise<Artwork | null> {
+  const db = getSupabaseAdmin();
+  const { data, error } = await db
+    .from("artwork")
+    .select()
+    .eq("name", "Ominous Ripples")
+    .single();
+
+  if (error) return null;
+  return data as Artwork;
 }

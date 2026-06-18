@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function GET(request: NextRequest) {
   try {
@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     const wallet = searchParams.get("wallet");
 
     // Get all owned cells
-    const { data: cells, error } = await supabaseAdmin
+    const { data: cells, error } = await getSupabaseAdmin()
       .from("cells")
       .select("cell_number, grid_x, grid_y, owner_wallet")
       .not("owner_wallet", "is", null);
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     // Get wallet specific cells if wallet provided
     let walletCells: typeof cells = [];
     if (wallet) {
-      const { data: wCells, error: wError } = await supabaseAdmin
+      const { data: wCells, error: wError } = await getSupabaseAdmin()
         .from("cells")
         .select("cell_number, grid_x, grid_y, owner_wallet")
         .eq("owner_wallet", wallet);
