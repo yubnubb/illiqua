@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { generateTestnetWallet } from "@/lib/xrpl";
 import { NextResponse } from "next/server";
 
