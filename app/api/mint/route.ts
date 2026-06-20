@@ -2,7 +2,8 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { mintCellNFT } from "@/lib/xrpl";
-import { uploadMetadataToArweave, buildCellMetadata, arweaveUrl } from "@/lib/arweave";
+import { buildCertificateSvg } from "@/lib/certificate";
+import { uploadMetadataToArweave, uploadToArweave, buildCellMetadata, arweaveUrl } from "@/lib/arweave";
 import {
   getNextCellNumber,
   createCell,
@@ -147,18 +148,27 @@ export async function POST(request: NextRequest) {
     const gridX = cellNumber % 1000;
     const gridY = Math.floor(cellNumber / 1000);
 
-    // ── Step 4: Build and upload NFT metadata to Arweave ─────────────────
+    // ── Step 4: Generate and upload unique certificate image ──────────────
+    const certificateSvg = buildCertificateSvg(cellNumber, gridX, gridY);
+    const certificateArweaveId = await uploadToArweave(
+      Buffer.from(certificateSvg, "utf-8"),
+      "image/svg+xml",
+      { "Asset-Type": "Certificate", "Cell-Number": cellNumber.toString() }
+    );
+    const certificateUrl = arweaveUrl(certificateArweaveId);
+
+    // ── Step 5: Build and upload NFT metadata to Arweave ──────────────────
     const metadata = buildCellMetadata(
       cellNumber,
       gridX,
       gridY,
-      artwork.arweave_master_url
+      certificateUrl
     );
 
     const metadataArweaveId = await uploadMetadataToArweave(metadata);
     const metadataUrl = arweaveUrl(metadataArweaveId);
 
-    // ── Step 5: Mint NFT on XRPL ─────────────────────────────────────────
+    // ── Step 6: Mint NFT on XRPL ─────────────────────────────────────────
     const mintResult = await mintCellNFT(metadataUrl, walletAddress);
 
     if (!mintResult.success) {
@@ -168,7 +178,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── Step 6: Create cell record in Supabase ────────────────────────────
+    // ── Step 7: Create cell record in Supabase ────────────────────────────
     const cellCreated = await createCell(
       cellNumber,
       walletAddress,
@@ -184,10 +194,10 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // ── Step 7: Update holder record ──────────────────────────────────────
+    // ── Step 8: Update holder record ──────────────────────────────────────
     await upsertHolder(walletAddress);
 
-    // ── Step 8: Return success ────────────────────────────────────────────
+    // ── Step 9: Return success ────────────────────────────────────────────
     return NextResponse.json({
       success: true,
       mode,
