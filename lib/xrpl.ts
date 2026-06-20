@@ -6,7 +6,7 @@ import {
   NFTokenCreateOffer,
   NFTokenAcceptOffer,
 } from "xrpl";
-import { logMintEvent } from "@/lib/mint-logs";
+import { logMintEvent } from "@/lib/mint-log";
 
 // Network config
 const XRPL_NETWORK = process.env.XRPL_NETWORK!;
