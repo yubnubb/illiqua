@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import WalletConnect from "@/components/wallet-connect";
 
 export const metadata: Metadata = {
   title: "Illiqua — Own a piece of Ominous Ripples",
@@ -67,16 +68,11 @@ export default function Home() {
         >
           A signed Shepard Fairey original, tokenized.
           <br />
-          One million certificates. One print. One ledger.
+          One million certificates. One painting. One ledger.
         </p>
 
         <div className="mt-9 flex items-center justify-center gap-4">
-          <button
-            style={{ fontFamily: "'DM Mono', monospace" }}
-            className="rounded-[2px] bg-white/88 px-8 py-3 text-[11px] tracking-[0.2em] text-[#0a0a08] uppercase transition-colors hover:bg-white cursor-pointer"
-          >
-            Claim your piece
-          </button>
+          <WalletConnect />
           <button
             style={{ fontFamily: "'DM Mono', monospace" }}
             className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer"
@@ -94,7 +90,7 @@ export default function Home() {
           {[
             { num: "1,000,000", label: "Total certificates" },
             { num: "1 XRP", label: "Per certificate" },
-            { num: "Ed. 388/500", label: "Signed original" },
+            { num: "Ed. 1/500", label: "Signed original" },
           ].map((stat, i) => (
             <div key={stat.label} className="flex items-center">
               {i > 0 && (
