@@ -9,6 +9,12 @@ type BuyFlowProps = {
   walletAddress: string;
 };
 
+// Console logger for watching the mint pipeline live in DevTools.
+// Prefixed and grouped so it's easy to scan amongst other app logs.
+function log(label: string, data?: unknown) {
+  console.log(`%c[Illiqua] ${label}`, "color:#FFD700;font-weight:bold", data ?? "");
+}
+
 export default function BuyFlow({ walletAddress }: BuyFlowProps) {
   const [mode, setMode] = useState<Mode>("next");
   const [cellInput, setCellInput] = useState("");
@@ -18,11 +24,13 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
   const [result, setResult] = useState<{ cellNumber: number; tokenId: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollCountRef = useRef(0);
 
   const stopPolling = useCallback(() => {
     if (pollRef.current) {
       clearInterval(pollRef.current);
       pollRef.current = null;
+      log("Polling stopped", { totalPolls: pollCountRef.current });
     }
   }, []);
 
@@ -30,30 +38,38 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
 
   const startBuy = useCallback(async () => {
     setError(null);
+    pollCountRef.current = 0;
 
     if (mode === "pick" && !cellInput) {
       setError("Enter a cell number between 1 and 1,000,000");
       return;
     }
 
+    log("Starting purchase", { walletAddress, mode, cellInput: cellInput || undefined });
     setStep("paying");
 
     try {
+      const requestBody = {
+        walletAddress,
+        mode,
+        ...(mode === "pick" && { cellNumber: parseInt(cellInput, 10) }),
+      };
+      log("POST /api/buy →", requestBody);
+
       const res = await fetch("/api/buy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          walletAddress,
-          mode,
-          ...(mode === "pick" && { cellNumber: parseInt(cellInput, 10) }),
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       const data = await res.json();
+      log("POST /api/buy ←", data);
+
       if (!data.success) throw new Error(data.error || "Failed to start purchase");
 
       setQrPng(data.qrPng);
       setDeepLink(data.deepLink);
+      log("Payment payload created", { uuid: data.uuid, deepLink: data.deepLink });
 
       const query = new URLSearchParams({
         wallet: walletAddress,
@@ -62,23 +78,38 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
       });
 
       pollRef.current = setInterval(async () => {
+        pollCountRef.current += 1;
         try {
-          const statusRes = await fetch(`/api/buy/status/${data.uuid}?${query.toString()}`);
+          const statusUrl = `/api/buy/status/${data.uuid}?${query.toString()}`;
+          const statusRes = await fetch(statusUrl);
           const statusData = await statusRes.json();
+
+          log(`Poll #${pollCountRef.current} ←`, statusData);
 
           if (statusData.rejected) {
             stopPolling();
+            log("Payment rejected by user");
             setStep("error");
             setError("Payment was rejected in Xaman");
             return;
           }
 
           if (statusData.paid && !statusData.minted) {
+            log("Payment confirmed on-chain, minting in progress...");
             setStep("minting");
           }
 
           if (statusData.minted) {
             stopPolling();
+            log("Mint complete ✓", {
+              cellNumber: statusData.cell.cellNumber,
+              gridX: statusData.cell.gridX,
+              gridY: statusData.cell.gridY,
+              nftTokenId: statusData.nft.tokenId,
+              mintTxHash: statusData.nft.mintTxHash,
+              offerTxHash: statusData.nft.offerTxHash,
+              offerId: statusData.nft.offerId,
+            });
             setResult({
               cellNumber: statusData.cell.cellNumber,
               tokenId: statusData.nft.tokenId,
@@ -88,21 +119,25 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
 
           if (statusData.mintError) {
             stopPolling();
+            log("Mint failed ✗", statusData.mintError);
             setStep("error");
             setError(statusData.mintError);
           }
-        } catch {
+        } catch (pollError) {
+          log("Poll error (will retry)", pollError);
           // transient errors are fine, keep polling
         }
       }, 2000);
 
     } catch (e) {
+      log("Purchase failed ✗", e);
       setStep("error");
       setError(e instanceof Error ? e.message : "Something went wrong");
     }
   }, [mode, cellInput, walletAddress, stopPolling]);
 
   const reset = () => {
+    log("Flow reset");
     stopPolling();
     setStep("select");
     setQrPng(null);
