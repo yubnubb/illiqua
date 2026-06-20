@@ -25,7 +25,4 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-@theme {
-  --font-cormorant: var(--font-cormorant);
-  --font-dm-mono: var(--font-dm-mono);
-}
+

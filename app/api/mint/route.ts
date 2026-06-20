@@ -8,12 +8,69 @@ import {
   createCell,
   upsertHolder,
   getArtwork,
+  getSupabaseAdmin,
 } from "@/lib/supabase";
+
+type MintMode = "next" | "random" | "pick";
+
+// Get a random unclaimed cell number
+async function getRandomAvailableCell(): Promise<number | null> {
+  const db = getSupabaseAdmin();
+
+  // Get total sold count
+  const { count: soldCount } = await db
+    .from("cells")
+    .select("*", { count: "exact", head: true });
+
+  const totalSold = soldCount ?? 0;
+  const totalAvailable = 1000000 - totalSold;
+
+  if (totalAvailable <= 0) return null;
+
+  // Get all sold cell numbers
+  const { data: soldCells } = await db
+    .from("cells")
+    .select("cell_number");
+
+  const soldSet = new Set((soldCells ?? []).map((c: { cell_number: number }) => c.cell_number));
+
+  // Pick a random number and find the nearest available
+  let attempts = 0;
+  while (attempts < 100) {
+    const candidate = Math.floor(Math.random() * 1000000) + 1;
+    if (!soldSet.has(candidate)) return candidate;
+    attempts++;
+  }
+
+  // Fallback to next available
+  return getNextCellNumber();
+}
+
+// Validate a picked cell is available
+async function validateCellAvailable(cellNumber: number): Promise<number | null> {
+  if (cellNumber < 1 || cellNumber > 1000000) return null;
+
+  const db = getSupabaseAdmin();
+  const { data } = await db
+    .from("cells")
+    .select("cell_number")
+    .eq("cell_number", cellNumber)
+    .single();
+
+  // If data exists cell is already taken
+  if (data) return null;
+  return cellNumber;
+}
 
 export async function POST(request: NextRequest) {
   try {
     // ── Step 1: Parse request ─────────────────────────────────────────────
-    const { walletAddress } = await request.json();
+    const body = await request.json();
+    const { walletAddress, mode = "next", cellNumber: requestedCell } = body as {
+      walletAddress: string;
+      mode: MintMode;
+      cellNumber?: number;
+    };
 
     if (!walletAddress) {
       return NextResponse.json(
@@ -22,7 +79,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── Step 2: Get artwork record from Supabase ──────────────────────────
+    // ── Step 2: Get artwork record ────────────────────────────────────────
     const artwork = await getArtwork();
     if (!artwork) {
       return NextResponse.json(
@@ -38,8 +95,46 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── Step 3: Get next cell number ──────────────────────────────────────
-    const cellNumber = await getNextCellNumber();
+    // ── Step 3: Resolve cell number based on mode ─────────────────────────
+    let cellNumber: number | null = null;
+
+    switch (mode) {
+      case "next":
+        cellNumber = await getNextCellNumber();
+        break;
+
+      case "random":
+        cellNumber = await getRandomAvailableCell();
+        if (!cellNumber) {
+          return NextResponse.json(
+            { error: "No available cells found" },
+            { status: 410 }
+          );
+        }
+        break;
+
+      case "pick":
+        if (!requestedCell) {
+          return NextResponse.json(
+            { error: "cellNumber is required for pick mode" },
+            { status: 400 }
+          );
+        }
+        cellNumber = await validateCellAvailable(requestedCell);
+        if (!cellNumber) {
+          return NextResponse.json(
+            { error: `Cell #${requestedCell} is already claimed or invalid` },
+            { status: 409 }
+          );
+        }
+        break;
+
+      default:
+        return NextResponse.json(
+          { error: "Invalid mode. Use next, random, or pick" },
+          { status: 400 }
+        );
+    }
 
     if (cellNumber > 1000000) {
       return NextResponse.json(
@@ -82,7 +177,6 @@ export async function POST(request: NextRequest) {
     );
 
     if (!cellCreated) {
-      // NFT minted but DB write failed — log for manual recovery
       console.error("CRITICAL: NFT minted but cell record failed", {
         cellNumber,
         walletAddress,
@@ -96,6 +190,7 @@ export async function POST(request: NextRequest) {
     // ── Step 8: Return success ────────────────────────────────────────────
     return NextResponse.json({
       success: true,
+      mode,
       cell: {
         cellNumber,
         gridX,
@@ -111,7 +206,7 @@ export async function POST(request: NextRequest) {
         arweaveId: metadataArweaveId,
         arweaveUrl: metadataUrl,
       },
-      message: `Cell #${cellNumber.toString().padStart(7, "0")} minted successfully`,
+      message: `Cell #${cellNumber.toString().padStart(7, "0")} minted successfully via ${mode} mode`,
     });
 
   } catch (error) {
