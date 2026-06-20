@@ -3,11 +3,19 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createPaymentPayload } from "@/lib/xaman";
 
-const ISSUER_ADDRESS = process.env.XRPL_ISSUER_ADDRESS!;
 const PRICE_XRP = 1;
 
 export async function POST(request: NextRequest) {
   try {
+    const issuerAddress = process.env.XRPL_ISSUER_ADDRESS;
+
+    if (!issuerAddress) {
+      return NextResponse.json(
+        { error: "XRPL_ISSUER_ADDRESS is not configured" },
+        { status: 500 }
+      );
+    }
+
     const { walletAddress, mode, cellNumber } = await request.json();
 
     if (!walletAddress) {
@@ -23,7 +31,7 @@ export async function POST(request: NextRequest) {
         : `Illiqua: ${mode === "random" ? "Random" : "Next available"} cell`;
 
     const payload = await createPaymentPayload(
-      ISSUER_ADDRESS,
+      issuerAddress,
       PRICE_XRP,
       memo
     );
