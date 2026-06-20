@@ -1,0 +1,45 @@
+export const dynamic = "force-dynamic";
+
+import { NextRequest, NextResponse } from "next/server";
+import { createPaymentPayload } from "@/lib/xaman";
+
+const ISSUER_ADDRESS = process.env.XRPL_ISSUER_ADDRESS!;
+const PRICE_XRP = 1;
+
+export async function POST(request: NextRequest) {
+  try {
+    const { walletAddress, mode, cellNumber } = await request.json();
+
+    if (!walletAddress) {
+      return NextResponse.json(
+        { error: "walletAddress is required" },
+        { status: 400 }
+      );
+    }
+
+    const memo =
+      mode === "pick" && cellNumber
+        ? `Illiqua: Cell #${cellNumber}`
+        : `Illiqua: ${mode === "random" ? "Random" : "Next available"} cell`;
+
+    const payload = await createPaymentPayload(
+      ISSUER_ADDRESS,
+      PRICE_XRP,
+      memo
+    );
+
+    return NextResponse.json({
+      success: true,
+      uuid: payload.uuid,
+      qrPng: payload.qrPng,
+      deepLink: payload.deepLink,
+    });
+
+  } catch (error) {
+    console.error("Buy payload error:", error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to create payment request" },
+      { status: 500 }
+    );
+  }
+}

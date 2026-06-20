@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-import WalletConnect from "@/components/wallet-connect";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Illiqua — Own a piece of Ominous Ripples",
-  description:
-    "A signed Shepard Fairey original, tokenized on the XRP Ledger. One million certificates. One painting. One ledger.",
-};
+import { useState } from "react";
+import WalletConnect from "@/components/wallet-connect";
+import BuyFlow from "@/components/buy-flow";
 
 export default function Home() {
+  const [wallet, setWallet] = useState<string | null>(null);
+
   return (
     <main className="relative flex h-screen w-full flex-col justify-between overflow-hidden bg-[#0a0a08] px-10 py-9">
 
@@ -45,7 +44,7 @@ export default function Home() {
       </nav>
 
       {/* Hero */}
-      <div className="relative z-10 text-center">
+      <div className="relative z-10 text-center flex flex-col items-center">
         <p
           style={{ fontFamily: "'DM Mono', monospace" }}
           className="mb-7 text-[10px] tracking-[0.25em] text-white/28 uppercase"
@@ -72,13 +71,19 @@ export default function Home() {
         </p>
 
         <div className="mt-9 flex items-center justify-center gap-4">
-          <WalletConnect />
-          <button
-            style={{ fontFamily: "'DM Mono', monospace" }}
-            className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer"
-          >
-            Learn more
-          </button>
+          {!wallet ? (
+            <>
+              <WalletConnect onConnect={setWallet} />
+              <button
+                style={{ fontFamily: "'DM Mono', monospace" }}
+                className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer"
+              >
+                Learn more
+              </button>
+            </>
+          ) : (
+            <BuyFlow walletAddress={wallet} />
+          )}
         </div>
       </div>
 
