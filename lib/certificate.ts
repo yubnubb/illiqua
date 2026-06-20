@@ -7,6 +7,7 @@ export function buildCertificateSvg(
   cellNumber: number,
   gridX: number,
   gridY: number,
+  artworkUrl: string,
   totalSupply: number = 1000000,
   gridSize: number = 1000
 ): string {
@@ -14,9 +15,10 @@ export function buildCertificateSvg(
   const ownershipPercent = (100 / totalSupply).toFixed(4);
   const issuedDate = new Date().toISOString().split("T")[0];
 
-  // Position the highlighted dot within the gold swatch (290-790 range, 5x5 mini grid sample)
-  const swatchX = 290 + (gridX % 5) * 100 + 50;
-  const swatchY = 450 + (gridY % 5) * 100 + 50;
+  // Position the highlighted marker over the artwork swatch (290-790 range)
+  // showing roughly where in the grid this cell sits, scaled into the 500x500 preview
+  const swatchX = 290 + (gridX / gridSize) * 500;
+  const swatchY = 450 + (gridY / gridSize) * 500;
 
   return `<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
   <rect width="${WIDTH}" height="${HEIGHT}" fill="#0a0a08"/>
@@ -31,17 +33,8 @@ export function buildCertificateSvg(
   <text x="540" y="330" font-family="Georgia, serif" font-style="italic" font-size="54" fill="#f5f0e8" text-anchor="middle">Ominous Ripples</text>
   <text x="540" y="375" font-family="monospace" font-size="16" letter-spacing="2" fill="#ffffff" fill-opacity="0.4" text-anchor="middle">SHEPARD FAIREY &#183; EDITION 1 OF 500 &#183; SIGNED ORIGINAL</text>
 
-  <rect x="290" y="450" width="500" height="500" fill="#FFD700"/>
-  <g stroke="#000000" stroke-opacity="0.08" stroke-width="1">
-    <line x1="290" y1="550" x2="790" y2="550"/>
-    <line x1="290" y1="650" x2="790" y2="650"/>
-    <line x1="290" y1="750" x2="790" y2="750"/>
-    <line x1="290" y1="850" x2="790" y2="850"/>
-    <line x1="390" y1="450" x2="390" y2="950"/>
-    <line x1="490" y1="450" x2="490" y2="950"/>
-    <line x1="590" y1="450" x2="590" y2="950"/>
-    <line x1="690" y1="450" x2="690" y2="950"/>
-  </g>
+  <image href="${artworkUrl}" x="290" y="450" width="500" height="500" preserveAspectRatio="xMidYMid slice"/>
+  <rect x="290" y="450" width="500" height="500" fill="none" stroke="#FFD700" stroke-opacity="0.4" stroke-width="2"/>
   <rect x="${swatchX - 4}" y="${swatchY - 4}" width="8" height="8" fill="#ffffff"/>
   <circle cx="${swatchX}" cy="${swatchY}" r="22" fill="none" stroke="#ffffff" stroke-width="2"/>
 
