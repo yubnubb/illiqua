@@ -35,12 +35,33 @@ export default function Home() {
         >
           Illiqua
         </span>
-        <span
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
-        >
-          Patina Protocol · XRPL
-        </span>
+        <div className="flex items-center gap-4">
+          {wallet && (
+            <div
+              style={{ fontFamily: "'DM Mono', monospace" }}
+              className="flex items-center gap-3 border border-white/10 rounded-[2px] px-3 py-1.5"
+            >
+              <div className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
+                <span className="text-white/60 text-[10px] tracking-[0.05em]">
+                  {wallet.slice(0, 6)}...{wallet.slice(-4)}
+                </span>
+              </div>
+              <button
+                onClick={() => setWallet(null)}
+                className="text-white/25 text-[9px] uppercase tracking-[0.1em] hover:text-white/60 transition-colors cursor-pointer"
+              >
+                Disconnect
+              </button>
+            </div>
+          )}
+          <span
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
+          >
+            Patina Protocol · XRPL
+          </span>
+        </div>
       </nav>
 
       {/* Hero */}
