@@ -6,6 +6,7 @@ import {
   NFTokenCreateOffer,
   NFTokenAcceptOffer,
 } from "xrpl";
+import { logMintEvent } from "@/lib/mint-log";
 
 // Network config
 const XRPL_NETWORK = process.env.XRPL_NETWORK!;
@@ -18,6 +19,11 @@ const TRANSFER_FEE = 3000;
 // Taxon — identifies all Illiqua NFTs on XRPL
 // Use a fixed number to group the entire collection
 const ILLIQUA_TAXON = 1337;
+
+// Extra ledgers of buffer before a transaction expires.
+// Testnet closes ledgers every ~3-4s; the default buffer via autofill is too
+// tight when there's any delay before submission. 15 gives ~45-60s of headroom.
+const LEDGER_BUFFER = 15;
 
 // Connect to XRPL
 export async function getClient(): Promise<Client> {
@@ -56,41 +62,93 @@ export async function mintCellNFT(
       NFTokenTaxon: ILLIQUA_TAXON,
     };
 
-    // Autofill and sign
-    const prepared = await client.autofill(mintTx);
+    // Autofill with extended ledger buffer, then sign
+    const prepared = await client.autofill(mintTx, LEDGER_BUFFER);
     const signed = issuer.sign(prepared);
+
+    await logMintEvent({
+      stage: "mint_submitted",
+      destinationWallet,
+      mintTxHash: signed.hash,
+    });
 
     // Submit and wait for validation
     const result = await client.submitAndWait(signed.tx_blob);
+    const meta = result.result.meta as unknown as Record<string, unknown>;
+    const txResult = meta?.["TransactionResult"] as string | undefined;
 
-    if (result.result.meta && typeof result.result.meta === "object") {
-      const meta = result.result.meta as unknown as Record<string, unknown>;
+    if (txResult !== "tesSUCCESS") {
+      await logMintEvent({
+        stage: "mint_failed",
+        destinationWallet,
+        mintTxHash: signed.hash,
+        error: `Mint transaction result: ${txResult ?? "unknown"}`,
+      });
+      throw new Error(`Mint transaction failed: ${txResult ?? "unknown"}`);
+    }
 
-      // Extract the NFT token ID from transaction metadata
-      const nftTokenId = extractNFTTokenId(meta);
+    // Extract the NFT token ID from transaction metadata
+    const nftTokenId = extractNFTTokenId(meta);
 
-      if (!nftTokenId) {
-        throw new Error("Could not extract NFT token ID from transaction");
-      }
+    if (!nftTokenId) {
+      await logMintEvent({
+        stage: "mint_failed",
+        destinationWallet,
+        mintTxHash: signed.hash,
+        error: "Could not extract NFT token ID from transaction",
+      });
+      throw new Error("Could not extract NFT token ID from transaction");
+    }
 
-      // Now create a sell offer for 1 XRP to the buyer
-      const offerResult = await createSellOffer(
+    await logMintEvent({
+      stage: "mint_succeeded",
+      destinationWallet,
+      mintTxHash: signed.hash,
+      nftTokenId,
+    });
+
+    // Now create a sell offer for 1 XRP to the buyer
+    let offerResult: { txHash: string; offerId: string };
+    try {
+      offerResult = await createSellOffer(
         client,
         issuer,
         nftTokenId,
         destinationWallet
       );
-
-      return {
-        success: true,
-        nftTokenId,
+    } catch (offerError) {
+      // CRITICAL: NFT minted successfully but offer creation failed.
+      // The NFT now sits unclaimed in the issuer wallet — log loudly
+      // so it can be recovered manually (resend an offer for this nftTokenId).
+      await logMintEvent({
+        stage: "offer_failed_orphaned_nft",
+        destinationWallet,
         mintTxHash: signed.hash,
-        offerTxHash: offerResult.txHash,
-        offerId: offerResult.offerId,
-      };
+        nftTokenId,
+        error:
+          offerError instanceof Error
+            ? offerError.message
+            : "Unknown error creating sell offer",
+      });
+      throw offerError;
     }
 
-    throw new Error("Mint transaction failed");
+    await logMintEvent({
+      stage: "offer_succeeded",
+      destinationWallet,
+      mintTxHash: signed.hash,
+      nftTokenId,
+      offerTxHash: offerResult.txHash,
+      offerId: offerResult.offerId,
+    });
+
+    return {
+      success: true,
+      nftTokenId,
+      mintTxHash: signed.hash,
+      offerTxHash: offerResult.txHash,
+      offerId: offerResult.offerId,
+    };
   } finally {
     await client.disconnect();
   }
@@ -112,11 +170,17 @@ async function createSellOffer(
     Destination: destinationWallet,
   };
 
-  const prepared = await client.autofill(offerTx);
+  const prepared = await client.autofill(offerTx, LEDGER_BUFFER);
   const signed = issuer.sign(prepared);
   const result = await client.submitAndWait(signed.tx_blob);
 
   const meta = result.result.meta as unknown as Record<string, unknown>;
+  const txResult = meta?.["TransactionResult"] as string | undefined;
+
+  if (txResult !== "tesSUCCESS") {
+    throw new Error(`Sell offer transaction failed: ${txResult ?? "unknown"}`);
+  }
+
   const offerId = extractOfferId(meta);
 
   return {
@@ -141,21 +205,48 @@ export async function acceptSellOffer(
       NFTokenSellOffer: offerId,
     };
 
-    const prepared = await client.autofill(acceptTx);
+    const prepared = await client.autofill(acceptTx, LEDGER_BUFFER);
     const signed = buyer.sign(prepared);
     const result = await client.submitAndWait(signed.tx_blob);
 
-    const success =
-      typeof result.result.meta === "object" &&
-      result.result.meta !== null &&
-      // AFTER
-        (result.result.meta as unknown as Record<string, unknown>)["TransactionResult"] ===
-        "tesSUCCESS";
+    const meta = result.result.meta as unknown as Record<string, unknown>;
+    const success = meta?.["TransactionResult"] === "tesSUCCESS";
 
     return {
       success,
       txHash: signed.hash,
     };
+  } finally {
+    await client.disconnect();
+  }
+}
+
+// Resend a sell offer for an already-minted NFT that never got delivered
+// (recovery path for "offer_failed_orphaned_nft" entries in mint_logs)
+export async function resendOfferForOrphanedNFT(
+  nftTokenId: string,
+  destinationWallet: string
+): Promise<{ txHash: string; offerId: string }> {
+  const client = await getClient();
+
+  try {
+    const issuer = getIssuerWallet();
+    const offerResult = await createSellOffer(
+      client,
+      issuer,
+      nftTokenId,
+      destinationWallet
+    );
+
+    await logMintEvent({
+      stage: "offer_succeeded",
+      destinationWallet,
+      nftTokenId,
+      offerTxHash: offerResult.txHash,
+      offerId: offerResult.offerId,
+    });
+
+    return offerResult;
   } finally {
     await client.disconnect();
   }
@@ -183,7 +274,8 @@ export async function getNFTsByWallet(
       nftTokenId: nft.NFTokenID,
       uri: nft.URI ? hexToString(nft.URI) : null,
       taxon: nft.NFTokenTaxon,
-      transferFee: (nft as unknown as Record<string, unknown>)["TransferFee"] as number ?? 0,
+      transferFee:
+        ((nft as unknown as Record<string, unknown>)["TransferFee"] as number) ?? 0,
       flags: nft.Flags,
     }));
   } finally {
