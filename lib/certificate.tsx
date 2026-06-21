@@ -76,7 +76,7 @@ export async function buildCertificateImage(
           fontFamily: MONO,
         }}
       >
-        {/* Outer + inner border frames */}
+        {/* Outer gold border frame */}
         <div
           style={{
             position: "absolute",
@@ -88,24 +88,13 @@ export async function buildCertificateImage(
             display: "flex",
           }}
         />
-        <div
-          style={{
-            position: "absolute",
-            top: 56,
-            left: 56,
-            width: 968,
-            height: 1428,
-            border: "1px solid rgba(255,215,0,0.2)",
-            display: "flex",
-          }}
-        />
 
         {/* Header */}
         <div
           style={{
             display: "flex",
             marginTop: 100,
-            fontSize: 38,
+            fontSize: 26,
             letterSpacing: 8,
             color: "rgba(255,215,0,0.85)",
           }}
@@ -151,7 +140,7 @@ export async function buildCertificateImage(
           style={{
             display: "flex",
             marginTop: 14,
-            fontSize: 28,
+            fontSize: 21,
             letterSpacing: 2,
             color: "rgba(255,255,255,0.4)",
           }}
@@ -166,7 +155,7 @@ export async function buildCertificateImage(
           height={500}
           style={{
             marginTop: 45,
-            border: "2px solid rgba(255,215,0,0.4)",
+            border: "3px solid rgba(255,215,0,0.7)",
             objectFit: "cover",
           }}
         />
