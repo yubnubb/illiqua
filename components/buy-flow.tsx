@@ -3,14 +3,13 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 
 type Mode = "next" | "random" | "pick";
-type Step = "select" | "paying" | "minting" | "done" | "error";
+type Step = "select" | "paying" | "minting" | "accepting" | "done" | "error";
 
 type BuyFlowProps = {
   walletAddress: string;
 };
 
 // Console logger for watching the mint pipeline live in DevTools.
-// Prefixed and grouped so it's easy to scan amongst other app logs.
 function log(label: string, data?: unknown) {
   console.log(`%c[Illiqua] ${label}`, "color:#FFD700;font-weight:bold", data ?? "");
 }
@@ -21,7 +20,7 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
   const [step, setStep] = useState<Step>("select");
   const [qrPng, setQrPng] = useState<string | null>(null);
   const [deepLink, setDeepLink] = useState<string | null>(null);
-  const [result, setResult] = useState<{ cellNumber: number; tokenId: string } | null>(null);
+  const [result, setResult] = useState<{ cellNumber: number; tokenId: string; offerId: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollCountRef = useRef(0);
@@ -35,6 +34,63 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
   }, []);
 
   useEffect(() => () => stopPolling(), [stopPolling]);
+
+  // ── Step: accept the NFT offer once minted ────────────────────────────
+  const startAccept = useCallback(async (offerId: string, cellNumber: number, tokenId: string) => {
+    log("Starting accept-offer flow", { offerId });
+    setStep("accepting");
+    pollCountRef.current = 0;
+
+    try {
+      const res = await fetch("/api/accept", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ offerId }),
+      });
+
+      const data = await res.json();
+      log("POST /api/accept ←", data);
+
+      if (!data.success) throw new Error(data.error || "Failed to create accept request");
+
+      setQrPng(data.qrPng);
+      setDeepLink(data.deepLink);
+      log("Accept payload created", { uuid: data.uuid, deepLink: data.deepLink });
+
+      pollRef.current = setInterval(async () => {
+        pollCountRef.current += 1;
+        try {
+          const statusRes = await fetch(`/api/xaman/status/${data.uuid}`);
+          const statusData = await statusRes.json();
+
+          log(`Accept poll #${pollCountRef.current} ←`, statusData);
+
+          if (!statusData.resolved) return;
+
+          stopPolling();
+
+          if (!statusData.signed) {
+            log("Accept rejected by user");
+            setStep("error");
+            setError("Certificate acceptance was rejected in Xaman");
+            return;
+          }
+
+          log("Certificate accepted ✓", { cellNumber, tokenId });
+          setResult({ cellNumber, tokenId, offerId });
+          setStep("done");
+
+        } catch (pollError) {
+          log("Accept poll error (will retry)", pollError);
+        }
+      }, 2000);
+
+    } catch (e) {
+      log("Accept flow failed ✗", e);
+      setStep("error");
+      setError(e instanceof Error ? e.message : "Failed to start certificate acceptance");
+    }
+  }, [stopPolling]);
 
   const startBuy = useCallback(async () => {
     setError(null);
@@ -110,11 +166,14 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
               offerTxHash: statusData.nft.offerTxHash,
               offerId: statusData.nft.offerId,
             });
-            setResult({
-              cellNumber: statusData.cell.cellNumber,
-              tokenId: statusData.nft.tokenId,
-            });
-            setStep("done");
+
+            // Immediately kick off the accept-offer step — delivery isn't
+            // done until the buyer actually accepts the NFT into their wallet.
+            startAccept(
+              statusData.nft.offerId,
+              statusData.cell.cellNumber,
+              statusData.nft.tokenId
+            );
           }
 
           if (statusData.mintError) {
@@ -125,7 +184,6 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
           }
         } catch (pollError) {
           log("Poll error (will retry)", pollError);
-          // transient errors are fine, keep polling
         }
       }, 2000);
 
@@ -134,7 +192,7 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
       setStep("error");
       setError(e instanceof Error ? e.message : "Something went wrong");
     }
-  }, [mode, cellInput, walletAddress, stopPolling]);
+  }, [mode, cellInput, walletAddress, stopPolling, startAccept]);
 
   const reset = () => {
     log("Flow reset");
@@ -234,13 +292,38 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
         </div>
       )}
 
+      {step === "accepting" && qrPng && (
+        <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6">
+          <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase text-center">
+            One last step — accept your certificate in Xaman
+          </p>
+          <img
+            src={qrPng}
+            alt="Xaman accept offer QR code"
+            className="w-[200px] h-[200px] bg-white rounded-[2px]"
+          />
+          <a
+            href={deepLink ?? "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white/40 text-[10px] tracking-[0.1em] uppercase underline hover:text-white/70 transition-colors"
+          >
+            Open in Xaman app
+          </a>
+          <p className="text-white/20 text-[9px] text-center max-w-[260px]">
+            Your NFT has been minted and is waiting in your account. Scanning this
+            code delivers it into your Xaman NFT vault.
+          </p>
+        </div>
+      )}
+
       {step === "done" && result && (
         <div className="flex flex-col items-center gap-3 bg-[#141410] border border-white/10 rounded-[4px] p-8 text-center">
           <p className="text-white/80 text-[15px] tracking-[0.05em]">
             Cell #{result.cellNumber.toString().padStart(7, "0")}
           </p>
           <p className="text-white/35 text-[10px] tracking-[0.1em] uppercase">
-            Minted successfully
+            Delivered to your wallet
           </p>
           <p className="text-white/20 text-[9px] break-all mt-2">
             {result.tokenId}
