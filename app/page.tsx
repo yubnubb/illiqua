@@ -8,7 +8,7 @@ export default function Home() {
   const [wallet, setWallet] = useState<string | null>(null);
 
   return (
-    <main className="relative flex h-screen w-full flex-col justify-between overflow-hidden bg-[#0a0a08] px-10 py-9">
+    <main className="relative flex min-h-screen w-full flex-col justify-between bg-[#0a0a08] px-10 py-9">
 
       {/* Ripple rings */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -103,7 +103,7 @@ export default function Home() {
               </button>
             </>
           ) : (
-            <BuyFlow walletAddress={wallet} onComplete={() => setWallet(null)} />
+            <BuyFlow walletAddress={wallet} />
           )}
         </div>
       </div>
