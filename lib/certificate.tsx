@@ -64,8 +64,8 @@ export async function buildCertificateImage(
         <div
           style={{
             display: "flex",
-            marginTop: 130,
-            fontSize: 22,
+            marginTop: 100,
+            fontSize: 30,
             letterSpacing: 8,
             color: "rgba(255,215,0,0.85)",
           }}
@@ -76,7 +76,7 @@ export async function buildCertificateImage(
           style={{
             display: "flex",
             marginTop: 12,
-            fontSize: 13,
+            fontSize: 18,
             letterSpacing: 4,
             color: "rgba(255,255,255,0.35)",
           }}
@@ -99,7 +99,7 @@ export async function buildCertificateImage(
           style={{
             display: "flex",
             marginTop: 35,
-            fontSize: 54,
+            fontSize: 64,
             fontStyle: "italic",
             color: "#f5f0e8",
           }}
@@ -110,7 +110,7 @@ export async function buildCertificateImage(
           style={{
             display: "flex",
             marginTop: 14,
-            fontSize: 16,
+            fontSize: 22,
             letterSpacing: 2,
             color: "rgba(255,255,255,0.4)",
           }}
@@ -135,7 +135,7 @@ export async function buildCertificateImage(
           style={{
             display: "flex",
             marginTop: 50,
-            fontSize: 15,
+            fontSize: 20,
             letterSpacing: 3,
             color: "rgba(255,255,255,0.5)",
           }}
@@ -147,7 +147,7 @@ export async function buildCertificateImage(
           style={{
             display: "flex",
             marginTop: 25,
-            fontSize: 44,
+            fontSize: 56,
             fontWeight: 700,
             color: "rgba(255,255,255,0.92)",
           }}
@@ -158,7 +158,7 @@ export async function buildCertificateImage(
           style={{
             display: "flex",
             marginTop: 8,
-            fontSize: 14,
+            fontSize: 19,
             letterSpacing: 2,
             color: "rgba(255,215,0,0.6)",
           }}
@@ -187,26 +187,26 @@ export async function buildCertificateImage(
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontSize: 12, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
+            <div style={{ display: "flex", fontSize: 17, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
               OWNERSHIP
             </div>
-            <div style={{ display: "flex", fontSize: 14, color: "rgba(255,255,255,0.65)" }}>
+            <div style={{ display: "flex", fontSize: 19, color: "rgba(255,255,255,0.65)" }}>
               {ownershipPercent}%
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontSize: 12, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
+            <div style={{ display: "flex", fontSize: 17, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
               TOTAL SUPPLY
             </div>
-            <div style={{ display: "flex", fontSize: 14, color: "rgba(255,255,255,0.65)" }}>
+            <div style={{ display: "flex", fontSize: 19, color: "rgba(255,255,255,0.65)" }}>
               {totalSupply.toLocaleString()}
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontSize: 12, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
+            <div style={{ display: "flex", fontSize: 17, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
               ISSUED
             </div>
-            <div style={{ display: "flex", fontSize: 14, color: "rgba(255,255,255,0.65)" }}>
+            <div style={{ display: "flex", fontSize: 19, color: "rgba(255,255,255,0.65)" }}>
               {issuedDate}
             </div>
           </div>
@@ -218,7 +218,7 @@ export async function buildCertificateImage(
             position: "absolute",
             bottom: 95,
             display: "flex",
-            fontSize: 11,
+            fontSize: 15,
             letterSpacing: 1.5,
             color: "rgba(255,255,255,0.2)",
           }}
@@ -230,7 +230,7 @@ export async function buildCertificateImage(
             position: "absolute",
             bottom: 70,
             display: "flex",
-            fontSize: 10,
+            fontSize: 13,
             color: "rgba(255,255,255,0.15)",
           }}
         >
