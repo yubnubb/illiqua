@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { mintCellNFT } from "@/lib/xrpl";
-import { buildCertificateSvg } from "@/lib/certificate";
+import { buildCertificateImage } from "@/lib/certificate";
 import { uploadMetadataToArweave, uploadToArweave, buildCellMetadata, arweaveUrl } from "@/lib/arweave";
 import {
   getNextCellNumber,
@@ -141,17 +141,31 @@ export async function POST(request: NextRequest) {
     const gridX = cellNumber % 1000;
     const gridY = Math.floor(cellNumber / 1000);
 
-    // ── Step 4: Generate and upload unique certificate image ──────────────
-    const certificateSvg = buildCertificateSvg(
+    // ── Step 4: Fetch artwork and generate flattened PNG certificate ──────
+    // Fetch the actual artwork bytes from Arweave so they can be embedded
+    // directly into the certificate (no external URL reference at render time).
+    const artworkRes = await fetch(arweaveUrl(artwork.arweave_master_url));
+    if (!artworkRes.ok) {
+      throw new Error(
+        `Failed to fetch artwork from Arweave: ${artworkRes.status}`
+      );
+    }
+    const artworkArrayBuffer = await artworkRes.arrayBuffer();
+    const artworkBuffer = Buffer.from(artworkArrayBuffer);
+    const artworkMimeType =
+      artworkRes.headers.get("content-type") ?? "image/svg+xml";
+
+    const certificatePng = await buildCertificateImage(
       cellNumber,
       gridX,
       gridY,
-      artwork.arweave_master_url
+      artworkBuffer,
+      artworkMimeType
     );
 
     const certificateArweaveId = await uploadToArweave(
-      Buffer.from(certificateSvg, "utf-8"),
-      "image/svg+xml",
+      certificatePng,
+      "image/png",
       { "Asset-Type": "Certificate", "Cell-Number": cellNumber.toString() }
     );
     const certificateUrl = arweaveUrl(certificateArweaveId);

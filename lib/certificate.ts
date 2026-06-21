@@ -1,26 +1,31 @@
-// Generates a unique certificate SVG for each minted cell
+// Generates a unique, fully self-contained certificate image for each minted cell.
+// The artwork is embedded as base64 data directly in the SVG (no external URL
+// references) and the whole thing is rasterized to a flat PNG before upload —
+// this avoids wallet apps (e.g. Xaman) stripping external <image href> references
+// inside SVGs, which was causing the artwork to render as a black box.
+
+import sharp from "sharp";
 
 const WIDTH = 1080;
 const HEIGHT = 1540;
 
-export function buildCertificateSvg(
+export async function buildCertificateImage(
   cellNumber: number,
   gridX: number,
   gridY: number,
-  artworkUrl: string,
+  artworkBuffer: Buffer,
+  artworkMimeType: string,
   totalSupply: number = 1000000,
   gridSize: number = 1000
-): string {
+): Promise<Buffer> {
   const paddedNumber = cellNumber.toString().padStart(7, "0");
   const ownershipPercent = (100 / totalSupply).toFixed(4);
   const issuedDate = new Date().toISOString().split("T")[0];
 
-  // Position the highlighted marker over the artwork swatch (290-790 range)
-  // showing roughly where in the grid this cell sits, scaled into the 500x500 preview
-  const swatchX = 290 + (gridX / gridSize) * 500;
-  const swatchY = 450 + (gridY / gridSize) * 500;
+  const artworkBase64 = artworkBuffer.toString("base64");
+  const artworkDataUri = `data:${artworkMimeType};base64,${artworkBase64}`;
 
-  return `<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
+  const svg = `<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
   <rect width="${WIDTH}" height="${HEIGHT}" fill="#0a0a08"/>
   <rect x="40" y="40" width="1000" height="1460" fill="none" stroke="#FFD700" stroke-opacity="0.5" stroke-width="2"/>
   <rect x="56" y="56" width="968" height="1428" fill="none" stroke="#FFD700" stroke-opacity="0.2" stroke-width="1"/>
@@ -33,10 +38,11 @@ export function buildCertificateSvg(
   <text x="540" y="330" font-family="Georgia, serif" font-style="italic" font-size="54" fill="#f5f0e8" text-anchor="middle">Ominous Ripples</text>
   <text x="540" y="375" font-family="monospace" font-size="16" letter-spacing="2" fill="#ffffff" fill-opacity="0.4" text-anchor="middle">SHEPARD FAIREY &#183; EDITION 1 OF 500 &#183; SIGNED ORIGINAL</text>
 
-  <image href="${artworkUrl}" x="290" y="450" width="500" height="500" preserveAspectRatio="xMidYMid slice"/>
+  <clipPath id="artworkClip">
+    <rect x="290" y="450" width="500" height="500"/>
+  </clipPath>
+  <image href="${artworkDataUri}" x="290" y="450" width="500" height="500" preserveAspectRatio="xMidYMid slice" clip-path="url(#artworkClip)"/>
   <rect x="290" y="450" width="500" height="500" fill="none" stroke="#FFD700" stroke-opacity="0.4" stroke-width="2"/>
-  <rect x="${swatchX - 4}" y="${swatchY - 4}" width="8" height="8" fill="#ffffff"/>
-  <circle cx="${swatchX}" cy="${swatchY}" r="22" fill="none" stroke="#ffffff" stroke-width="2"/>
 
   <text x="540" y="1015" font-family="monospace" font-size="15" letter-spacing="3" fill="#ffffff" fill-opacity="0.5" text-anchor="middle">CERTIFICATE OF FRACTIONAL OWNERSHIP</text>
 
@@ -57,4 +63,12 @@ export function buildCertificateSvg(
   <text x="540" y="1420" font-family="monospace" font-size="11" letter-spacing="1.5" fill="#ffffff" fill-opacity="0.2" text-anchor="middle">ILLIQUA.ART</text>
   <text x="540" y="1445" font-family="monospace" font-size="10" fill="#ffffff" fill-opacity="0.15" text-anchor="middle">NFT TOKEN ID VERIFIED ON XRP LEDGER</text>
 </svg>`;
+
+  // Rasterize the whole thing to a flat PNG — single self-contained image,
+  // nothing for any wallet app to strip or block at render time.
+  const pngBuffer = await sharp(Buffer.from(svg))
+    .png()
+    .toBuffer();
+
+  return pngBuffer;
 }
