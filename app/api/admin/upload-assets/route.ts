@@ -30,16 +30,6 @@ export async function GET() {
       xmlns="http://www.w3.org/2000/svg">
       <rect width="${WIDTH}" height="${HEIGHT}" fill="#1a1a1a"/>
       ${rings}
-      <text x="${CX}" y="${CY - 60}" 
-        font-family="Impact, sans-serif" font-size="180" font-weight="900"
-        fill="#f5f0e8" text-anchor="middle" opacity="0.95" letter-spacing="-4">
-        OMINOUS
-      </text>
-      <text x="${CX}" y="${CY + 120}" 
-        font-family="Impact, sans-serif" font-size="180" font-weight="900"
-        fill="#c8102e" text-anchor="middle" opacity="0.95" letter-spacing="-4">
-        RIPPLES
-      </text>
       ${Array.from({ length: 20 }, (_, i) =>
         Array.from({ length: 10 }, (_, j) => {
           const x = (i / 19) * WIDTH;
