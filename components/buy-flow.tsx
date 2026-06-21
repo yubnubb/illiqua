@@ -37,6 +37,15 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
 
   // ── Step: accept the NFT offer once minted ────────────────────────────
   const startAccept = useCallback(async (offerId: string, cellNumber: number, tokenId: string) => {
+    log("ENTER startAccept", { offerId, cellNumber, tokenId });
+
+    if (!offerId) {
+      log("startAccept aborted — offerId is missing/falsy", { offerId });
+      setStep("error");
+      setError("Mint succeeded but no offer ID was returned — cannot deliver certificate");
+      return;
+    }
+
     log("Starting accept-offer flow", { offerId });
     setStep("accepting");
     pollCountRef.current = 0;
@@ -169,11 +178,14 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
 
             // Immediately kick off the accept-offer step — delivery isn't
             // done until the buyer actually accepts the NFT into their wallet.
-            startAccept(
+            // stopPolling() above already cleared pollRef, so it's safe for
+            // startAccept to reuse it for its own polling loop.
+            void startAccept(
               statusData.nft.offerId,
               statusData.cell.cellNumber,
               statusData.nft.tokenId
             );
+            return;
           }
 
           if (statusData.mintError) {
