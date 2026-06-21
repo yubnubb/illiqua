@@ -154,13 +154,13 @@ export async function POST(request: NextRequest) {
     const artworkBuffer = Buffer.from(artworkArrayBuffer);
     const artworkMimeType =
       artworkRes.headers.get("content-type") ?? "image/svg+xml";
+    const artworkDataUri = `data:${artworkMimeType};base64,${artworkBuffer.toString("base64")}`;
 
     const certificatePng = await buildCertificateImage(
       cellNumber,
       gridX,
       gridY,
-      artworkBuffer,
-      artworkMimeType
+      artworkDataUri
     );
 
     const certificateArweaveId = await uploadToArweave(
