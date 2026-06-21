@@ -156,12 +156,15 @@ export async function POST(request: NextRequest) {
     );
     const certificateUrl = arweaveUrl(certificateArweaveId);
 
-    // ── Step 5: Build and upload NFT metadata to Arweave ───────────────────
+    // ── Step 5: Build and upload NFT metadata to Arweave ────────────────────
+    // IMPORTANT: pass the bare certificateArweaveId here, NOT certificateUrl —
+    // buildCellMetadata() calls arweaveUrl() internally. Passing the already-
+    // built URL causes a double-prefixed broken image link in the metadata.
     const metadata = buildCellMetadata(
       cellNumber,
       gridX,
       gridY,
-      certificateUrl
+      certificateArweaveId
     );
 
     const metadataArweaveId = await uploadMetadataToArweave(metadata);

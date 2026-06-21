@@ -59,6 +59,7 @@ export function arweaveUrl(txId: string): string {
   return `https://arweave.net/${txId}`;
 }
 
+
 // NFT Metadata type
 export type NFTMetadata = {
   name: string;
@@ -74,6 +75,10 @@ export type NFTAttribute = {
 };
 
 // Build NFT metadata for a cell
+// NOTE: pass the bare Arweave transaction ID here, NOT a pre-built URL —
+// this function calls arweaveUrl() internally. Passing an already-built
+// URL causes a double-prefixed "https://arweave.net/https://arweave.net/..."
+// bug in the resulting metadata image field.
 export function buildCellMetadata(
   cellNumber: number,
   gridX: number,
