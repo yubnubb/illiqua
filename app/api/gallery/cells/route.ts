@@ -2,14 +2,16 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { arweaveUrl } from "@/lib/arweave";
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const wallet = searchParams.get("wallet");
+    const db = getSupabaseAdmin();
 
     // Get all owned cells
-    const { data: cells, error } = await getSupabaseAdmin()
+    const { data: cells, error } = await db
       .from("cells")
       .select("cell_number, grid_x, grid_y, owner_wallet")
       .not("owner_wallet", "is", null);
@@ -19,7 +21,7 @@ export async function GET(request: NextRequest) {
     // Get wallet specific cells if wallet provided
     let walletCells: typeof cells = [];
     if (wallet) {
-      const { data: wCells, error: wError } = await getSupabaseAdmin()
+      const { data: wCells, error: wError } = await db
         .from("cells")
         .select("cell_number, grid_x, grid_y, owner_wallet")
         .eq("owner_wallet", wallet);
@@ -28,13 +30,28 @@ export async function GET(request: NextRequest) {
       walletCells = wCells ?? [];
     }
 
+    // Get artwork record so the frontend can load the real image
+    const { data: artwork, error: artworkError } = await db
+      .from("artwork")
+      .select("arweave_master_url, grid_size, total_tokens")
+      .eq("name", "Ominous Ripples")
+      .single();
+
+    if (artworkError) throw artworkError;
+
     return NextResponse.json({
       cells: cells ?? [],
       walletCells,
       totalSold: cells?.length ?? 0,
+      artworkUrl: artwork?.arweave_master_url
+        ? arweaveUrl(artwork.arweave_master_url)
+        : null,
+      gridSize: artwork?.grid_size ?? 1000,
+      totalSupply: artwork?.total_tokens ?? 1000000,
     });
 
   } catch (error) {
+    console.error("Gallery cells error:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed" },
       { status: 500 }

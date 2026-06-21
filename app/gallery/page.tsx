@@ -8,9 +8,6 @@ const ARTWORK_WIDTH = 1440;
 const ARTWORK_HEIGHT = 960;
 const OFFSET_X = (SCREEN_WIDTH - ARTWORK_WIDTH) / 2;
 const OFFSET_Y = (SCREEN_HEIGHT - ARTWORK_HEIGHT) / 2;
-const GRID_SIZE = 1000;
-const CELL_W = ARTWORK_WIDTH / GRID_SIZE;
-const CELL_H = ARTWORK_HEIGHT / GRID_SIZE;
 
 type Cell = {
   cell_number: number;
@@ -23,8 +20,13 @@ type DisplayMode = "overview" | "wallet";
 
 export default function GalleryPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const artworkImgRef = useRef<HTMLImageElement | null>(null);
   const [cells, setCells] = useState<Cell[]>([]);
   const [totalSold, setTotalSold] = useState(0);
+  const [totalSupply, setTotalSupply] = useState(1000000);
+  const [gridSize, setGridSize] = useState(1000);
+  const [artworkUrl, setArtworkUrl] = useState<string | null>(null);
+  const [artworkLoaded, setArtworkLoaded] = useState(false);
   const [mode, setMode] = useState<DisplayMode>("overview");
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [walletCells, setWalletCells] = useState<Cell[]>([]);
@@ -32,55 +34,80 @@ export default function GalleryPage() {
   const animFrameRef = useRef<number>(0);
   const pulseRef = useRef(0);
 
-  // Fetch all owned cells
-  const fetchCells = useCallback(async () => {
+  // Fetch all owned cells + artwork info
+  const fetchCells = useCallback(async (wallet?: string) => {
     try {
-      const res = await fetch("/api/gallery/cells");
+      const url = wallet
+        ? `/api/gallery/cells?wallet=${wallet}`
+        : "/api/gallery/cells";
+      const res = await fetch(url);
       const data = await res.json();
+
       setCells(data.cells ?? []);
       setTotalSold(data.totalSold ?? 0);
+      setTotalSupply(data.totalSupply ?? 1000000);
+      setGridSize(data.gridSize ?? 1000);
+
+      if (wallet) {
+        setWalletCells(data.walletCells ?? []);
+      }
+
+      if (data.artworkUrl && data.artworkUrl !== artworkUrl) {
+        setArtworkUrl(data.artworkUrl);
+      }
     } catch (e) {
-      console.error("Failed to fetch cells", e);
+      console.error("Failed to fetch gallery cells", e);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [artworkUrl]);
 
-  // Fetch cells for a specific wallet
-  const fetchWalletCells = useCallback(async (wallet: string) => {
-    try {
-      const res = await fetch(`/api/gallery/cells?wallet=${wallet}`);
-      const data = await res.json();
-      setWalletCells(data.walletCells ?? []);
-      setMode("wallet");
-    } catch (e) {
-      console.error("Failed to fetch wallet cells", e);
-    }
-  }, []);
-
-  // Poll for new wallet from QR scan
+  // Detect wallet from QR scan URL param: /gallery?wallet=rXXXX
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const wallet = params.get("wallet");
     if (wallet) {
       setWalletAddress(wallet);
-      fetchWalletCells(wallet);
+      setMode("wallet");
+      fetchCells(wallet);
+    } else {
+      fetchCells();
     }
-  }, [fetchWalletCells]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Refresh cells every 30 seconds
+  // Refresh every 30 seconds so the wall display stays live as cells sell
   useEffect(() => {
-    fetchCells();
-    const interval = setInterval(fetchCells, 30000);
+    const interval = setInterval(() => {
+      fetchCells(walletAddress ?? undefined);
+    }, 30000);
     return () => clearInterval(interval);
-  }, [fetchCells]);
+  }, [fetchCells, walletAddress]);
 
-  // Draw the canvas
+  // Load the artwork image once we have its URL
+  useEffect(() => {
+    if (!artworkUrl) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      artworkImgRef.current = img;
+      setArtworkLoaded(true);
+    };
+    img.onerror = () => {
+      console.error("Failed to load artwork image for gallery reveal");
+    };
+    img.src = artworkUrl;
+  }, [artworkUrl]);
+
+  // Draw loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
+    const cellW = ARTWORK_WIDTH / gridSize;
+    const cellH = ARTWORK_HEIGHT / gridSize;
 
     const draw = () => {
       pulseRef.current += 0.05;
@@ -109,38 +136,61 @@ export default function GalleryPage() {
       ctx.fillText("ILLIQUA · PATINA PROTOCOL · XRP LEDGER", 0, 0);
       ctx.restore();
 
-      // Artwork background — gold
-      ctx.fillStyle = "#FFD700";
-      ctx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
-
-      // Draw owned cells
-      cells.forEach((cell) => {
-        const x = OFFSET_X + cell.grid_x * CELL_W;
-        const y = OFFSET_Y + cell.grid_y * CELL_H;
-        const isWalletCell = walletCells.some(
-          (wc) => wc.cell_number === cell.cell_number
+      // ── The reveal mechanic ────────────────────────────────────────────
+      // 1. Draw the real artwork as the base layer (always present)
+      // 2. Draw a solid gold mask completely covering it
+      // 3. Punch holes in the gold mask for every sold cell, using
+      //    destination-out compositing — this reveals the artwork
+      //    underneath only where cells have been claimed.
+      if (artworkLoaded && artworkImgRef.current) {
+        ctx.drawImage(
+          artworkImgRef.current,
+          OFFSET_X,
+          OFFSET_Y,
+          ARTWORK_WIDTH,
+          ARTWORK_HEIGHT
         );
 
-        if (isWalletCell) {
-          // Wallet owner cells — bright white pulse
-          ctx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
-          ctx.fillRect(x, y, CELL_W, CELL_H);
+        ctx.fillStyle = "#FFD700";
+        ctx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
 
-          // Glow effect
-          ctx.shadowColor = "rgba(255,255,255,0.8)";
-          ctx.shadowBlur = 6;
-          ctx.fillRect(x, y, CELL_W, CELL_H);
-          ctx.shadowBlur = 0;
-        } else {
-          // Other owned cells — subtle dark dot
-          ctx.fillStyle = "rgba(0,0,0,0.35)";
-          ctx.fillRect(x, y, CELL_W, CELL_H);
-        }
-      });
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-out";
+        cells.forEach((cell) => {
+          const x = OFFSET_X + cell.grid_x * cellW;
+          const y = OFFSET_Y + cell.grid_y * cellH;
+          ctx.fillStyle = "rgba(0,0,0,1)";
+          // Slightly oversize each punched cell so adjacent reveals blend
+          // seamlessly with no visible gold seams between owned cells.
+          ctx.fillRect(x - 0.5, y - 0.5, cellW + 1, cellH + 1);
+        });
+        ctx.restore();
+      } else {
+        // Artwork not loaded yet — show flat gold so the screen isn't blank
+        ctx.fillStyle = "#FFD700";
+        ctx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
+      }
+
+      // Highlight the connected wallet's cells with a brighter pulse glow
+      // on top of the reveal, so they stand out from other owners' cells.
+      if (mode === "wallet") {
+        walletCells.forEach((cell) => {
+          const x = OFFSET_X + cell.grid_x * cellW;
+          const y = OFFSET_Y + cell.grid_y * cellH;
+
+          ctx.save();
+          ctx.shadowColor = "rgba(255,255,255,0.9)";
+          ctx.shadowBlur = 10;
+          ctx.strokeStyle = `rgba(255,255,255,${pulse})`;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x, y, cellW, cellH);
+          ctx.restore();
+        });
+      }
 
       // Artwork border
-      ctx.strokeStyle = "rgba(0,0,0,0.3)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,215,0,0.5)";
+      ctx.lineWidth = 2;
       ctx.strokeRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
 
       // Bottom info bar
@@ -155,14 +205,14 @@ export default function GalleryPage() {
 
       ctx.textAlign = "right";
       ctx.fillText(
-        `${totalSold.toLocaleString()} / 1,000,000 CLAIMED · ILLIQUA.ART`,
+        `${totalSold.toLocaleString()} / ${totalSupply.toLocaleString()} CLAIMED · ILLIQUA.ART`,
         OFFSET_X + ARTWORK_WIDTH,
         OFFSET_Y + ARTWORK_HEIGHT + 30
       );
 
-      // Wallet mode overlay
+      // Wallet mode header
       if (mode === "wallet" && walletAddress) {
-        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillStyle = "rgba(255,215,0,0.7)";
         ctx.font = "13px monospace";
         ctx.textAlign = "left";
         ctx.fillText(
@@ -172,7 +222,7 @@ export default function GalleryPage() {
         );
         ctx.textAlign = "right";
         ctx.fillText(
-          `${walletCells.length.toLocaleString()} CELLS OWNED`,
+          `${walletCells.length.toLocaleString()} CELL${walletCells.length === 1 ? "" : "S"} OWNED`,
           OFFSET_X + ARTWORK_WIDTH,
           OFFSET_Y - 12
         );
@@ -183,7 +233,7 @@ export default function GalleryPage() {
 
     animFrameRef.current = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animFrameRef.current);
-  }, [cells, walletCells, mode, walletAddress, totalSold]);
+  }, [cells, walletCells, mode, walletAddress, totalSold, totalSupply, gridSize, artworkLoaded]);
 
   return (
     <div className="bg-[#0a0a08] w-screen h-screen flex items-center justify-center overflow-hidden">
