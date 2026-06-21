@@ -103,7 +103,7 @@ export default function Home() {
               </button>
             </>
           ) : (
-            <BuyFlow walletAddress={wallet} />
+            <BuyFlow walletAddress={wallet} onComplete={() => setWallet(null)} />
           )}
         </div>
       </div>

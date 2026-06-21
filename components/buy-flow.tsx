@@ -7,6 +7,7 @@ type Step = "select" | "paying" | "minting" | "accepting" | "done" | "error";
 
 type BuyFlowProps = {
   walletAddress: string;
+  onComplete?: () => void;
 };
 
 // Console logger for watching the mint pipeline live in DevTools.
@@ -14,7 +15,7 @@ function log(label: string, data?: unknown) {
   console.log(`%c[Illiqua] ${label}`, "color:#FFD700;font-weight:bold", data ?? "");
 }
 
-export default function BuyFlow({ walletAddress }: BuyFlowProps) {
+export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
   const [mode, setMode] = useState<Mode>("next");
   const [cellInput, setCellInput] = useState("");
   const [step, setStep] = useState<Step>("select");
@@ -341,10 +342,13 @@ export default function BuyFlow({ walletAddress }: BuyFlowProps) {
             {result.tokenId}
           </p>
           <button
-            onClick={reset}
-            className="mt-3 text-white/40 text-[10px] uppercase tracking-[0.15em] underline hover:text-white/70 transition-colors"
+            onClick={() => {
+              log("Purchase complete, disconnecting wallet");
+              onComplete?.();
+            }}
+            className="mt-3 bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
           >
-            Buy another
+            Complete
           </button>
         </div>
       )}
