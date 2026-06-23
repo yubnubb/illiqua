@@ -105,7 +105,7 @@ export default function WalletConnect({ onConnect, onCancel, trigger }: WalletCo
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
       {/* Only render own button when not in triggered mode */}
-      {status === "idle" && !trigger && (
+      {status === "idle" && trigger === undefined && (
         <button
           onClick={startConnect}
           className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
