@@ -6,9 +6,12 @@ type ConnectStatus = "idle" | "loading" | "pending" | "connected" | "error";
 
 type WalletConnectProps = {
   onConnect?: (walletAddress: string) => void;
+  // When true, immediately starts the connect flow without rendering
+  // its own button — lets the parent own a single unified button.
+  trigger?: boolean;
 };
 
-export default function WalletConnect({ onConnect }: WalletConnectProps) {
+export default function WalletConnect({ onConnect, trigger }: WalletConnectProps) {
   const [status, setStatus] = useState<ConnectStatus>("idle");
   const [qrPng, setQrPng] = useState<string | null>(null);
   const [deepLink, setDeepLink] = useState<string | null>(null);
@@ -68,6 +71,13 @@ export default function WalletConnect({ onConnect }: WalletConnectProps) {
     }
   }, [onConnect, stopPolling]);
 
+  // Auto-start if trigger prop is set
+  useEffect(() => {
+    if (trigger && status === "idle") {
+      startConnect();
+    }
+  }, [trigger, status, startConnect]);
+
   useEffect(() => {
     return () => stopPolling();
   }, [stopPolling]);
@@ -83,7 +93,8 @@ export default function WalletConnect({ onConnect }: WalletConnectProps) {
 
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
-      {status === "idle" && (
+      {/* Only render own button when not in triggered mode */}
+      {status === "idle" && !trigger && (
         <button
           onClick={startConnect}
           className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
