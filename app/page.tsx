@@ -3,9 +3,12 @@
 import { useState } from "react";
 import WalletConnect from "@/components/wallet-connect";
 import BuyFlow from "@/components/buy-flow";
+import BetaGate from "@/components/beta-gate";
 
 export default function Home() {
   const [wallet, setWallet] = useState<string | null>(null);
+  const [showBetaGate, setShowBetaGate] = useState(false);
+  const [betaUnlocked, setBetaUnlocked] = useState(false);
 
   return (
     <main className="relative flex min-h-screen w-full flex-col justify-between bg-[#0a0a08] px-10 py-9">
@@ -92,9 +95,29 @@ export default function Home() {
         </p>
 
         <div className="mt-9 flex items-center justify-center gap-4">
+          {showBetaGate && !betaUnlocked && (
+            <BetaGate
+              onUnlock={() => {
+                setBetaUnlocked(true);
+                setShowBetaGate(false);
+              }}
+            />
+          )}
           {!wallet ? (
             <>
-              <WalletConnect onConnect={setWallet} />
+              <button
+                onClick={() => {
+                  if (betaUnlocked) return;
+                  setShowBetaGate(true);
+                }}
+                style={{ fontFamily: "'DM Mono', monospace" }}
+                className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+              >
+                Connect Wallet
+              </button>
+              {betaUnlocked && (
+                <WalletConnect onConnect={setWallet} />
+              )}
               <button
                 style={{ fontFamily: "'DM Mono', monospace" }}
                 className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer"
