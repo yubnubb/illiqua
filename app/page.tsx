@@ -136,6 +136,7 @@ export default function Home() {
                   setWallet(address);
                   setTriggerConnect(false);
                 }}
+                onCancel={() => setTriggerConnect(false)}
               />
 
               <button

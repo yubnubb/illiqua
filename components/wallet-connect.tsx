@@ -6,12 +6,13 @@ type ConnectStatus = "idle" | "loading" | "pending" | "connected" | "error";
 
 type WalletConnectProps = {
   onConnect?: (walletAddress: string) => void;
+  onCancel?: () => void;
   // When true, immediately starts the connect flow without rendering
   // its own button — lets the parent own a single unified button.
   trigger?: boolean;
 };
 
-export default function WalletConnect({ onConnect, trigger }: WalletConnectProps) {
+export default function WalletConnect({ onConnect, onCancel, trigger }: WalletConnectProps) {
   const [status, setStatus] = useState<ConnectStatus>("idle");
   const [qrPng, setQrPng] = useState<string | null>(null);
   const [deepLink, setDeepLink] = useState<string | null>(null);
@@ -71,10 +72,19 @@ export default function WalletConnect({ onConnect, trigger }: WalletConnectProps
     }
   }, [onConnect, stopPolling]);
 
-  // Auto-start if trigger prop is set
+  // Auto-start only once when trigger flips from false to true (edge-triggered,
+  // not level-triggered). Using a ref to track whether we've already fired
+  // so that reset() setting status back to "idle" doesn't re-trigger the flow.
+  const hasTriggered = useRef(false);
+
   useEffect(() => {
-    if (trigger && status === "idle") {
+    if (trigger && !hasTriggered.current && status === "idle") {
+      hasTriggered.current = true;
       startConnect();
+    }
+    // Reset the fired flag when trigger goes back to false
+    if (!trigger) {
+      hasTriggered.current = false;
     }
   }, [trigger, status, startConnect]);
 
@@ -89,12 +99,13 @@ export default function WalletConnect({ onConnect, trigger }: WalletConnectProps
     setDeepLink(null);
     setUuid(null);
     setError(null);
+    onCancel?.();
   };
 
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
       {/* Only render own button when not in triggered mode */}
-      {status === "idle" && trigger === undefined && (
+      {status === "idle" && !trigger && (
         <button
           onClick={startConnect}
           className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"

@@ -13,8 +13,9 @@ export default function BetaGate({ onUnlock }: BetaGateProps) {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
 
-  // On mount, check if the httpOnly cookie already grants access
-  // (returning visitor within the 7-day window skips the gate)
+  // On mount, check if the httpOnly cookie already grants access.
+  // If so, mark as unlocked so the next button click goes straight
+  // to connect — but don't auto-trigger connect without user intent.
   useEffect(() => {
     fetch("/api/beta")
       .then((r) => r.json())
