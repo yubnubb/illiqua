@@ -18,7 +18,7 @@ const dmMono = DM_Mono({
 export const metadata: Metadata = {
   title: "Illiqua — Own a piece of Ominous Ripples",
   description:
-    "A signed Shepard Fairey original, tokenized on the XRP Ledger. One million certificates. One painting. One ledger.",
+    "A signed Shepard Fairey original, tokenized on the XRP Ledger. One million certificates. One print. One ledger.",
 };
 
 export default function RootLayout({
