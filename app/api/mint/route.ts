@@ -160,7 +160,13 @@ export async function POST(request: NextRequest) {
       cellNumber,
       gridX,
       gridY,
-      artworkDataUri
+      artworkDataUri,
+      artwork.total_tokens,
+      artwork.grid_cols,
+      artwork.name,
+      artwork.artist,
+      artwork.edition_number,
+      artwork.edition_size
     );
 
     const certificateArweaveId = await uploadToArweave(

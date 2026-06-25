@@ -46,6 +46,14 @@ export type Artwork = {
   edition_number: number;
   total_tokens: number;
   grid_size: number;
+  grid_cols: number;
+  grid_rows: number;
+  width_inches: number | null;
+  height_inches: number | null;
+  price_per_token_xrp: number | null;
+  slug: string | null;
+  subdomain: string | null;
+  status: string | null;
   arweave_master_url: string | null;
   gold_mask_url: string | null;  
   gallery_name: string | null;

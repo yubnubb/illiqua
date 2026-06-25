@@ -49,8 +49,12 @@ export async function buildCertificateImage(
   gridX: number,
   gridY: number,
   artworkDataUri: string,
-  totalSupply: number = 1000000,
-  gridSize: number = 1000
+  totalSupply: number = 100000,
+  gridSize: number = 400,
+  artworkName: string = "Ominous Ripples",
+  artistName: string = "Shepard Fairey",
+  editionNumber: number = 373,
+  editionSize: number = 500
 ): Promise<Buffer> {
   const paddedNumber = cellNumber.toString().padStart(7, "0");
   const ownershipPercent = (100 / totalSupply).toFixed(4);
