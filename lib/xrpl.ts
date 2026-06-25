@@ -55,6 +55,7 @@ export async function mintCellNFT(
     // Build the NFTokenMint transaction
     const mintTx: NFTokenMint = {
       TransactionType: "NFTokenMint",
+      SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
       Account: issuer.address,
       URI: uri,
       Flags: 8, // tfTransferable — allows secondary market trading
@@ -163,6 +164,7 @@ async function createSellOffer(
 ): Promise<{ txHash: string; offerId: string }> {
   const offerTx: NFTokenCreateOffer = {
     TransactionType: "NFTokenCreateOffer",
+    SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
     Account: issuer.address,
     NFTokenID: nftTokenId,
     Amount: "1000000", // 1 XRP in drops
@@ -201,6 +203,7 @@ export async function acceptSellOffer(
 
     const acceptTx: NFTokenAcceptOffer = {
       TransactionType: "NFTokenAcceptOffer",
+      SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
       Account: buyer.address,
       NFTokenSellOffer: offerId,
     };

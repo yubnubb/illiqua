@@ -75,6 +75,7 @@ export async function createPaymentPayload(
   const payload = await xumm.payload.create({
     txjson: {
       TransactionType: "Payment",
+      SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
       Destination: destinationAddress,
       Amount: amountDrops,
       ...(memo && {
@@ -116,6 +117,7 @@ export async function createAcceptOfferPayload(
   const payload = await xumm.payload.create({
     txjson: {
       TransactionType: "NFTokenAcceptOffer",
+      SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
       NFTokenSellOffer: offerId,
     },
     options: {
