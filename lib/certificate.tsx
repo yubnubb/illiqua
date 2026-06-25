@@ -51,13 +51,14 @@ export async function buildCertificateImage(
   artworkDataUri: string,
   totalSupply: number = 100000,
   gridSize: number = 400,
+  gridRows: number = 250,
   artworkName: string = "Ominous Ripples",
   artistName: string = "Shepard Fairey",
   editionNumber: number = 373,
   editionSize: number = 500
 ): Promise<Buffer> {
-  const paddedNumber = cellNumber.toString().padStart(7, "0");
-  const ownershipPercent = (100 / totalSupply).toFixed(4);
+  const paddedNumber = cellNumber.toString().padStart(6, "0");
+  const ownershipPercent = (100 / totalSupply).toFixed(3);
   const issuedDate = new Date().toISOString().split("T")[0];
 
   const [monoRegular, monoMedium, serifItalic] = await Promise.all([
@@ -198,7 +199,7 @@ export async function buildCertificateImage(
             color: "rgba(255,215,0,0.6)",
           }}
         >
-          GRID POSITION {gridX}, {gridY} OF {gridSize} × {gridSize}
+          GRID POSITION {gridX}, {gridY} OF {gridSize} × {gridRows}
         </div>
 
         <div

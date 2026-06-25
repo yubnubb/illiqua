@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
       artworkDataUri,
       artwork.total_tokens,
       artwork.grid_cols,
+      artwork.grid_rows,
       artwork.name,
       artwork.artist,
       artwork.edition_number,
