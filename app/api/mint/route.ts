@@ -142,8 +142,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Calculate grid coordinates
-    const gridX = cellNumber % 1000;
-    const gridY = Math.floor(cellNumber / 1000);
+    const gridX = (cellNumber - 1) % (artwork.grid_cols ?? 400);
+    const gridY = Math.floor((cellNumber - 1) / (artwork.grid_cols ?? 400));
 
     // ── Step 4: Fetch artwork and generate flattened PNG certificate ──────
     // Fetch the actual artwork bytes from Arweave so they can be embedded
