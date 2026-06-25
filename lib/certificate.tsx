@@ -138,7 +138,7 @@ export async function buildCertificateImage(
             color: "#f5f0e8",
           }}
         >
-          Ominous Ripples
+          {artworkName}
         </div>
         <div
           style={{
@@ -149,7 +149,7 @@ export async function buildCertificateImage(
             color: "rgba(255,255,255,0.4)",
           }}
         >
-          SHEPARD FAIREY · EDITION 1 OF 500 · SIGNED ORIGINAL
+          {artistName.toUpperCase()} · EDITION {editionNumber} OF {editionSize} · SIGNED ORIGINAL
         </div>
 
         {/* Artwork swatch */}
