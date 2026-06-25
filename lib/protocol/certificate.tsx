@@ -49,8 +49,12 @@ export async function buildCertificateImage(
   gridX: number,
   gridY: number,
   artworkDataUri: string,
-  totalSupply: number = 1000000,
-  gridSize: number = 1000
+  totalSupply: number = 100000,
+  gridSize: number = 400,
+  artworkName: string = "Ominous Ripples",
+  artistName: string = "Shepard Fairey",
+  editionNumber: number = 373,
+  editionSize: number = 500
 ): Promise<Buffer> {
   const paddedNumber = cellNumber.toString().padStart(7, "0");
   const ownershipPercent = (100 / totalSupply).toFixed(4);
@@ -134,7 +138,7 @@ export async function buildCertificateImage(
             color: "#f5f0e8",
           }}
         >
-          Ominous Ripples
+          {artworkName}
         </div>
         <div
           style={{
@@ -145,7 +149,7 @@ export async function buildCertificateImage(
             color: "rgba(255,255,255,0.4)",
           }}
         >
-          SHEPARD FAIREY · EDITION 1 OF 500 · SIGNED ORIGINAL
+          {artistName.toUpperCase()} · EDITION {editionNumber} OF {editionSize} · SIGNED ORIGINAL
         </div>
 
         {/* Artwork swatch */}
