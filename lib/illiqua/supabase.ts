@@ -76,12 +76,39 @@ export type Holder = {
 };
 
 // Helper — get next available cell number
-export async function getNextCellNumber(): Promise<number> {
+export async function getNextCellNumber(): Promise<number | null> {
   const db = getSupabaseAdmin();
+
+  // Get artwork config to know the total cell limit
+  const artwork = await getArtwork();
+  if (!artwork) return null;
+
+  const totalTokens = artwork.total_tokens;
+
+  // Count how many cells are already sold
   const { count } = await db
     .from("cells")
     .select("*", { count: "exact", head: true });
-  return (count ?? 0) + 1;
+
+  const sold = count ?? 0;
+
+  // All cells claimed
+  if (sold >= totalTokens) return null;
+
+  // Find the next available cell number not already in the cells table
+  // by checking which numbers are taken and finding the first gap
+  const { data: soldCells } = await db
+    .from("cells")
+    .select("cell_number")
+    .order("cell_number", { ascending: true });
+
+  const soldSet = new Set((soldCells ?? []).map((c: { cell_number: number }) => c.cell_number));
+
+  for (let i = 1; i <= totalTokens; i++) {
+    if (!soldSet.has(i)) return i;
+  }
+
+  return null;
 }
 
 // Helper — get all cells owned by a wallet

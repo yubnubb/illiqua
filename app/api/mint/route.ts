@@ -22,7 +22,9 @@ async function getRandomAvailableCell(): Promise<number | null> {
     .select("*", { count: "exact", head: true });
 
   const totalSold = soldCount ?? 0;
-  const totalAvailable = 1000000 - totalSold;
+  const artwork = await getArtwork();
+  const totalTokens = artwork?.total_tokens ?? 100000;
+  const totalAvailable = totalTokens - totalSold;
 
   if (totalAvailable <= 0) return null;
 
@@ -34,7 +36,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
 
   let attempts = 0;
   while (attempts < 100) {
-    const candidate = Math.floor(Math.random() * 1000000) + 1;
+    const candidate = Math.floor(Math.random() * totalTokens) + 1;
     if (!soldSet.has(candidate)) return candidate;
     attempts++;
   }
@@ -43,7 +45,9 @@ async function getRandomAvailableCell(): Promise<number | null> {
 }
 
 async function validateCellAvailable(cellNumber: number): Promise<number | null> {
-  if (cellNumber < 1 || cellNumber > 1000000) return null;
+  const artworkConfig = await getArtwork();
+  const maxCells = artworkConfig?.total_tokens ?? 100000;
+  if (cellNumber < 1 || cellNumber > maxCells) return null;
 
   const db = getSupabaseAdmin();
   const { data } = await db
@@ -130,7 +134,7 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    if (cellNumber > 1000000) {
+    if (!cellNumber) {
       return NextResponse.json(
         { error: "All 1,000,000 cells have been claimed" },
         { status: 410 }
