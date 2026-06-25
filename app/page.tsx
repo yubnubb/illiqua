@@ -158,9 +158,9 @@ export default function Home() {
         {/* Stats */}
         <div className="flex items-center">
           {[
-            { num: "1,000,000", label: "Total certificates" },
+            { num: "100,000", label: "Total certificates" },
             { num: "1 XRP", label: "Per certificate" },
-            { num: "Ed. 1/500", label: "Signed original" },
+            { num: "Ed. 373/500", label: "Signed original" },
           ].map((stat, i) => (
             <div key={stat.label} className="flex items-center">
               {i > 0 && (

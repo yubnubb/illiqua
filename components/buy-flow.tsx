@@ -107,7 +107,7 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
     pollCountRef.current = 0;
 
     if (mode === "pick" && !cellInput) {
-      setError("Enter a cell number between 1 and 1,000,000");
+      setError("Enter a cell number between 1 and 100,000");
       return;
     }
 
@@ -248,10 +248,10 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
             <input
               type="number"
               min={1}
-              max={1000000}
+              max={100000}
               value={cellInput}
               onChange={(e) => setCellInput(e.target.value)}
-              placeholder="Cell number (1 – 1,000,000)"
+              placeholder="Cell number (1 – 100,000)"
               className="bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[12px] text-white/80 placeholder-white/25 outline-none focus:border-white/40 transition-colors"
             />
           )}
@@ -333,7 +333,7 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
       {step === "done" && result && (
         <div className="flex flex-col items-center gap-3 bg-[#141410] border border-white/10 rounded-[4px] p-8 text-center">
           <p className="text-white/80 text-[15px] tracking-[0.05em]">
-            Cell #{result.cellNumber.toString().padStart(7, "0")}
+            Cell #{result.cellNumber.toString().padStart(6, "0")}
           </p>
           <p className="text-white/35 text-[10px] tracking-[0.1em] uppercase">
             Delivered to your wallet
