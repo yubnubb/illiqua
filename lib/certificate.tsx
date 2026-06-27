@@ -1,20 +1,18 @@
 // Generates a unique, fully self-contained certificate image for each minted cell
 // using Next.js's built-in ImageResponse (next/og), backed by Satori + resvg.
-// Brand fonts (Cormorant Garamond + DM Mono, matching illiqua.art) are fetched
-// from Google Fonts at request time and passed in explicitly, since next/og's
-// default bundled font (Noto Sans) doesn't match the site's typography.
+//
+// v6 — Pure typographic certificate, no artwork image (copyright clearance pending).
+// Dimensions match original 1080×1540 canvas. Font sizes scaled from chat preview
+// (chat width 360px → image width 1080px = 3× multiplier).
 
 import { ImageResponse } from "next/og";
 
-const WIDTH = 1080;
+const WIDTH  = 1080;
 const HEIGHT = 1540;
 
-const MONO = "DM Mono";
+const MONO  = "DM Mono";
 const SERIF = "Cormorant Garamond";
 
-// Fetch a Google Font's actual TTF/WOFF bytes for a given weight/style.
-// Google's CSS endpoint returns a stylesheet with the real font file URL,
-// which we then fetch separately to get raw bytes for next/og's fonts option.
 async function loadGoogleFont(
   family: string,
   weight: number,
@@ -27,8 +25,6 @@ async function loadGoogleFont(
 
   const cssRes = await fetch(cssUrl, {
     headers: {
-      // Google serves different formats based on User-Agent; this UA
-      // reliably gets TTF, which Satori/next-og parses fastest.
       "User-Agent":
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     },
@@ -48,7 +44,7 @@ export async function buildCertificateImage(
   cellNumber: number,
   gridX: number,
   gridY: number,
-  artworkDataUri: string,
+  _artworkDataUri?: string,
   totalSupply: number = 100000,
   gridSize: number = 400,
   gridRows: number = 250,
@@ -58,14 +54,27 @@ export async function buildCertificateImage(
   editionSize: number = 500
 ): Promise<Buffer> {
   const paddedNumber = cellNumber.toString().padStart(6, "0");
-  const ownershipPercent = (100 / totalSupply).toFixed(3);
-  const issuedDate = new Date().toISOString().split("T")[0];
+  const ownershipPct = (100 / totalSupply).toFixed(3);
+  const issuedDate   = new Date().toISOString().split("T")[0];
+  const artistLine   = `${artistName.toUpperCase()} · EDITION ${editionNumber} OF ${editionSize} · SIGNED ORIGINAL`;
 
   const [monoRegular, monoMedium, serifItalic] = await Promise.all([
     loadGoogleFont(MONO, 400),
     loadGoogleFont(MONO, 500),
     loadGoogleFont(SERIF, 400, true),
   ]);
+
+  const GoldDivider = () => (
+    <div style={{ display: "flex", alignItems: "center", gap: 30, width: 820 }}>
+      <div style={{ display: "flex", flex: 1, height: 1, backgroundColor: "rgba(255,215,0,0.22)" }} />
+      <div style={{
+        display: "flex", width: 14, height: 14,
+        backgroundColor: "rgba(255,215,0,0.60)",
+        transform: "rotate(45deg)", flexShrink: 0,
+      }} />
+      <div style={{ display: "flex", flex: 1, height: 1, backgroundColor: "rgba(255,215,0,0.22)" }} />
+    </div>
+  );
 
   const imageResponse = new ImageResponse(
     (
@@ -77,199 +86,95 @@ export async function buildCertificateImage(
           flexDirection: "column",
           alignItems: "center",
           backgroundColor: "#0a0a08",
-          position: "relative",
           fontFamily: MONO,
+          border: "9px solid rgba(255,215,0,0.75)",
         }}
       >
-        {/* Outer gold border frame */}
-        <div
-          style={{
-            position: "absolute",
-            top: 40,
-            left: 40,
-            width: 1000,
-            height: 1460,
-            border: "2px solid rgba(255,215,0,0.5)",
-            display: "flex",
-          }}
-        />
-
-        {/* Header */}
-        <div
-          style={{
-            display: "flex",
-            marginTop: 100,
-            fontSize: 26,
-            letterSpacing: 8,
-            color: "rgba(255,215,0,0.85)",
-          }}
-        >
+        {/* ── Header ── */}
+        <div style={{ display: "flex", marginTop: 132, fontSize: 30, letterSpacing: 14, color: "rgba(255,215,0,0.85)" }}>
           ILLIQUA
         </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 12,
-            fontSize: 23,
-            letterSpacing: 4,
-            color: "rgba(255,255,255,0.35)",
-          }}
-        >
+        <div style={{ display: "flex", marginTop: 12, fontSize: 24, letterSpacing: 8, color: "rgba(255,255,255,0.28)" }}>
           PATINA PROTOCOL · XRP LEDGER
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            width: 200,
-            height: 1,
-            backgroundColor: "rgba(255,255,255,0.15)",
-            marginTop: 35,
-          }}
-        />
+        {/* Rule under header */}
+        <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 66 }} />
 
-        {/* Title — Cormorant Garamond italic, matches illiqua.art headline */}
-        <div
-          style={{
-            display: "flex",
-            marginTop: 35,
-            fontSize: 64,
-            fontStyle: "italic",
-            fontFamily: SERIF,
-            color: "#f5f0e8",
-          }}
-        >
+        {/* ── Artwork title ── */}
+        <div style={{
+          display: "flex", marginTop: 42, fontSize: 141,
+          fontStyle: "italic", fontFamily: SERIF,
+          color: "#f5f0e8", lineHeight: 1.05,
+          whiteSpace: "nowrap",
+        }}>
           {artworkName}
         </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 14,
-            fontSize: 21,
-            letterSpacing: 2,
-            color: "rgba(255,255,255,0.4)",
-          }}
-        >
-          {artistName.toUpperCase()} · EDITION {editionNumber} OF {editionSize} · SIGNED ORIGINAL
+
+        {/* Artist line */}
+        <div style={{
+          display: "flex", marginTop: 24, fontSize: 21,
+          letterSpacing: 6, color: "rgba(255,255,255,0.36)",
+          whiteSpace: "nowrap",
+        }}>
+          {artistLine}
         </div>
 
-        {/* Artwork swatch */}
-        <img
-          src={artworkDataUri}
-          width={500}
-          height={500}
-          style={{
-            marginTop: 45,
-            border: "3px solid rgba(255,215,0,0.7)",
-            objectFit: "cover",
-          }}
-        />
+        {/* ── Gold divider ── */}
+        <div style={{ display: "flex", marginTop: 96 }}>
+          <GoldDivider />
+        </div>
 
-        {/* Certificate label */}
-        <div
-          style={{
-            display: "flex",
-            marginTop: 50,
-            fontSize: 25,
-            letterSpacing: 3,
-            color: "rgba(255,255,255,0.5)",
-          }}
-        >
+        {/* ── Certificate label ── */}
+        <div style={{ display: "flex", marginTop: 96, fontSize: 24, letterSpacing: 8, color: "rgba(255,215,0,0.70)" }}>
           CERTIFICATE OF FRACTIONAL OWNERSHIP
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            marginTop: 25,
-            fontSize: 45,
-            fontWeight: 500,
-            fontFamily: MONO,
-            color: "rgba(255,255,255,0.92)",
-          }}
-        >
+        {/* Cell number */}
+        <div style={{
+          display: "flex", marginTop: 30, fontSize: 66,
+          fontWeight: 500, letterSpacing: 6, color: "#c8c4b8",
+        }}>
           CELL #{paddedNumber}
         </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 8,
-            fontSize: 24,
-            letterSpacing: 2,
-            color: "rgba(255,215,0,0.6)",
-          }}
-        >
+
+        {/* Grid position */}
+        <div style={{ display: "flex", marginTop: 24, fontSize: 24, letterSpacing: 6, color: "rgba(255,215,0,0.58)" }}>
           GRID POSITION {gridX}, {gridY} OF {gridSize} × {gridRows}
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            width: 700,
-            height: 1,
-            backgroundColor: "rgba(255,255,255,0.1)",
-            marginTop: 45,
-          }}
-        />
+        {/* ── Wide rule ── */}
+        <div style={{ display: "flex", width: 820, height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginTop: 90 }} />
 
-        {/* Stats rows */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            width: 700,
-            marginTop: 35,
-            gap: 30,
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontSize: 21, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
-              OWNERSHIP
+        {/* ── Stats ── */}
+        <div style={{ display: "flex", flexDirection: "column", width: 820, marginTop: 66, gap: 42 }}>
+          {[
+            { label: "OWNERSHIP",    value: `${ownershipPct}%` },
+            { label: "TOTAL SUPPLY", value: totalSupply.toLocaleString() },
+            { label: "ISSUED",       value: issuedDate },
+            { label: "LEDGER",       value: "XRP LEDGER" },
+          ].map(({ label, value }) => (
+            <div key={label} style={{ display: "flex", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", fontSize: 22, letterSpacing: 4, color: "rgba(255,255,255,0.27)" }}>
+                {label}
+              </div>
+              <div style={{ display: "flex", fontSize: 27, color: "rgba(255,255,255,0.65)" }}>
+                {value}
+              </div>
             </div>
-            <div style={{ display: "flex", fontSize: 24, color: "rgba(255,255,255,0.65)" }}>
-              {ownershipPercent}%
-            </div>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontSize: 21, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
-              TOTAL SUPPLY
-            </div>
-            <div style={{ display: "flex", fontSize: 24, color: "rgba(255,255,255,0.65)" }}>
-              {totalSupply.toLocaleString()}
-            </div>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontSize: 21, letterSpacing: 1.5, color: "rgba(255,255,255,0.3)" }}>
-              ISSUED
-            </div>
-            <div style={{ display: "flex", fontSize: 24, color: "rgba(255,255,255,0.65)" }}>
-              {issuedDate}
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* Footer */}
-        <div
-          style={{
-            position: "absolute",
-            bottom: 95,
-            display: "flex",
-            fontSize: 19,
-            letterSpacing: 1.5,
-            color: "rgba(255,255,255,0.2)",
-          }}
-        >
+        {/* ── Gold divider ── */}
+        <div style={{ display: "flex", marginTop: 84 }}>
+          <GoldDivider />
+        </div>
+
+        {/* ── Footer ── */}
+        <div style={{ display: "flex", marginTop: 60, fontSize: 21, letterSpacing: 6, color: "rgba(255,255,255,0.18)" }}>
           ILLIQUA.ART
         </div>
-        <div
-          style={{
-            position: "absolute",
-            bottom: 70,
-            display: "flex",
-            fontSize: 16,
-            color: "rgba(255,255,255,0.15)",
-          }}
-        >
+        <div style={{ display: "flex", marginTop: 12, fontSize: 18, letterSpacing: 3, color: "rgba(255,255,255,0.12)" }}>
           NFT TOKEN ID VERIFIED ON XRP LEDGER
         </div>
       </div>
@@ -278,8 +183,8 @@ export async function buildCertificateImage(
       width: WIDTH,
       height: HEIGHT,
       fonts: [
-        { name: MONO, data: monoRegular, weight: 400, style: "normal" },
-        { name: MONO, data: monoMedium, weight: 500, style: "normal" },
+        { name: MONO,  data: monoRegular, weight: 400, style: "normal" },
+        { name: MONO,  data: monoMedium,  weight: 500, style: "normal" },
         { name: SERIF, data: serifItalic, weight: 400, style: "italic" },
       ],
     }
