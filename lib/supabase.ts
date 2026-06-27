@@ -25,16 +25,19 @@ export type Cell = {
   nft_id: string | null;
   minted_at: string | null;
   arweave_url: string | null;
+  status: "reserved" | "minted" | null;
   created_at: string;
 };
 
 export type Transaction = {
   id: string;
   wallet_address: string;
-  cell_id: string;
+  cell_id: string | null;
   tx_hash: string | null;
   amount_xrp: number;
   status: "pending" | "confirmed" | "failed";
+  cell_data: Record<string, unknown> | null;
+  nft_data: Record<string, unknown> | null;
   created_at: string;
 };
 
@@ -55,7 +58,7 @@ export type Artwork = {
   subdomain: string | null;
   status: string | null;
   arweave_master_url: string | null;
-  gold_mask_url: string | null;  
+  gold_mask_url: string | null;
   gallery_name: string | null;
   gallery_location: string | null;
   appraised_value: number | null;
@@ -83,13 +86,104 @@ export type Holder = {
   created_at: string;
 };
 
-// Helper — get next available cell number
-export async function getNextCellNumber(): Promise<number> {
+// ── Cell reservation (race condition prevention) ──────────────────────────────
+// Atomically claims a cell number BEFORE minting on XRPL.
+// The unique constraint on cell_number means only one request can succeed —
+// any concurrent request for the same cell will get a conflict error immediately.
+// Returns the reserved cell's id on success, null if already taken.
+export async function reserveCell(
+  cellNumber: number,
+  walletAddress: string,
+  gridCols: number,
+  gridRows: number
+): Promise<string | null> {
   const db = getSupabaseAdmin();
-  const { count } = await db
+  const gridX = (cellNumber - 1) % gridCols;
+  const gridY = Math.floor((cellNumber - 1) / gridCols);
+
+  const { data, error } = await db
     .from("cells")
-    .select("*", { count: "exact", head: true });
-  return (count ?? 0) + 1;
+    .insert({
+      cell_number: cellNumber,
+      grid_x: gridX,
+      grid_y: gridY,
+      owner_wallet: walletAddress,
+      status: "reserved",
+      minted_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
+
+  if (error) {
+    // Unique constraint violation = cell already taken
+    console.error(`reserveCell failed for cell ${cellNumber}:`, error.message);
+    return null;
+  }
+
+  return data?.id ?? null;
+}
+
+// Confirms a previously reserved cell with NFT details after successful mint
+export async function confirmCell(
+  cellNumber: number,
+  nftId: string,
+  arweaveUrl: string
+): Promise<boolean> {
+  const db = getSupabaseAdmin();
+  const { error } = await db
+    .from("cells")
+    .update({
+      nft_id: nftId,
+      arweave_url: arweaveUrl,
+      status: "minted",
+    })
+    .eq("cell_number", cellNumber)
+    .eq("status", "reserved");
+
+  if (error) {
+    console.error(`confirmCell failed for cell ${cellNumber}:`, error.message);
+    return false;
+  }
+  return true;
+}
+
+// Releases a reservation if minting failed — makes cell available again
+export async function releaseCell(cellNumber: number): Promise<void> {
+  const db = getSupabaseAdmin();
+  await db
+    .from("cells")
+    .delete()
+    .eq("cell_number", cellNumber)
+    .eq("status", "reserved");
+  console.log(`Released reservation for cell ${cellNumber}`);
+}
+
+// ── Cell number resolution ────────────────────────────────────────────────────
+
+// Get next available cell number — reads limit from artwork record
+export async function getNextCellNumber(): Promise<number | null> {
+  const db = getSupabaseAdmin();
+  const artwork = await getArtwork();
+  if (!artwork) return null;
+
+  const totalTokens = artwork.total_tokens;
+
+  // Find the lowest cell number not already in the cells table
+  // (including reserved cells — don't give out cells being minted right now)
+  const { data: takenCells } = await db
+    .from("cells")
+    .select("cell_number")
+    .order("cell_number", { ascending: true });
+
+  const takenSet = new Set(
+    (takenCells ?? []).map((c: { cell_number: number }) => c.cell_number)
+  );
+
+  for (let i = 1; i <= totalTokens; i++) {
+    if (!takenSet.has(i)) return i;
+  }
+
+  return null; // All cells claimed
 }
 
 // Helper — get all cells owned by a wallet
@@ -99,51 +193,38 @@ export async function getCellsByWallet(walletAddress: string): Promise<Cell[]> {
     .from("cells")
     .select()
     .eq("owner_wallet", walletAddress)
+    .eq("status", "minted")
     .order("cell_number");
 
   if (error) return [];
   return data as Cell[];
 }
 
-// Helper — get total sold count
+// Helper — get total sold count (confirmed mints only)
 export async function getTotalSold(): Promise<number> {
   const db = getSupabaseAdmin();
   const { count, error } = await db
     .from("cells")
     .select("*", { count: "exact", head: true })
-    .not("owner_wallet", "is", null);
+    .eq("status", "minted");
 
   if (error) return 0;
   return count ?? 0;
 }
 
-// Helper — create cell record on purchase
-export async function createCell(
-  cellNumber: number,
-  walletAddress: string,
-  nftId: string,
-  arweaveUrl: string
-): Promise<boolean> {
-  const db = getSupabaseAdmin();
-  const gridX = cellNumber % 1000;
-  const gridY = Math.floor(cellNumber / 1000);
-
-  const { error } = await db.from("cells").insert({
-    cell_number: cellNumber,
-    grid_x: gridX,
-    grid_y: gridY,
-    owner_wallet: walletAddress,
-    nft_id: nftId,
-    arweave_url: arweaveUrl,
-    minted_at: new Date().toISOString(),
-  });
-
-  return !error;
-}
-
 // Helper — update holder stats
 export async function upsertHolder(walletAddress: string): Promise<void> {
   const db = getSupabaseAdmin();
+
+  // Count actual minted cells for this wallet
+  const { count } = await db
+    .from("cells")
+    .select("*", { count: "exact", head: true })
+    .eq("owner_wallet", walletAddress)
+    .eq("status", "minted");
+
+  const cellsOwned = count ?? 1;
+
   const { data: existing } = await db
     .from("holders")
     .select()
@@ -154,14 +235,14 @@ export async function upsertHolder(walletAddress: string): Promise<void> {
     await db
       .from("holders")
       .update({
-        cells_owned: existing.cells_owned + 1,
+        cells_owned: cellsOwned,
         last_purchase: new Date().toISOString(),
       })
       .eq("wallet_address", walletAddress);
   } else {
     await db.from("holders").insert({
       wallet_address: walletAddress,
-      cells_owned: 1,
+      cells_owned: cellsOwned,
       first_purchase: new Date().toISOString(),
       last_purchase: new Date().toISOString(),
     });
@@ -174,7 +255,7 @@ export async function getArtwork(): Promise<Artwork | null> {
   const { data, error } = await db
     .from("artwork")
     .select()
-    .eq("name", "Ominous Ripples")
+    .eq("slug", "ominous-ripples")
     .single();
 
   if (error) return null;

@@ -6,7 +6,9 @@ import { buildCertificateImage } from "@/lib/certificate";
 import { uploadMetadataToArweave, uploadToArweave, buildCellMetadata, arweaveUrl } from "@/lib/arweave";
 import {
   getNextCellNumber,
-  createCell,
+  reserveCell,
+  confirmCell,
+  releaseCell,
   upsertHolder,
   getArtwork,
   getSupabaseAdmin,
@@ -22,9 +24,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
     .select("*", { count: "exact", head: true });
 
   const totalSold = soldCount ?? 0;
-  const artwork = await getArtwork();
-  const totalTokens = artwork?.total_tokens ?? 100000;
-  const totalAvailable = totalTokens - totalSold;
+  const totalAvailable = 1000000 - totalSold;
 
   if (totalAvailable <= 0) return null;
 
@@ -36,7 +36,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
 
   let attempts = 0;
   while (attempts < 100) {
-    const candidate = Math.floor(Math.random() * totalTokens) + 1;
+    const candidate = Math.floor(Math.random() * 1000000) + 1;
     if (!soldSet.has(candidate)) return candidate;
     attempts++;
   }
@@ -45,9 +45,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
 }
 
 async function validateCellAvailable(cellNumber: number): Promise<number | null> {
-  const artworkConfig = await getArtwork();
-  const maxCells = artworkConfig?.total_tokens ?? 100000;
-  if (cellNumber < 1 || cellNumber > maxCells) return null;
+  if (cellNumber < 1 || cellNumber > 1000000) return null;
 
   const db = getSupabaseAdmin();
   const { data } = await db
@@ -136,7 +134,7 @@ export async function POST(request: NextRequest) {
 
     if (!cellNumber) {
       return NextResponse.json(
-        { error: "All 1,000,000 cells have been claimed" },
+        { error: "No available cells found or all cells claimed" },
         { status: 410 }
       );
     }
@@ -145,9 +143,29 @@ export async function POST(request: NextRequest) {
     const gridX = (cellNumber - 1) % (artwork.grid_cols ?? 400);
     const gridY = Math.floor((cellNumber - 1) / (artwork.grid_cols ?? 400));
 
-    // ── Step 4: Fetch artwork and generate flattened PNG certificate ──────
-    // Fetch the actual artwork bytes from Arweave so they can be embedded
-    // directly into the certificate (no external URL reference at render time).
+    // ── Step 3b: ATOMIC RESERVATION ──────────────────────────────────────────
+    // Claim the cell in Supabase BEFORE minting on XRPL.
+    // The unique constraint on cell_number means only one concurrent request
+    // can succeed — any race condition is caught here instantly, not after an
+    // expensive XRPL transaction has already been submitted.
+    const reservationId = await reserveCell(
+      cellNumber,
+      walletAddress,
+      artwork.grid_cols ?? 400,
+      artwork.grid_rows ?? 250
+    );
+
+    if (!reservationId) {
+      return NextResponse.json(
+        { error: `Cell #${cellNumber} was just claimed by another buyer. Please try again.` },
+        { status: 409 }
+      );
+    }
+
+    // ── Step 4-9: Fetch artwork, generate certificate, mint, confirm ─────────
+    // Wrapped in try/catch — if anything fails after reservation, release the
+    // cell so it becomes available again rather than being stuck as 'reserved'.
+    try {
     const artworkRes = await fetch(arweaveUrl(artwork.arweave_master_url));
     if (!artworkRes.ok) {
       throw new Error(
@@ -199,22 +217,23 @@ export async function POST(request: NextRequest) {
     const mintResult = await mintCellNFT(metadataUrl, walletAddress);
 
     if (!mintResult.success) {
+      // Mint failed — release the reservation so the cell becomes available again
+      await releaseCell(cellNumber);
       return NextResponse.json(
         { error: "NFT mint failed" },
         { status: 500 }
       );
     }
 
-    // ── Step 7: Create cell record in Supabase ──────────────────────────────
-    const cellCreated = await createCell(
+    // ── Step 7: Confirm cell reservation with NFT details ───────────────────
+    const cellConfirmed = await confirmCell(
       cellNumber,
-      walletAddress,
       mintResult.nftTokenId,
       metadataUrl
     );
 
-    if (!cellCreated) {
-      console.error("CRITICAL: NFT minted but cell record failed", {
+    if (!cellConfirmed) {
+      console.error("CRITICAL: NFT minted but cell confirmation failed", {
         cellNumber,
         walletAddress,
         nftTokenId: mintResult.nftTokenId,
@@ -249,6 +268,16 @@ export async function POST(request: NextRequest) {
       },
       message: `Cell #${cellNumber.toString().padStart(7, "0")} minted successfully via ${mode} mode`,
     });
+
+    } catch (mintError) {
+      // Something failed after reservation — release cell so it's available again
+      await releaseCell(cellNumber);
+      console.error("Mint pipeline error:", mintError);
+      return NextResponse.json(
+        { error: mintError instanceof Error ? mintError.message : "Mint failed" },
+        { status: 500 }
+      );
+    }
 
   } catch (error) {
     console.error("Mint error:", error);
