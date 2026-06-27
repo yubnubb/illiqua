@@ -112,7 +112,7 @@ export async function buildCertificateImage(
 
           {/* ── Artwork title ── */}
           <div style={{
-            display: "flex", marginTop: 44, fontSize: 112,
+            display: "flex", marginTop: 28, fontSize: 112,
             fontStyle: "italic", fontFamily: SERIF,
             color: "#f5f0e8", lineHeight: 1.05,
             whiteSpace: "nowrap",
@@ -121,7 +121,7 @@ export async function buildCertificateImage(
           </div>
 
           <div style={{
-            display: "flex", marginTop: 14, fontSize: 21,
+            display: "flex", marginTop: 30, fontSize: 21,
             letterSpacing: 2, color: "rgba(255,255,255,0.36)",
             whiteSpace: "nowrap",
           }}>
