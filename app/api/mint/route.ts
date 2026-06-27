@@ -229,7 +229,10 @@ export async function POST(request: NextRequest) {
     const cellConfirmed = await confirmCell(
       cellNumber,
       mintResult.nftTokenId,
-      metadataUrl
+      metadataUrl,
+      mintResult.offerId,
+      certificateUrl,
+      1
     );
 
     if (!cellConfirmed) {

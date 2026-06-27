@@ -127,7 +127,10 @@ export async function reserveCell(
 export async function confirmCell(
   cellNumber: number,
   nftId: string,
-  arweaveUrl: string
+  arweaveUrl: string,
+  offerId: string,
+  certificateArweaveUrl: string,
+  pricePaidXrp: number = 1
 ): Promise<boolean> {
   const db = getSupabaseAdmin();
   const { error } = await db
@@ -135,6 +138,9 @@ export async function confirmCell(
     .update({
       nft_id: nftId,
       arweave_url: arweaveUrl,
+      offer_id: offerId,
+      certificate_arweave_url: certificateArweaveUrl,
+      price_paid_xrp: pricePaidXrp,
       status: "minted",
     })
     .eq("cell_number", cellNumber)
