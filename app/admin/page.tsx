@@ -32,6 +32,11 @@ type DashboardData = {
     grid_rows: number;
   } | null;
   stats: Stats;
+  xrpl: {
+    sourceTagTransactionCount: number;
+    byType: Record<string, number>;
+    recentTaggedTransactions: Array<{ type: string; hash: string; date: string }>;
+  };
   recentMints: MintLog[];
   timestamp: string;
 };
@@ -86,7 +91,7 @@ export default function AdminDashboard() {
     );
   }
 
-  const { stats, artwork, recentMints, sourceTag } = data;
+  const { stats, artwork, recentMints, sourceTag, xrpl } = data;
 
   return (
     <div className="min-h-screen bg-[#0a0a08] text-white px-8 py-10" style={MONO}>
@@ -126,6 +131,75 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* XRPL SourceTag stats */}
+      <div className="mb-8 bg-[#FFD700]/5 border border-[#FFD700]/30 rounded-[4px] p-5">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <div className="text-[10px] tracking-[0.2em] text-[#FFD700]/60 uppercase mb-1">
+              XRPL On-Chain Transactions
+            </div>
+            <div className="text-[10px] text-white/25 tracking-[0.1em]">
+              SourceTag {sourceTag} · Live from testnet
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-[48px] leading-none text-[#FFD700] font-bold">
+              {xrpl.sourceTagTransactionCount}
+            </div>
+            <div className="text-[10px] text-[#FFD700]/40 tracking-[0.1em] uppercase mt-1">
+              Total Tagged Txns
+            </div>
+          </div>
+        </div>
+
+        {/* Breakdown by type */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+          {Object.entries(xrpl.byType).map(([type, count]) => (
+            <div key={type} className="bg-black/20 rounded-[2px] p-3">
+              <div className="text-[9px] text-white/30 uppercase tracking-[0.1em] mb-1">
+                {type.replace("NFToken", "NFT ")}
+              </div>
+              <div className="text-[24px] text-white/70 leading-none">{count}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Recent tagged transactions */}
+        {xrpl.recentTaggedTransactions.length > 0 && (
+          <div className="border-t border-white/10 pt-4">
+            <div className="text-[10px] text-white/30 uppercase tracking-[0.1em] mb-3">
+              Recent Tagged Transactions
+            </div>
+            <div className="flex flex-col gap-2">
+              {xrpl.recentTaggedTransactions.map((tx, i) => (
+                <div key={i} className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-[9px] text-[#FFD700]/60 border border-[#FFD700]/20 px-2 py-0.5 rounded-[2px]">
+                      {tx.type.replace("NFToken", "NFT ")}
+                    </span>
+                    {tx.hash ? (
+                      <a
+                        href={`https://testnet.xrpl.org/transactions/${tx.hash}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[9px] text-white/30 hover:text-white/70 transition-colors font-mono"
+                      >
+                        {tx.hash.slice(0, 12)}...{tx.hash.slice(-8)}
+                      </a>
+                    ) : (
+                      <span className="text-[9px] text-white/20">—</span>
+                    )}
+                  </div>
+                  <span className="text-[9px] text-white/20">
+                    {tx.date ? new Date(tx.date).toLocaleTimeString() : ""}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
