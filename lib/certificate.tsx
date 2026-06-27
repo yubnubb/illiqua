@@ -108,11 +108,11 @@ export async function buildCertificateImage(
             PATINA PROTOCOL · XRP LEDGER
           </div>
 
-          <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 52 }} />
+          <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 40 }} />
 
           {/* ── Artwork title ── */}
           <div style={{
-            display: "flex", marginTop: 38, fontSize: 141,
+            display: "flex", marginTop: 24, fontSize: 112,
             fontStyle: "italic", fontFamily: SERIF,
             color: "#f5f0e8", lineHeight: 1.05,
             whiteSpace: "nowrap",
@@ -121,8 +121,8 @@ export async function buildCertificateImage(
           </div>
 
           <div style={{
-            display: "flex", marginTop: 18, fontSize: 21,
-            letterSpacing: 6, color: "rgba(255,255,255,0.36)",
+            display: "flex", marginTop: 14, fontSize: 21,
+            letterSpacing: 2, color: "rgba(255,255,255,0.36)",
             whiteSpace: "nowrap",
           }}>
             {artistLine}
