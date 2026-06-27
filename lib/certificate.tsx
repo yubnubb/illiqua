@@ -1,14 +1,14 @@
 // Generates a unique, fully self-contained certificate image for each minted cell
 // using Next.js's built-in ImageResponse (next/og), backed by Satori + resvg.
 //
-// v6 — Pure typographic certificate, no artwork image (copyright clearance pending).
-// Dimensions match original 1080×1540 canvas. Font sizes scaled from chat preview
-// (chat width 360px → image width 1080px = 3× multiplier).
+// v7 — Border is on an inner div, not the root canvas, so it floats inside
+// the image with breathing room on all sides.
 
 import { ImageResponse } from "next/og";
 
 const WIDTH  = 1080;
 const HEIGHT = 1540;
+const PAD    = 40; // space between image edge and gold border
 
 const MONO  = "DM Mono";
 const SERIF = "Cormorant Garamond";
@@ -65,7 +65,7 @@ export async function buildCertificateImage(
   ]);
 
   const GoldDivider = () => (
-    <div style={{ display: "flex", alignItems: "center", gap: 30, width: 820 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 30, width: 760 }}>
       <div style={{ display: "flex", flex: 1, height: 1, backgroundColor: "rgba(255,215,0,0.22)" }} />
       <div style={{
         display: "flex", width: 14, height: 14,
@@ -78,104 +78,113 @@ export async function buildCertificateImage(
 
   const imageResponse = new ImageResponse(
     (
+      // Outer canvas — plain black, no border
       <div
         style={{
           width: WIDTH,
           height: HEIGHT,
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
+          justifyContent: "center",
           backgroundColor: "#0a0a08",
           fontFamily: MONO,
-          border: "9px solid rgba(255,215,0,0.75)",
         }}
       >
-        {/* ── Header ── */}
-        <div style={{ display: "flex", marginTop: 132, fontSize: 30, letterSpacing: 14, color: "rgba(255,215,0,0.85)" }}>
-          ILLIQUA
-        </div>
-        <div style={{ display: "flex", marginTop: 12, fontSize: 24, letterSpacing: 8, color: "rgba(255,255,255,0.28)" }}>
-          PATINA PROTOCOL · XRP LEDGER
-        </div>
+        {/* Inner certificate card — this is where the gold border lives */}
+        <div
+          style={{
+            width: WIDTH - PAD * 2,
+            height: HEIGHT - PAD * 2,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            border: "9px solid rgba(255,215,0,0.75)",
+            backgroundColor: "#0a0a08",
+          }}
+        >
+          {/* ── Header ── */}
+          <div style={{ display: "flex", marginTop: 100, fontSize: 30, letterSpacing: 14, color: "rgba(255,215,0,0.85)" }}>
+            ILLIQUA
+          </div>
+          <div style={{ display: "flex", marginTop: 12, fontSize: 24, letterSpacing: 8, color: "rgba(255,255,255,0.28)" }}>
+            PATINA PROTOCOL · XRP LEDGER
+          </div>
 
-        {/* Rule under header */}
-        <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 66 }} />
+          <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 56 }} />
 
-        {/* ── Artwork title ── */}
-        <div style={{
-          display: "flex", marginTop: 42, fontSize: 141,
-          fontStyle: "italic", fontFamily: SERIF,
-          color: "#f5f0e8", lineHeight: 1.05,
-          whiteSpace: "nowrap",
-        }}>
-          {artworkName}
-        </div>
+          {/* ── Artwork title ── */}
+          <div style={{
+            display: "flex", marginTop: 40, fontSize: 141,
+            fontStyle: "italic", fontFamily: SERIF,
+            color: "#f5f0e8", lineHeight: 1.05,
+            whiteSpace: "nowrap",
+          }}>
+            {artworkName}
+          </div>
 
-        {/* Artist line */}
-        <div style={{
-          display: "flex", marginTop: 24, fontSize: 21,
-          letterSpacing: 6, color: "rgba(255,255,255,0.36)",
-          whiteSpace: "nowrap",
-        }}>
-          {artistLine}
-        </div>
+          <div style={{
+            display: "flex", marginTop: 20, fontSize: 21,
+            letterSpacing: 6, color: "rgba(255,255,255,0.36)",
+            whiteSpace: "nowrap",
+          }}>
+            {artistLine}
+          </div>
 
-        {/* ── Gold divider ── */}
-        <div style={{ display: "flex", marginTop: 96 }}>
-          <GoldDivider />
-        </div>
+          {/* ── Gold divider ── */}
+          <div style={{ display: "flex", marginTop: 80 }}>
+            <GoldDivider />
+          </div>
 
-        {/* ── Certificate label ── */}
-        <div style={{ display: "flex", marginTop: 96, fontSize: 24, letterSpacing: 8, color: "rgba(255,215,0,0.70)" }}>
-          CERTIFICATE OF FRACTIONAL OWNERSHIP
-        </div>
+          {/* ── Certificate label ── */}
+          <div style={{ display: "flex", marginTop: 80, fontSize: 24, letterSpacing: 8, color: "rgba(255,215,0,0.70)" }}>
+            CERTIFICATE OF FRACTIONAL OWNERSHIP
+          </div>
 
-        {/* Cell number */}
-        <div style={{
-          display: "flex", marginTop: 30, fontSize: 66,
-          fontWeight: 500, letterSpacing: 6, color: "#c8c4b8",
-        }}>
-          CELL #{paddedNumber}
-        </div>
+          <div style={{
+            display: "flex", marginTop: 28, fontSize: 66,
+            fontWeight: 500, letterSpacing: 6, color: "#c8c4b8",
+          }}>
+            CELL #{paddedNumber}
+          </div>
 
-        {/* Grid position */}
-        <div style={{ display: "flex", marginTop: 24, fontSize: 24, letterSpacing: 6, color: "rgba(255,215,0,0.58)" }}>
-          GRID POSITION {gridX}, {gridY} OF {gridSize} × {gridRows}
-        </div>
+          <div style={{ display: "flex", marginTop: 20, fontSize: 24, letterSpacing: 6, color: "rgba(255,215,0,0.58)" }}>
+            GRID POSITION {gridX}, {gridY} OF {gridSize} × {gridRows}
+          </div>
 
-        {/* ── Wide rule ── */}
-        <div style={{ display: "flex", width: 820, height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginTop: 90 }} />
+          {/* ── Wide rule ── */}
+          <div style={{ display: "flex", width: 760, height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginTop: 80 }} />
 
-        {/* ── Stats ── */}
-        <div style={{ display: "flex", flexDirection: "column", width: 820, marginTop: 66, gap: 42 }}>
-          {[
-            { label: "OWNERSHIP",    value: `${ownershipPct}%` },
-            { label: "TOTAL SUPPLY", value: totalSupply.toLocaleString() },
-            { label: "ISSUED",       value: issuedDate },
-            { label: "LEDGER",       value: "XRP LEDGER" },
-          ].map(({ label, value }) => (
-            <div key={label} style={{ display: "flex", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", fontSize: 22, letterSpacing: 4, color: "rgba(255,255,255,0.27)" }}>
-                {label}
+          {/* ── Stats ── */}
+          <div style={{ display: "flex", flexDirection: "column", width: 760, marginTop: 56, gap: 38 }}>
+            {[
+              { label: "OWNERSHIP",    value: `${ownershipPct}%` },
+              { label: "TOTAL SUPPLY", value: totalSupply.toLocaleString() },
+              { label: "ISSUED",       value: issuedDate },
+              { label: "LEDGER",       value: "XRP LEDGER" },
+            ].map(({ label, value }) => (
+              <div key={label} style={{ display: "flex", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", fontSize: 22, letterSpacing: 4, color: "rgba(255,255,255,0.27)" }}>
+                  {label}
+                </div>
+                <div style={{ display: "flex", fontSize: 27, color: "rgba(255,255,255,0.65)" }}>
+                  {value}
+                </div>
               </div>
-              <div style={{ display: "flex", fontSize: 27, color: "rgba(255,255,255,0.65)" }}>
-                {value}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        {/* ── Gold divider ── */}
-        <div style={{ display: "flex", marginTop: 84 }}>
-          <GoldDivider />
-        </div>
+          {/* ── Gold divider ── */}
+          <div style={{ display: "flex", marginTop: 72 }}>
+            <GoldDivider />
+          </div>
 
-        {/* ── Footer ── */}
-        <div style={{ display: "flex", marginTop: 60, fontSize: 21, letterSpacing: 6, color: "rgba(255,255,255,0.18)" }}>
-          ILLIQUA.ART
-        </div>
-        <div style={{ display: "flex", marginTop: 12, fontSize: 18, letterSpacing: 3, color: "rgba(255,255,255,0.12)" }}>
-          NFT TOKEN ID VERIFIED ON XRP LEDGER
+          {/* ── Footer ── */}
+          <div style={{ display: "flex", marginTop: 50, fontSize: 21, letterSpacing: 6, color: "rgba(255,255,255,0.18)" }}>
+            ILLIQUA.ART
+          </div>
+          <div style={{ display: "flex", marginTop: 10, fontSize: 18, letterSpacing: 3, color: "rgba(255,255,255,0.12)" }}>
+            NFT TOKEN ID VERIFIED ON XRP LEDGER
+          </div>
         </div>
       </div>
     ),
