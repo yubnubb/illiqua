@@ -29,16 +29,16 @@ async function countSourceTagTransactions(): Promise<{
     const firstTx = txs[0] ?? null;
 
     const tagged = txs.filter((t: any) =>
-      t.tx?.SourceTag === SOURCE_TAG ||
-      t.SourceTag === SOURCE_TAG ||
-      t.transaction?.SourceTag === SOURCE_TAG
+      t.tx_json?.SourceTag === SOURCE_TAG ||
+      
+      t.tx?.SourceTag === SOURCE_TAG
     );
 
     const byType: Record<string, number> = {};
     const recent: Array<{ type: string; hash: string; date: string }> = [];
 
     for (const t of tagged as any[]) {
-      const tx = t.tx ?? t.transaction ?? t;
+      const tx = t.tx_json ?? t.tx ?? t;
       const type = tx?.TransactionType ?? "Unknown";
       byType[type] = (byType[type] ?? 0) + 1;
 
