@@ -49,7 +49,7 @@ async function countSourceTagTransactions(): Promise<{
           : "";
         recent.push({
           type,
-          hash: tx?.hash ?? "",
+          hash: t.hash ?? t.tx_json?.hash ?? "",
           date,
         });
       }
