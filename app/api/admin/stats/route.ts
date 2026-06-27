@@ -12,7 +12,6 @@ async function countSourceTagTransactions(): Promise<{
   total: number;
   byType: Record<string, number>;
   recent: Array<{ type: string; hash: string; date: string }>;
-  debug_first_tx: any;
 }> {
   const client = new Client(XRPL_NETWORK, { connectionTimeout: 10000 });
   await client.connect();
@@ -26,7 +25,6 @@ async function countSourceTagTransactions(): Promise<{
     });
 
     const txs = (response.result.transactions ?? []) as any[];
-    const firstTx = txs[0] ?? null;
 
     const sourceTag = parseInt(process.env.XRPL_SOURCE_TAG ?? "0");
     const tagged = txs.filter((t: any) =>
@@ -55,7 +53,7 @@ async function countSourceTagTransactions(): Promise<{
       }
     }
 
-    return { total: tagged.length, byType, recent, debug_first_tx: firstTx };
+    return { total: tagged.length, byType, recent };
   } finally {
     await client.disconnect();
   }
@@ -98,7 +96,7 @@ export async function GET(request: NextRequest) {
     ]);
 
     const totalTokens = artwork?.total_tokens ?? 100000;
-    const percentageSold = ((cellsSold ?? 0) / totalTokens * 100).toFixed(4);
+    const percentageSold = ((cellsSold ?? 0) / totalTokens * 100).toFixed(2);
 
     return NextResponse.json({
       success: true,
@@ -117,7 +115,7 @@ export async function GET(request: NextRequest) {
         sourceTagTransactionCount: xrplStats.total,
         byType: xrplStats.byType,
         recentTaggedTransactions: xrplStats.recent,
-        debug_first_tx: xrplStats.debug_first_tx,
+        
       },
       recentMints: recentMints ?? [],
       timestamp: new Date().toISOString(),
