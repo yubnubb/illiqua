@@ -8,13 +8,11 @@ const SOURCE_TAG = parseInt(process.env.XRPL_SOURCE_TAG ?? "0");
 const XRPL_NETWORK = process.env.XRPL_NETWORK ?? "wss://s.altnet.rippletest.net:51233";
 const ISSUER_ADDRESS = process.env.XRPL_ISSUER_ADDRESS!;
 
-// Fetch all transactions from the issuer wallet and count those
-// that have our SourceTag — this gives a true on-chain count
-// independent of what's in Supabase.
 async function countSourceTagTransactions(): Promise<{
   total: number;
   byType: Record<string, number>;
   recent: Array<{ type: string; hash: string; date: string }>;
+  debug_first_tx: any;
 }> {
   const client = new Client(XRPL_NETWORK, { connectionTimeout: 10000 });
   await client.connect();
@@ -28,40 +26,43 @@ async function countSourceTagTransactions(): Promise<{
     });
 
     const txs = (response.result.transactions ?? []) as any[];
+    const firstTx = txs[0] ?? null;
+
     const tagged = txs.filter((t: any) =>
-      t.tx?.SourceTag === SOURCE_TAG
+      t.tx?.SourceTag === SOURCE_TAG ||
+      t.SourceTag === SOURCE_TAG ||
+      t.transaction?.SourceTag === SOURCE_TAG
     );
 
     const byType: Record<string, number> = {};
     const recent: Array<{ type: string; hash: string; date: string }> = [];
 
     for (const t of tagged as any[]) {
-      const type = t.tx?.TransactionType ?? "Unknown";
+      const tx = t.tx ?? t.transaction ?? t;
+      const type = tx?.TransactionType ?? "Unknown";
       byType[type] = (byType[type] ?? 0) + 1;
 
       if (recent.length < 10) {
         const rippleEpoch = 946684800;
-        const date = t.tx?.date
-          ? new Date((t.tx.date + rippleEpoch) * 1000).toISOString()
+        const date = tx?.date
+          ? new Date((tx.date + rippleEpoch) * 1000).toISOString()
           : "";
         recent.push({
           type,
-          hash: t.tx?.hash ?? "",
+          hash: tx?.hash ?? "",
           date,
         });
       }
     }
 
-    return { total: tagged.length, byType, recent };
+    return { total: tagged.length, byType, recent, debug_first_tx: firstTx };
   } finally {
     await client.disconnect();
   }
 }
 
-// GET — returns aggregated stats from Supabase + XRPL SourceTag transaction counts
 export async function GET(request: NextRequest) {
   try {
-    // Check beta cookie
     const cookie = request.cookies.get("beta_access");
     if (cookie?.value !== "granted") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -69,7 +70,6 @@ export async function GET(request: NextRequest) {
 
     const db = getSupabaseAdmin();
 
-    // Run Supabase queries and XRPL query in parallel
     const [
       { count: cellsSold },
       { count: totalTransactions },
@@ -117,6 +117,7 @@ export async function GET(request: NextRequest) {
         sourceTagTransactionCount: xrplStats.total,
         byType: xrplStats.byType,
         recentTaggedTransactions: xrplStats.recent,
+        debug_first_tx: xrplStats.debug_first_tx,
       },
       recentMints: recentMints ?? [],
       timestamp: new Date().toISOString(),
