@@ -100,7 +100,7 @@ export default function Home() {
         >
           A signed Shepard Fairey original, tokenized.
           <br />
-          One million certificates. One painting. One ledger.
+          One hundred thousand certificates. One print. One ledger.
         </p>
 
         <div className="mt-9 flex items-center justify-center gap-4">
