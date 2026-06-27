@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { Client } from "xrpl";
 
-const SOURCE_TAG = parseInt(process.env.XRPL_SOURCE_TAG ?? "0");
+
 const XRPL_NETWORK = process.env.XRPL_NETWORK ?? "wss://s.altnet.rippletest.net:51233";
 const ISSUER_ADDRESS = process.env.XRPL_ISSUER_ADDRESS!;
 
@@ -28,10 +28,10 @@ async function countSourceTagTransactions(): Promise<{
     const txs = (response.result.transactions ?? []) as any[];
     const firstTx = txs[0] ?? null;
 
+    const sourceTag = parseInt(process.env.XRPL_SOURCE_TAG ?? "0");
     const tagged = txs.filter((t: any) =>
-      t.tx_json?.SourceTag === SOURCE_TAG ||
-      
-      t.tx?.SourceTag === SOURCE_TAG
+      t.tx_json?.SourceTag === sourceTag ||
+      t.tx?.SourceTag === sourceTag
     );
 
     const byType: Record<string, number> = {};
@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      sourceTag: SOURCE_TAG,
+      sourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
       artwork: artwork ?? null,
       stats: {
         cellsSold: cellsSold ?? 0,
