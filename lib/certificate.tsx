@@ -1,42 +1,17 @@
 // Generates a unique, fully self-contained certificate image for each minted cell
 // using Next.js's built-in ImageResponse (next/og), backed by Satori + resvg.
 //
-// v2 — No artwork image embedded (copyright clearance pending).
-// Central visual is an abstract gold grid reveal motif: a 9×7 grid of cells
-// with the buyer's cell highlighted in solid gold, surrounding cells dimly lit,
-// conveying their exact position inside the 100,000-cell artwork grid.
-//
-// Brand fonts (Cormorant Garamond + DM Mono) are fetched from Google Fonts at
-// request time and passed explicitly — next/og's default Noto Sans doesn't
-// match the site's typography.
+// v3 — Pure typographic certificate. No artwork image (copyright clearance pending).
+// Brand fonts (Cormorant Garamond + DM Mono) fetched from Google Fonts at request time.
 
 import { ImageResponse } from "next/og";
 
-const WIDTH = 1080;
+const WIDTH  = 1080;
 const HEIGHT = 1540;
 
-const MONO = "DM Mono";
+const MONO  = "DM Mono";
 const SERIF = "Cormorant Garamond";
 
-// Grid motif dimensions
-const GRID_COLS = 9;
-const GRID_ROWS = 7;
-// The buyer's cell sits at the centre of the motif
-const CENTER_COL = Math.floor(GRID_COLS / 2); // 4
-const CENTER_ROW = Math.floor(GRID_ROWS / 2); // 3
-
-const CELL_SIZE = 72;   // px — each cell square
-const CELL_GAP  = 6;    // px — gap between cells
-
-// Colour helpers
-const GOLD        = "#FFD700";
-const GOLD_DIM    = "rgba(255,215,0,0.18)";
-const GOLD_MID    = "rgba(255,215,0,0.45)";
-const GOLD_BORDER = "rgba(255,215,0,0.55)";
-const CREAM       = "#f5f0e8";
-const BG          = "#0a0a08";
-
-// Fetch a Google Font's actual TTF bytes for a given weight/style.
 async function loadGoogleFont(
   family: string,
   weight: number,
@@ -64,63 +39,11 @@ async function loadGoogleFont(
   return fontRes.arrayBuffer();
 }
 
-// Determine visual style for a cell in the motif based on distance from centre.
-// Returns inline style object for the cell div.
-function cellStyle(col: number, row: number): React.CSSProperties {
-  const dc = col - CENTER_COL;
-  const dr = row - CENTER_ROW;
-  const dist = Math.max(Math.abs(dc), Math.abs(dr)); // Chebyshev distance
-
-  if (dist === 0) {
-    // The buyer's cell — solid gold fill
-    return {
-      width: CELL_SIZE,
-      height: CELL_SIZE,
-      backgroundColor: GOLD,
-      border: `2px solid ${GOLD}`,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    };
-  }
-
-  if (dist === 1) {
-    // Adjacent ring — slightly lit
-    return {
-      width: CELL_SIZE,
-      height: CELL_SIZE,
-      backgroundColor: "rgba(255,215,0,0.08)",
-      border: `1.5px solid ${GOLD_MID}`,
-      display: "flex",
-    };
-  }
-
-  if (dist === 2) {
-    return {
-      width: CELL_SIZE,
-      height: CELL_SIZE,
-      backgroundColor: "rgba(255,215,0,0.04)",
-      border: `1px solid rgba(255,215,0,0.28)`,
-      display: "flex",
-    };
-  }
-
-  // Outer cells — barely visible
-  return {
-    width: CELL_SIZE,
-    height: CELL_SIZE,
-    backgroundColor: "rgba(255,215,0,0.02)",
-    border: `1px solid rgba(255,215,0,0.14)`,
-    display: "flex",
-  };
-}
-
 export async function buildCertificateImage(
   cellNumber: number,
   gridX: number,
   gridY: number,
-  // artworkDataUri removed — kept as optional param so callers don't break
-  _artworkDataUri?: string,
+  _artworkDataUri?: string,   // retained for call-site compatibility, unused
   totalSupply: number = 100000,
   gridSize: number = 400,
   gridRows: number = 250,
@@ -129,9 +52,10 @@ export async function buildCertificateImage(
   editionNumber: number = 373,
   editionSize: number = 500
 ): Promise<Buffer> {
-  const paddedNumber  = cellNumber.toString().padStart(6, "0");
-  const ownershipPct  = (100 / totalSupply).toFixed(3);
-  const issuedDate    = new Date().toISOString().split("T")[0];
+  const paddedNumber   = cellNumber.toString().padStart(6, "0");
+  const ownershipPct   = (100 / totalSupply).toFixed(3);
+  const issuedDate     = new Date().toISOString().split("T")[0];
+  const artistLine     = `${artistName.toUpperCase()} · EDITION ${editionNumber} OF ${editionSize} · SIGNED ORIGINAL`;
 
   const [monoRegular, monoMedium, serifItalic] = await Promise.all([
     loadGoogleFont(MONO, 400),
@@ -139,13 +63,21 @@ export async function buildCertificateImage(
     loadGoogleFont(SERIF, 400, true),
   ]);
 
-  // Build the grid rows as an array so JSX stays readable
-  const gridMotif = Array.from({ length: GRID_ROWS }, (_, row) =>
-    Array.from({ length: GRID_COLS }, (_, col) => ({ row, col }))
+  // Divider: thin gold lines with a rotated diamond in the centre
+  const GoldDivider = () => (
+    <div style={{ display: "flex", alignItems: "center", gap: 20, width: 700 }}>
+      <div style={{ display: "flex", flex: 1, height: 1, backgroundColor: "rgba(255,215,0,0.20)" }} />
+      <div style={{
+        display: "flex",
+        width: 8,
+        height: 8,
+        backgroundColor: "rgba(255,215,0,0.55)",
+        transform: "rotate(45deg)",
+        flexShrink: 0,
+      }} />
+      <div style={{ display: "flex", flex: 1, height: 1, backgroundColor: "rgba(255,215,0,0.20)" }} />
+    </div>
   );
-
-  const gridTotalWidth  = GRID_COLS * CELL_SIZE + (GRID_COLS - 1) * CELL_GAP;
-  const gridTotalHeight = GRID_ROWS * CELL_SIZE + (GRID_ROWS - 1) * CELL_GAP;
 
   const imageResponse = new ImageResponse(
     (
@@ -156,113 +88,58 @@ export async function buildCertificateImage(
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          backgroundColor: BG,
-          position: "relative",
+          backgroundColor: "#0a0a08",
           fontFamily: MONO,
+          border: "6px solid rgba(255,215,0,0.75)",
         }}
       >
-        {/* ── Outer gold border frame ── */}
-        <div
-          style={{
-            position: "absolute",
-            top: 40,
-            left: 40,
-            width: 1000,
-            height: 1460,
-            border: `2px solid ${GOLD_BORDER}`,
-            display: "flex",
-          }}
-        />
-
-        {/* ── Corner accents (top-left / top-right / bottom-left / bottom-right) ── */}
-        {/* Top-left */}
-        <div style={{ position: "absolute", top: 56, left: 56, width: 40, height: 40,
-          borderTop: `1px solid ${GOLD}`, borderLeft: `1px solid ${GOLD}`, display: "flex" }} />
-        {/* Top-right */}
-        <div style={{ position: "absolute", top: 56, right: 56, width: 40, height: 40,
-          borderTop: `1px solid ${GOLD}`, borderRight: `1px solid ${GOLD}`, display: "flex" }} />
-        {/* Bottom-left */}
-        <div style={{ position: "absolute", bottom: 56, left: 56, width: 40, height: 40,
-          borderBottom: `1px solid ${GOLD}`, borderLeft: `1px solid ${GOLD}`, display: "flex" }} />
-        {/* Bottom-right */}
-        <div style={{ position: "absolute", bottom: 56, right: 56, width: 40, height: 40,
-          borderBottom: `1px solid ${GOLD}`, borderRight: `1px solid ${GOLD}`, display: "flex" }} />
-
         {/* ── Header ── */}
-        <div style={{ display: "flex", marginTop: 100, fontSize: 26, letterSpacing: 8, color: "rgba(255,215,0,0.85)" }}>
+        <div style={{ display: "flex", marginTop: 110, fontSize: 28, letterSpacing: 14, color: "rgba(255,215,0,0.85)" }}>
           ILLIQUA
         </div>
-        <div style={{ display: "flex", marginTop: 10, fontSize: 22, letterSpacing: 4, color: "rgba(255,255,255,0.30)" }}>
+        <div style={{ display: "flex", marginTop: 12, fontSize: 22, letterSpacing: 8, color: "rgba(255,255,255,0.28)" }}>
           PATINA PROTOCOL · XRP LEDGER
         </div>
 
-        {/* Rule */}
-        <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.12)", marginTop: 32 }} />
+        {/* Short rule */}
+        <div style={{ display: "flex", width: 160, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 40 }} />
 
         {/* ── Artwork title ── */}
         <div
           style={{
             display: "flex",
-            marginTop: 32,
-            fontSize: 62,
+            marginTop: 40,
+            fontSize: 92,
             fontStyle: "italic",
             fontFamily: SERIF,
-            color: CREAM,
+            color: "#f5f0e8",
+            lineHeight: 1.05,
           }}
         >
           {artworkName}
         </div>
-        <div style={{ display: "flex", marginTop: 12, fontSize: 19, letterSpacing: 2, color: "rgba(255,255,255,0.38)" }}>
-          {artistName.toUpperCase()} · EDITION {editionNumber} OF {editionSize} · SIGNED ORIGINAL
-        </div>
 
-        {/* ── Gold grid reveal motif ── */}
+        {/* Artist / edition line — kept on one line via explicit small size + no wrap */}
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
-            gap: CELL_GAP,
-            marginTop: 60,
-            // Subtle glow behind the grid
-            boxShadow: `0 0 80px 20px rgba(255,215,0,0.07)`,
+            marginTop: 16,
+            fontSize: 20,
+            letterSpacing: 4,
+            color: "rgba(255,255,255,0.36)",
+            whiteSpace: "nowrap",
           }}
         >
-          {gridMotif.map((rowCells, rowIdx) => (
-            <div
-              key={rowIdx}
-              style={{ display: "flex", flexDirection: "row", gap: CELL_GAP }}
-            >
-              {rowCells.map(({ col }) => (
-                <div key={col} style={cellStyle(col, rowIdx)}>
-                  {/* Inner tick mark on the highlighted cell only */}
-                  {col === CENTER_COL && rowIdx === CENTER_ROW && (
-                    <div
-                      style={{
-                        display: "flex",
-                        width: 12,
-                        height: 12,
-                        backgroundColor: "#0a0a08",
-                        borderRadius: 0,
-                        opacity: 0.5,
-                      }}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          ))}
+          {artistLine}
         </div>
 
-        {/* Grid caption */}
-        <div style={{ display: "flex", marginTop: 22, fontSize: 17, letterSpacing: 2, color: "rgba(255,215,0,0.45)" }}>
-          YOUR POSITION IN THE GRID · {totalSupply.toLocaleString()} CELLS
+        {/* ── Gold divider ── */}
+        <div style={{ display: "flex", marginTop: 70 }}>
+          <GoldDivider />
         </div>
-
-        {/* Rule */}
-        <div style={{ display: "flex", width: 600, height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginTop: 52 }} />
 
         {/* ── Certificate label ── */}
-        <div style={{ display: "flex", marginTop: 42, fontSize: 22, letterSpacing: 3, color: "rgba(255,255,255,0.45)" }}>
+        <div style={{ display: "flex", marginTop: 70, fontSize: 22, letterSpacing: 6, color: "rgba(255,255,255,0.40)" }}>
           CERTIFICATE OF FRACTIONAL OWNERSHIP
         </div>
 
@@ -270,24 +147,23 @@ export async function buildCertificateImage(
         <div
           style={{
             display: "flex",
-            marginTop: 22,
-            fontSize: 48,
-            fontWeight: 500,
-            fontFamily: MONO,
-            color: "rgba(255,255,255,0.92)",
-            letterSpacing: 2,
+            marginTop: 28,
+            fontSize: 52,
+            fontWeight: 400,
+            letterSpacing: 4,
+            color: "#c8c4b8",
           }}
         >
           CELL #{paddedNumber}
         </div>
 
         {/* Grid position */}
-        <div style={{ display: "flex", marginTop: 10, fontSize: 22, letterSpacing: 2, color: "rgba(255,215,0,0.60)" }}>
+        <div style={{ display: "flex", marginTop: 16, fontSize: 22, letterSpacing: 4, color: "rgba(255,215,0,0.60)" }}>
           GRID POSITION {gridX}, {gridY} OF {gridSize} × {gridRows}
         </div>
 
-        {/* Rule */}
-        <div style={{ display: "flex", width: 700, height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginTop: 48 }} />
+        {/* Wide rule */}
+        <div style={{ display: "flex", width: 700, height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginTop: 70 }} />
 
         {/* ── Stats table ── */}
         <div
@@ -295,8 +171,8 @@ export async function buildCertificateImage(
             display: "flex",
             flexDirection: "column",
             width: 700,
-            marginTop: 36,
-            gap: 28,
+            marginTop: 50,
+            gap: 38,
           }}
         >
           {[
@@ -305,38 +181,26 @@ export async function buildCertificateImage(
             { label: "ISSUED",       value: issuedDate },
           ].map(({ label, value }) => (
             <div key={label} style={{ display: "flex", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", fontSize: 20, letterSpacing: 1.5, color: "rgba(255,255,255,0.28)" }}>
+              <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, color: "rgba(255,255,255,0.27)" }}>
                 {label}
               </div>
-              <div style={{ display: "flex", fontSize: 22, color: "rgba(255,255,255,0.65)" }}>
+              <div style={{ display: "flex", fontSize: 24, color: "rgba(255,255,255,0.65)" }}>
                 {value}
               </div>
             </div>
           ))}
         </div>
 
+        {/* ── Gold divider ── */}
+        <div style={{ display: "flex", marginTop: 70 }}>
+          <GoldDivider />
+        </div>
+
         {/* ── Footer ── */}
-        <div
-          style={{
-            position: "absolute",
-            bottom: 95,
-            display: "flex",
-            fontSize: 18,
-            letterSpacing: 2,
-            color: "rgba(255,255,255,0.18)",
-          }}
-        >
+        <div style={{ display: "flex", marginTop: 40, fontSize: 20, letterSpacing: 4, color: "rgba(255,255,255,0.18)" }}>
           ILLIQUA.ART
         </div>
-        <div
-          style={{
-            position: "absolute",
-            bottom: 70,
-            display: "flex",
-            fontSize: 15,
-            color: "rgba(255,255,255,0.12)",
-          }}
-        >
+        <div style={{ display: "flex", marginTop: 10, fontSize: 17, letterSpacing: 2, color: "rgba(255,255,255,0.12)" }}>
           NFT TOKEN ID VERIFIED ON XRP LEDGER
         </div>
       </div>
