@@ -3,48 +3,39 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { buildCertificateImage } from "@/lib/certificate";
 import { getArtwork } from "@/lib/supabase";
-import { arweaveUrl } from "@/lib/arweave";
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const cellNumber = parseInt(searchParams.get("cell") ?? "1", 10);
+    const tokenId = searchParams.get("tokenId") ??
+      "0000000000000000000000000000000000000000000000000000000000000000";
 
     const artwork = await getArtwork();
-    if (!artwork || !artwork.arweave_master_url) {
+    if (!artwork) {
       return NextResponse.json(
-        { error: "Artwork not found or not uploaded to Arweave yet" },
+        { error: "Artwork not found" },
         { status: 404 }
       );
     }
 
-    // Use actual grid dimensions from the artwork record
     const cols = artwork.grid_cols ?? 400;
     const gridX = (cellNumber - 1) % cols;
     const gridY = Math.floor((cellNumber - 1) / cols);
-
-    const artworkRes = await fetch(arweaveUrl(artwork.arweave_master_url));
-    if (!artworkRes.ok) {
-      throw new Error(`Failed to fetch artwork: ${artworkRes.status}`);
-    }
-    const artworkArrayBuffer = await artworkRes.arrayBuffer();
-    const artworkBuffer = Buffer.from(artworkArrayBuffer);
-    const artworkMimeType =
-      artworkRes.headers.get("content-type") ?? "image/svg+xml";
-    const artworkDataUri = `data:${artworkMimeType};base64,${artworkBuffer.toString("base64")}`;
 
     const certificatePng = await buildCertificateImage(
       cellNumber,
       gridX,
       gridY,
-      artworkDataUri,
+      undefined,
       artwork.total_tokens,
       artwork.grid_cols,
       artwork.grid_rows,
       artwork.name,
       artwork.artist,
       artwork.edition_number,
-      artwork.edition_size
+      artwork.edition_size,
+      tokenId
     );
 
     return new NextResponse(new Uint8Array(certificatePng), {

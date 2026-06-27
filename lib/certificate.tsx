@@ -1,14 +1,13 @@
 // Generates a unique, fully self-contained certificate image for each minted cell
 // using Next.js's built-in ImageResponse (next/og), backed by Satori + resvg.
 //
-// v7 — Border is on an inner div, not the root canvas, so it floats inside
-// the image with breathing room on all sides.
+// v8 — Pure typographic certificate. Border on inner div. Token ID fills footer space.
 
 import { ImageResponse } from "next/og";
 
 const WIDTH  = 1080;
 const HEIGHT = 1540;
-const PAD    = 40; // space between image edge and gold border
+const PAD    = 40;
 
 const MONO  = "DM Mono";
 const SERIF = "Cormorant Garamond";
@@ -51,7 +50,8 @@ export async function buildCertificateImage(
   artworkName: string = "Ominous Ripples",
   artistName: string = "Shepard Fairey",
   editionNumber: number = 373,
-  editionSize: number = 500
+  editionSize: number = 500,
+  nftTokenId: string = ""
 ): Promise<Buffer> {
   const paddedNumber = cellNumber.toString().padStart(6, "0");
   const ownershipPct = (100 / totalSupply).toFixed(3);
@@ -78,7 +78,6 @@ export async function buildCertificateImage(
 
   const imageResponse = new ImageResponse(
     (
-      // Outer canvas — plain black, no border
       <div
         style={{
           width: WIDTH,
@@ -90,7 +89,6 @@ export async function buildCertificateImage(
           fontFamily: MONO,
         }}
       >
-        {/* Inner certificate card — this is where the gold border lives */}
         <div
           style={{
             width: WIDTH - PAD * 2,
@@ -98,23 +96,23 @@ export async function buildCertificateImage(
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            border: "9px solid rgba(255,215,0,0.75)",
+            border: "1px solid rgba(255,215,0,0.75)",
             backgroundColor: "#0a0a08",
           }}
         >
           {/* ── Header ── */}
-          <div style={{ display: "flex", marginTop: 100, fontSize: 30, letterSpacing: 14, color: "rgba(255,215,0,0.85)" }}>
+          <div style={{ display: "flex", marginTop: 90, fontSize: 30, letterSpacing: 14, color: "rgba(255,215,0,0.85)" }}>
             ILLIQUA
           </div>
           <div style={{ display: "flex", marginTop: 12, fontSize: 24, letterSpacing: 8, color: "rgba(255,255,255,0.28)" }}>
             PATINA PROTOCOL · XRP LEDGER
           </div>
 
-          <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 56 }} />
+          <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 52 }} />
 
           {/* ── Artwork title ── */}
           <div style={{
-            display: "flex", marginTop: 40, fontSize: 141,
+            display: "flex", marginTop: 38, fontSize: 141,
             fontStyle: "italic", fontFamily: SERIF,
             color: "#f5f0e8", lineHeight: 1.05,
             whiteSpace: "nowrap",
@@ -123,7 +121,7 @@ export async function buildCertificateImage(
           </div>
 
           <div style={{
-            display: "flex", marginTop: 20, fontSize: 21,
+            display: "flex", marginTop: 18, fontSize: 21,
             letterSpacing: 6, color: "rgba(255,255,255,0.36)",
             whiteSpace: "nowrap",
           }}>
@@ -131,31 +129,31 @@ export async function buildCertificateImage(
           </div>
 
           {/* ── Gold divider ── */}
-          <div style={{ display: "flex", marginTop: 80 }}>
+          <div style={{ display: "flex", marginTop: 72 }}>
             <GoldDivider />
           </div>
 
           {/* ── Certificate label ── */}
-          <div style={{ display: "flex", marginTop: 80, fontSize: 24, letterSpacing: 8, color: "rgba(255,215,0,0.70)" }}>
+          <div style={{ display: "flex", marginTop: 72, fontSize: 24, letterSpacing: 8, color: "rgba(255,215,0,0.70)" }}>
             CERTIFICATE OF FRACTIONAL OWNERSHIP
           </div>
 
           <div style={{
-            display: "flex", marginTop: 28, fontSize: 66,
+            display: "flex", marginTop: 26, fontSize: 66,
             fontWeight: 500, letterSpacing: 6, color: "#c8c4b8",
           }}>
             CELL #{paddedNumber}
           </div>
 
-          <div style={{ display: "flex", marginTop: 20, fontSize: 24, letterSpacing: 6, color: "rgba(255,215,0,0.58)" }}>
+          <div style={{ display: "flex", marginTop: 18, fontSize: 24, letterSpacing: 6, color: "rgba(255,215,0,0.58)" }}>
             GRID POSITION {gridX}, {gridY} OF {gridSize} × {gridRows}
           </div>
 
           {/* ── Wide rule ── */}
-          <div style={{ display: "flex", width: 760, height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginTop: 80 }} />
+          <div style={{ display: "flex", width: 760, height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginTop: 72 }} />
 
           {/* ── Stats ── */}
-          <div style={{ display: "flex", flexDirection: "column", width: 760, marginTop: 56, gap: 38 }}>
+          <div style={{ display: "flex", flexDirection: "column", width: 760, marginTop: 50, gap: 36 }}>
             {[
               { label: "OWNERSHIP",    value: `${ownershipPct}%` },
               { label: "TOTAL SUPPLY", value: totalSupply.toLocaleString() },
@@ -174,16 +172,26 @@ export async function buildCertificateImage(
           </div>
 
           {/* ── Gold divider ── */}
-          <div style={{ display: "flex", marginTop: 72 }}>
+          <div style={{ display: "flex", marginTop: 64 }}>
             <GoldDivider />
           </div>
 
           {/* ── Footer ── */}
-          <div style={{ display: "flex", marginTop: 50, fontSize: 21, letterSpacing: 6, color: "rgba(255,255,255,0.18)" }}>
+          <div style={{ display: "flex", marginTop: 44, fontSize: 21, letterSpacing: 6, color: "rgba(255,255,255,0.18)" }}>
             ILLIQUA.ART
           </div>
           <div style={{ display: "flex", marginTop: 10, fontSize: 18, letterSpacing: 3, color: "rgba(255,255,255,0.12)" }}>
             NFT TOKEN ID VERIFIED ON XRP LEDGER
+          </div>
+
+          {/* ── Token ID ── */}
+          <div style={{
+            display: "flex", marginTop: 20, fontSize: 16,
+            letterSpacing: 2, color: "rgba(255,255,255,0.14)",
+            width: 760, textAlign: "center", flexWrap: "wrap",
+            justifyContent: "center", lineHeight: 1.8,
+          }}>
+            {nftTokenId || "0000000000000000000000000000000000000000000000000000000000000000"}
           </div>
         </div>
       </div>
