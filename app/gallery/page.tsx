@@ -165,6 +165,28 @@ export default function GalleryPage() {
           ctx.fillRect(x - 0.5, y - 0.5, cellW + 1, cellH + 1);
         });
         ctx.restore();
+
+        // ── Grey mesh grid overlay ─────────────────────────────────────
+        // Draw subtle grid lines on top of the gold mask so the cell
+        // structure is always visible, even on unsold (gold) areas.
+        ctx.save();
+        ctx.strokeStyle = "rgba(0,0,0,0.18)";
+        ctx.lineWidth = 0.5;
+        for (let col = 0; col <= gridSize; col++) {
+          const x = OFFSET_X + col * cellW;
+          ctx.beginPath();
+          ctx.moveTo(x, OFFSET_Y);
+          ctx.lineTo(x, OFFSET_Y + ARTWORK_HEIGHT);
+          ctx.stroke();
+        }
+        for (let row = 0; row <= gridSize; row++) {
+          const y = OFFSET_Y + row * cellH;
+          ctx.beginPath();
+          ctx.moveTo(OFFSET_X, y);
+          ctx.lineTo(OFFSET_X + ARTWORK_WIDTH, y);
+          ctx.stroke();
+        }
+        ctx.restore();
       } else {
         // Artwork not loaded yet — show flat gold so the screen isn't blank
         ctx.fillStyle = "#FFD700";
