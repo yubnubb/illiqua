@@ -23,8 +23,8 @@ export default function GalleryPage() {
   const artworkImgRef = useRef<HTMLImageElement | null>(null);
   const [cells, setCells] = useState<Cell[]>([]);
   const [totalSold, setTotalSold] = useState(0);
-  const [totalSupply, setTotalSupply] = useState(1000000);
-  const [gridSize, setGridSize] = useState(1000);
+  const [totalSupply, setTotalSupply] = useState(100000);
+  const [gridSize, setGridSize] = useState(400);
   const [artworkUrl, setArtworkUrl] = useState<string | null>(null);
   const [artworkLoaded, setArtworkLoaded] = useState(false);
   const [mode, setMode] = useState<DisplayMode>("overview");
@@ -45,8 +45,8 @@ export default function GalleryPage() {
 
       setCells(data.cells ?? []);
       setTotalSold(data.totalSold ?? 0);
-      setTotalSupply(data.totalSupply ?? 1000000);
-      setGridSize(data.gridSize ?? 1000);
+      setTotalSupply(data.totalSupply ?? 100000);
+      setGridSize(data.gridSize ?? 400);
 
       if (wallet) {
         setWalletCells(data.walletCells ?? []);
