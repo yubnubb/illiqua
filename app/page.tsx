@@ -4,6 +4,7 @@ import { useState } from "react";
 import WalletConnect from "@/components/wallet-connect";
 import BuyFlow from "@/components/buy-flow";
 import BetaGate from "@/components/beta-gate";
+import WaitlistForm from "@/components/waitlist-form";
 
 export default function Home() {
   const [wallet, setWallet] = useState<string | null>(null);
@@ -103,7 +104,7 @@ export default function Home() {
           One hundred thousand certificates. One print. One ledger.
         </p>
 
-        <div className="mt-9 flex items-center justify-center gap-4">
+        <div className="mt-9 flex flex-col items-center gap-4">
 
           {/* Beta gate modal — shown as overlay when needed */}
           {showBetaGate && (
@@ -118,33 +119,38 @@ export default function Home() {
 
           {!wallet ? (
             <>
-              {/* Single "Connect Wallet" button — always visible, always the same.
-                  Clicking it either opens the beta gate (if locked) or directly
-                  triggers the Xaman connect flow (if already unlocked). */}
-              <button
-                onClick={handleConnectClick}
-                style={{ fontFamily: "'DM Mono', monospace" }}
-                className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
-              >
-                Connect Wallet
-              </button>
+              <div className="flex items-center gap-4">
+                {/* Single "Connect Wallet" button — always visible, always the same.
+                    Clicking it either opens the beta gate (if locked) or directly
+                    triggers the Xaman connect flow (if already unlocked). */}
+                <button
+                  onClick={handleConnectClick}
+                  style={{ fontFamily: "'DM Mono', monospace" }}
+                  className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+                >
+                  Connect Wallet
+                </button>
 
-              {/* WalletConnect renders invisibly until triggered — no own button */}
-              <WalletConnect
-                trigger={triggerConnect}
-                onConnect={(address) => {
-                  setWallet(address);
-                  setTriggerConnect(false);
-                }}
-                onCancel={() => setTriggerConnect(false)}
-              />
+                {/* WalletConnect renders invisibly until triggered — no own button */}
+                <WalletConnect
+                  trigger={triggerConnect}
+                  onConnect={(address) => {
+                    setWallet(address);
+                    setTriggerConnect(false);
+                  }}
+                  onCancel={() => setTriggerConnect(false)}
+                />
 
-              <button
-                style={{ fontFamily: "'DM Mono', monospace" }}
-                className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer"
-              >
-                Learn more
-              </button>
+                <button
+                  style={{ fontFamily: "'DM Mono', monospace" }}
+                  className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer"
+                >
+                  Learn more
+                </button>
+              </div>
+
+              {/* Waitlist — subtle, below the main CTA, hidden once wallet connects */}
+              <WaitlistForm />
             </>
           ) : (
             <BuyFlow walletAddress={wallet} onComplete={() => setWallet(null)} />
