@@ -153,8 +153,8 @@ export default function GalleryPage() {
           ARTWORK_HEIGHT
         );
 
-        ctx.fillStyle = "#FFD700";
-        ctx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
+        // ctx.fillStyle = "#FFD700";
+        // ctx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
 
         ctx.save();
         ctx.globalCompositeOperation = "destination-out";
