@@ -139,15 +139,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Calculate grid coordinates
+    // ── Calculate grid coordinates ────────────────────────────────────────
     const gridX = (cellNumber - 1) % (artwork.grid_cols ?? 400);
     const gridY = Math.floor((cellNumber - 1) / (artwork.grid_cols ?? 400));
 
-    // ── Step 3b: ATOMIC RESERVATION ──────────────────────────────────────────
-    // Claim the cell in Supabase BEFORE minting on XRPL.
-    // The unique constraint on cell_number means only one concurrent request
-    // can succeed — any race condition is caught here instantly, not after an
-    // expensive XRPL transaction has already been submitted.
+    // ── Step 3b: Atomic reservation ───────────────────────────────────────
     const reservationId = await reserveCell(
       cellNumber,
       walletAddress,
@@ -162,118 +158,103 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── Step 4-9: Fetch artwork, generate certificate, mint, confirm ─────────
-    // Wrapped in try/catch — if anything fails after reservation, release the
-    // cell so it becomes available again rather than being stuck as 'reserved'.
     try {
-    const artworkRes = await fetch(arweaveUrl(artwork.arweave_master_url));
-    if (!artworkRes.ok) {
-      throw new Error(
-        `Failed to fetch artwork from Arweave: ${artworkRes.status}`
-      );
-    }
-    const artworkArrayBuffer = await artworkRes.arrayBuffer();
-    const artworkBuffer = Buffer.from(artworkArrayBuffer);
-    const artworkMimeType =
-      artworkRes.headers.get("content-type") ?? "image/svg+xml";
-    const artworkDataUri = `data:${artworkMimeType};base64,${artworkBuffer.toString("base64")}`;
-
-    const certificatePng = await buildCertificateImage(
-      cellNumber,
-      gridX,
-      gridY,
-      artworkDataUri,
-      artwork.total_tokens,
-      artwork.grid_cols,
-      artwork.grid_rows,
-      artwork.name,
-      artwork.artist,
-      artwork.edition_number,
-      artwork.edition_size
-    );
-
-    const certificateArweaveId = await uploadToArweave(
-      certificatePng,
-      "image/png",
-      { "Asset-Type": "Certificate", "Cell-Number": cellNumber.toString() }
-    );
-    const certificateUrl = arweaveUrl(certificateArweaveId);
-
-    // ── Step 5: Build and upload NFT metadata to Arweave ────────────────────
-    // IMPORTANT: pass the bare certificateArweaveId here, NOT certificateUrl —
-    // buildCellMetadata() calls arweaveUrl() internally. Passing the already-
-    // built URL causes a double-prefixed broken image link in the metadata.
-    const metadata = buildCellMetadata(
-      cellNumber,
-      gridX,
-      gridY,
-      certificateArweaveId
-    );
-
-    const metadataArweaveId = await uploadMetadataToArweave(metadata);
-    const metadataUrl = arweaveUrl(metadataArweaveId);
-
-    // ── Step 6: Mint NFT on XRPL ────────────────────────────────────────────
-    const mintResult = await mintCellNFT(metadataUrl, walletAddress);
-
-    if (!mintResult.success) {
-      // Mint failed — release the reservation so the cell becomes available again
-      await releaseCell(cellNumber);
-      return NextResponse.json(
-        { error: "NFT mint failed" },
-        { status: 500 }
-      );
-    }
-
-    // ── Step 7: Confirm cell reservation with NFT details ───────────────────
-    const cellConfirmed = await confirmCell(
-      cellNumber,
-      mintResult.nftTokenId,
-      metadataUrl,
-      mintResult.offerId,
-      certificateUrl,
-      1
-    );
-
-    if (!cellConfirmed) {
-      console.error("CRITICAL: NFT minted but cell confirmation failed", {
-        cellNumber,
-        walletAddress,
-        nftTokenId: mintResult.nftTokenId,
-      });
-    }
-
-    // ── Step 8: Update holder record ────────────────────────────────────────
-    await upsertHolder(walletAddress);
-
-    // ── Step 9: Return success ──────────────────────────────────────────────
-    return NextResponse.json({
-      success: true,
-      mode,
-      cell: {
+      // ── Step 4: Build and upload NFT metadata to Arweave ───────────────
+      // Metadata image points to the master artwork on Arweave.
+      // IMPORTANT: pass the bare arweave_master_url ID, not a pre-built URL —
+      // buildCellMetadata() calls arweaveUrl() internally.
+      const metadata = buildCellMetadata(
         cellNumber,
         gridX,
         gridY,
-      },
-      nft: {
-        tokenId: mintResult.nftTokenId,
-        mintTxHash: mintResult.mintTxHash,
-        offerTxHash: mintResult.offerTxHash,
-        offerId: mintResult.offerId,
-      },
-      metadata: {
-        arweaveId: metadataArweaveId,
-        arweaveUrl: metadataUrl,
-      },
-      certificate: {
-        arweaveId: certificateArweaveId,
-        arweaveUrl: certificateUrl,
-      },
-      message: `Cell #${cellNumber.toString().padStart(7, "0")} minted successfully via ${mode} mode`,
-    });
+        artwork.arweave_master_url
+      );
+
+      const metadataArweaveId = await uploadMetadataToArweave(metadata);
+      const metadataUrl = arweaveUrl(metadataArweaveId);
+
+      // ── Step 5: Mint NFT on XRPL ───────────────────────────────────────
+      const mintResult = await mintCellNFT(metadataUrl, walletAddress);
+
+      if (!mintResult.success) {
+        await releaseCell(cellNumber);
+        return NextResponse.json(
+          { error: "NFT mint failed" },
+          { status: 500 }
+        );
+      }
+
+      // ── Step 6: Generate certificate with real token ID ─────────────────
+      const certificatePng = await buildCertificateImage(
+        cellNumber,
+        gridX,
+        gridY,
+        undefined,
+        artwork.total_tokens,
+        artwork.grid_cols,
+        artwork.grid_rows,
+        artwork.name,
+        artwork.artist,
+        artwork.edition_number,
+        artwork.edition_size,
+        mintResult.nftTokenId
+      );
+
+      const certificateArweaveId = await uploadToArweave(
+        certificatePng,
+        "image/png",
+        { "Asset-Type": "Certificate", "Cell-Number": cellNumber.toString() }
+      );
+      const certificateUrl = arweaveUrl(certificateArweaveId);
+
+      // ── Step 7: Confirm cell reservation with NFT details ───────────────
+      const cellConfirmed = await confirmCell(
+        cellNumber,
+        mintResult.nftTokenId,
+        metadataUrl,
+        mintResult.offerId,
+        certificateUrl,
+        1
+      );
+
+      if (!cellConfirmed) {
+        console.error("CRITICAL: NFT minted but cell confirmation failed", {
+          cellNumber,
+          walletAddress,
+          nftTokenId: mintResult.nftTokenId,
+        });
+      }
+
+      // ── Step 8: Update holder record ────────────────────────────────────
+      await upsertHolder(walletAddress);
+
+      // ── Step 9: Return success ──────────────────────────────────────────
+      return NextResponse.json({
+        success: true,
+        mode,
+        cell: {
+          cellNumber,
+          gridX,
+          gridY,
+        },
+        nft: {
+          tokenId: mintResult.nftTokenId,
+          mintTxHash: mintResult.mintTxHash,
+          offerTxHash: mintResult.offerTxHash,
+          offerId: mintResult.offerId,
+        },
+        metadata: {
+          arweaveId: metadataArweaveId,
+          arweaveUrl: metadataUrl,
+        },
+        certificate: {
+          arweaveId: certificateArweaveId,
+          arweaveUrl: certificateUrl,
+        },
+        message: `Cell #${cellNumber.toString().padStart(7, "0")} minted successfully via ${mode} mode`,
+      });
 
     } catch (mintError) {
-      // Something failed after reservation — release cell so it's available again
       await releaseCell(cellNumber);
       console.error("Mint pipeline error:", mintError);
       return NextResponse.json(
