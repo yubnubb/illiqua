@@ -24,7 +24,8 @@ export default function GalleryPage() {
   const [cells, setCells] = useState<Cell[]>([]);
   const [totalSold, setTotalSold] = useState(0);
   const [totalSupply, setTotalSupply] = useState(100000);
-  const [gridSize, setGridSize] = useState(400);
+  const [gridCols, setGridCols] = useState(400);
+  const [gridRows, setGridRows] = useState(250);
   const [artworkUrl, setArtworkUrl] = useState<string | null>(null);
   const [artworkLoaded, setArtworkLoaded] = useState(false);
   const [mode, setMode] = useState<DisplayMode>("overview");
@@ -46,7 +47,8 @@ export default function GalleryPage() {
       setCells(data.cells ?? []);
       setTotalSold(data.totalSold ?? 0);
       setTotalSupply(data.totalSupply ?? 100000);
-      setGridSize(data.gridSize ?? 400);
+      setGridCols(data.gridCols ?? 400);
+      setGridRows(data.gridRows ?? 250);
 
       if (wallet) {
         setWalletCells(data.walletCells ?? []);
@@ -106,8 +108,8 @@ export default function GalleryPage() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const cellW = ARTWORK_WIDTH / gridSize;
-    const cellH = ARTWORK_HEIGHT / gridSize;
+    const cellW = ARTWORK_WIDTH / gridCols;
+    const cellH = ARTWORK_HEIGHT / gridRows;
 
     const draw = () => {
       pulseRef.current += 0.05;
@@ -172,14 +174,14 @@ export default function GalleryPage() {
         ctx.save();
         ctx.strokeStyle = "rgba(0,0,0,0.18)";
         ctx.lineWidth = 0.5;
-        for (let col = 0; col <= gridSize; col++) {
+        for (let col = 0; col <= gridCols; col++) {
           const x = OFFSET_X + col * cellW;
           ctx.beginPath();
           ctx.moveTo(x, OFFSET_Y);
           ctx.lineTo(x, OFFSET_Y + ARTWORK_HEIGHT);
           ctx.stroke();
         }
-        for (let row = 0; row <= gridSize; row++) {
+        for (let row = 0; row <= gridRows; row++) {
           const y = OFFSET_Y + row * cellH;
           ctx.beginPath();
           ctx.moveTo(OFFSET_X, y);
@@ -255,7 +257,7 @@ export default function GalleryPage() {
 
     animFrameRef.current = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animFrameRef.current);
-  }, [cells, walletCells, mode, walletAddress, totalSold, totalSupply, gridSize, artworkLoaded]);
+  }, [cells, walletCells, mode, walletAddress, totalSold, totalSupply, gridCols, gridRows, artworkLoaded]);
 
   return (
     <div className="bg-[#0a0a08] w-screen h-screen flex items-center justify-center overflow-hidden">

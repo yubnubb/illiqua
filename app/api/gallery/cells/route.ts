@@ -33,8 +33,8 @@ export async function GET(request: NextRequest) {
     // Get artwork record so the frontend can load the real image
     const { data: artwork, error: artworkError } = await db
       .from("artwork")
-      .select("arweave_master_url, grid_size, total_tokens")
-      .eq("name", "Ominous Ripples")
+      .select("arweave_master_url, grid_size, grid_cols, grid_rows, total_tokens")
+      .eq("slug", "ominous-ripples")
       .single();
 
     if (artworkError) throw artworkError;
@@ -46,8 +46,10 @@ export async function GET(request: NextRequest) {
       artworkUrl: artwork?.arweave_master_url
         ? arweaveUrl(artwork.arweave_master_url)
         : null,
-      gridSize: artwork?.grid_size ?? 1000,
-      totalSupply: artwork?.total_tokens ?? 1000000,
+      gridSize: artwork?.grid_size ?? 400,
+      gridCols: artwork?.grid_cols ?? 400,
+      gridRows: artwork?.grid_rows ?? 250,
+      totalSupply: artwork?.total_tokens ?? 100000,
     });
 
   } catch (error) {
