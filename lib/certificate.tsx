@@ -180,13 +180,10 @@ export async function buildCertificateImage(
           <div style={{ display: "flex", marginTop: 44, fontSize: 21, letterSpacing: 6, color: "rgba(255,255,255,0.18)" }}>
             ILLIQUA.ART
           </div>
-          <div style={{ display: "flex", marginTop: 10, fontSize: 18, letterSpacing: 3, color: "rgba(255,255,255,0.12)" }}>
-            NFT TOKEN ID VERIFIED ON XRP LEDGER
-          </div>
 
           {/* ── Disclaimer ── */}
           <div style={{
-            display: "flex", marginTop: 28, fontSize: 15,
+            display: "flex", marginTop: 24, fontSize: 15,
             letterSpacing: 1, color: "rgba(255,255,255,0.10)",
             width: 740, textAlign: "center", flexWrap: "wrap",
             justifyContent: "center", lineHeight: 1.9,
