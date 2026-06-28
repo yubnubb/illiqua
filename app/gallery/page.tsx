@@ -145,6 +145,7 @@ export default function GalleryPage() {
       //    destination-out compositing — this reveals the artwork
       //    underneath only where cells have been claimed.
       if (artworkLoaded && artworkImgRef.current) {
+        // ── Layer 1: Draw artwork as base ──────────────────────────────
         ctx.drawImage(
           artworkImgRef.current,
           OFFSET_X,
@@ -153,42 +154,49 @@ export default function GalleryPage() {
           ARTWORK_HEIGHT
         );
 
-        // ctx.fillStyle = "#FFD700";
-        // ctx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
+        // ── Layer 2: Gold mask on offscreen canvas ──────────────────────
+        // Build the mask separately so destination-out only punches through
+        // the gold layer, never through the artwork beneath it.
+        const offscreen = document.createElement("canvas");
+        offscreen.width = SCREEN_WIDTH;
+        offscreen.height = SCREEN_HEIGHT;
+        const offCtx = offscreen.getContext("2d")!;
 
-        ctx.save();
-        ctx.globalCompositeOperation = "destination-out";
+        // Fill gold mask
+        offCtx.fillStyle = "#FFD700";
+        offCtx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
+
+        // Punch holes for sold cells — only affects the offscreen gold layer
+        offCtx.globalCompositeOperation = "destination-out";
         cells.forEach((cell) => {
           const x = OFFSET_X + cell.grid_x * cellW;
           const y = OFFSET_Y + cell.grid_y * cellH;
-          ctx.fillStyle = "rgba(0,0,0,1)";
-          // Slightly oversize each punched cell so adjacent reveals blend
-          // seamlessly with no visible gold seams between owned cells.
-          ctx.fillRect(x - 0.5, y - 0.5, cellW + 1, cellH + 1);
+          offCtx.fillStyle = "rgba(0,0,0,1)";
+          offCtx.fillRect(x - 0.5, y - 0.5, cellW + 1, cellH + 1);
         });
-        ctx.restore();
+        offCtx.globalCompositeOperation = "source-over";
 
-        // ── Grey mesh grid overlay ─────────────────────────────────────
-        // Draw subtle grid lines on top of the gold mask so the cell
-        // structure is always visible, even on unsold (gold) areas.
-        ctx.save();
-        ctx.strokeStyle = "rgba(0,0,0,0.18)";
-        ctx.lineWidth = 0.5;
+        // ── Layer 3: Grey mesh grid on offscreen canvas ─────────────────
+        offCtx.strokeStyle = "rgba(0,0,0,0.18)";
+        offCtx.lineWidth = 0.5;
         for (let col = 0; col <= gridCols; col++) {
           const x = OFFSET_X + col * cellW;
-          ctx.beginPath();
-          ctx.moveTo(x, OFFSET_Y);
-          ctx.lineTo(x, OFFSET_Y + ARTWORK_HEIGHT);
-          ctx.stroke();
+          offCtx.beginPath();
+          offCtx.moveTo(x, OFFSET_Y);
+          offCtx.lineTo(x, OFFSET_Y + ARTWORK_HEIGHT);
+          offCtx.stroke();
         }
         for (let row = 0; row <= gridRows; row++) {
           const y = OFFSET_Y + row * cellH;
-          ctx.beginPath();
-          ctx.moveTo(OFFSET_X, y);
-          ctx.lineTo(OFFSET_X + ARTWORK_WIDTH, y);
-          ctx.stroke();
+          offCtx.beginPath();
+          offCtx.moveTo(OFFSET_X, y);
+          offCtx.lineTo(OFFSET_X + ARTWORK_WIDTH, y);
+          offCtx.stroke();
         }
-        ctx.restore();
+
+        // Composite the gold mask + mesh onto the main canvas
+        ctx.drawImage(offscreen, 0, 0);
+
       } else {
         // Artwork not loaded yet — show flat gold so the screen isn't blank
         ctx.fillStyle = "#FFD700";
