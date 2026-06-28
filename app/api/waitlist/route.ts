@@ -1,70 +1,45 @@
-"use client";
+export const dynamic = "force-dynamic";
 
-import { useState } from "react";
+import { NextRequest, NextResponse } from "next/server";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
-export default function WaitlistForm() {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
+function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
-  const handleSubmit = async () => {
-    if (!email) return;
-    setStatus("loading");
-    setErrorMsg("");
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const email = (body.email ?? "").trim().toLowerCase();
 
-    try {
-      const res = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        setStatus("done");
-      } else {
-        setErrorMsg(data.error ?? "Something went wrong");
-        setStatus("error");
-      }
-    } catch {
-      setErrorMsg("Something went wrong");
-      setStatus("error");
+    if (!email || !isValidEmail(email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address" },
+        { status: 400 }
+      );
     }
-  };
 
-  if (status === "done") {
-    return (
-      <p
-        className="text-[10px] text-white/30 tracking-[0.1em] mt-2"
-        style={{ fontFamily: "'DM Mono', monospace" }}
-      >
-        You're on the list.
-      </p>
+    const db = getSupabaseAdmin();
+
+    const { error } = await db
+      .from("waitlist")
+      .upsert({ email, source: "landing" }, { onConflict: "email" });
+
+    if (error) {
+      console.error("Waitlist insert error:", error.message);
+      return NextResponse.json(
+        { error: "Failed to join waitlist" },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ success: true });
+
+  } catch (error) {
+    console.error("Waitlist error:", error);
+    return NextResponse.json(
+      { error: "Something went wrong" },
+      { status: 500 }
     );
   }
-
-  return (
-    <div className="mt-6 flex flex-col gap-2 w-full max-w-[380px]" style={{ fontFamily: "'DM Mono', monospace" }}>
-      <div className="flex gap-2">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-          placeholder="your@email.com"
-          className="flex-1 bg-transparent border border-white/15 rounded-[2px] px-4 py-2.5 text-[11px] text-white/70 placeholder-white/25 outline-none focus:border-white/35 transition-colors"
-        />
-        <button
-          onClick={handleSubmit}
-          disabled={status === "loading"}
-          className="border border-white/15 px-5 py-2.5 text-[10px] tracking-[0.15em] text-white/40 uppercase rounded-[2px] hover:border-white/35 hover:text-white/60 transition-colors disabled:opacity-40 cursor-pointer"
-        >
-          {status === "loading" ? "..." : "Join Waitlist"}
-        </button>
-      </div>
-      {status === "error" && (
-        <p className="text-[10px] text-red-400/70">{errorMsg}</p>
-      )}
-    </div>
-  );
 }
