@@ -96,7 +96,7 @@ export async function buildCertificateImage(
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            border: "1px solid rgba(255,215,0,0.75)",
+            border: "1px solid rgba(255,215,0,1.0)",
             backgroundColor: "#0a0a08",
           }}
         >
