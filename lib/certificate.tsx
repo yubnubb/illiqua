@@ -184,14 +184,14 @@ export async function buildCertificateImage(
             NFT TOKEN ID VERIFIED ON XRP LEDGER
           </div>
 
-          {/* ── Token ID ── */}
+          {/* ── Disclaimer ── */}
           <div style={{
-            display: "flex", marginTop: 20, fontSize: 16,
-            letterSpacing: 2, color: "rgba(255,255,255,0.14)",
-            width: 760, textAlign: "center", flexWrap: "wrap",
-            justifyContent: "center", lineHeight: 1.8,
+            display: "flex", marginTop: 28, fontSize: 15,
+            letterSpacing: 1, color: "rgba(255,255,255,0.10)",
+            width: 740, textAlign: "center", flexWrap: "wrap",
+            justifyContent: "center", lineHeight: 1.9,
           }}>
-            {nftTokenId || "0000000000000000000000000000000000000000000000000000000000000000"}
+            This certificate is issued for collector purposes only. It does not constitute an investment, security, or financial instrument of any kind. Illiqua makes no representation or guarantee regarding the future value of this certificate or the underlying artwork.
           </div>
         </div>
       </div>
