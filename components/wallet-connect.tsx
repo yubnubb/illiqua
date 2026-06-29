@@ -23,7 +23,7 @@ function listenToXamanSocket(
       const msg = JSON.parse(event.data);
 
       // Xaman pushes { signed: true/false, payload_uuidv4, ... } on resolution
-      if (typeof msg.signed === "boolean") {
+      if (msg.resolved === true) {
         const walletAddress = msg.custom_meta?.identifier ?? msg.response?.account ?? null;
         onResolved(msg.signed, walletAddress);
         ws.close();
