@@ -118,7 +118,7 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
     setError(null);
     closeSocket();
 
-    if (mode === "pick" && !cellInput) {
+    if (mode === "pick" && (!cellInput || parseInt(cellInput, 10) < 1 || parseInt(cellInput, 10) > 100000)) {
       setError("Enter a cell number between 1 and 100,000");
       return;
     }
