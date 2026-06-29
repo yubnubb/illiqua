@@ -19,22 +19,19 @@ function listenToXamanSocket(
   const ws = new WebSocket(websocketUrl);
 
   ws.onmessage = (event) => {
-    try {
-      const msg = JSON.parse(event.data);
-      console.log("[Xaman WS]", msg);
-
-      // Xaman pushes { signed: true/false, payload_uuidv4, ... } on resolution
-      if (typeof msg.signed === "boolean" && msg.payload_uuidv4) {
-        const walletAddress = msg.custom_meta?.identifier ?? msg.response?.account ?? null;
-        onResolved(msg.signed, walletAddress);
-        ws.close();
-      }
-    } catch {
-      // non-JSON keepalive frames — ignore
+  try {
+    const msg = JSON.parse(event.data);
+    console.log("[Xaman WS]", msg);
+    if (typeof msg.signed === "boolean" && msg.payload_uuidv4) {
+      onResolved(msg.signed, msg.payload_uuidv4);
+      ws.close();
     }
-  };
+  } catch {
+    // keepalive frames — ignore
+  }
+};
 
-  ws.onerror = () => ws.close();
+  ws.onerror = (e) => { console.log("[Xaman WS error]", e); ws.close(); };
 
   return () => {
     if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
@@ -80,18 +77,27 @@ export default function WalletConnect({ onConnect, onCancel, trigger }: WalletCo
 
       // Open websocket — Xaman pushes result instantly when user acts
       cleanupWsRef.current = listenToXamanSocket(
-        data.websocketUrl,
-        (signed, address) => {
-          if (signed && address) {
-            setWalletAddress(address);
-            setStatus("connected");
-            onConnect?.(address);
-          } else {
-            setStatus("error");
-            setError("Sign in request was rejected");
-          }
+  data.websocketUrl,
+  async (signed, uuid) => {
+    if (signed && uuid) {
+      // Fetch wallet address from status API
+      const statusRes = await fetch(`/api/xaman/status/${uuid}`);
+      const statusData = await statusRes.json();
+      const address = statusData.walletAddress;
+        if (address) {
+          setWalletAddress(address);
+          setStatus("connected");
+          onConnect?.(address);
+        } else {
+          setStatus("error");
+          setError("Could not retrieve wallet address");
         }
-      );
+      } else {
+        setStatus("error");
+        setError("Sign in request was rejected");
+      }
+    }
+  );
 
     } catch (e) {
       setStatus("error");
