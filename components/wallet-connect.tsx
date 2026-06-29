@@ -21,6 +21,7 @@ function listenToXamanSocket(
   ws.onmessage = (event) => {
     try {
       const msg = JSON.parse(event.data);
+      console.log("[Xaman WS]", msg);
 
       // Xaman pushes { signed: true/false, payload_uuidv4, ... } on resolution
       if (msg.resolved === true) {
