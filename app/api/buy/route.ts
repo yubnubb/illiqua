@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
       uuid: payload.uuid,
       qrPng: payload.qrPng,
       deepLink: payload.deepLink,
+      websocketUrl: payload.websocketUrl,
     });
 
   } catch (error) {
