@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
                       </tr>
                       <tr>
                         <td style="font-size:10px;color:rgba(255,255,255,0.27);letter-spacing:0.1em;padding-top:12px;">PRICE</td>
-                        <td style="font-size:11px;color:rgba(255,255,255,0.65);text-align:right;padding-top:12px;">1 XRP per cell</td>
+                        <td style="font-size:11px;color:rgba(255,255,255,0.65);text-align:right;padding-top:12px;">2 XRP per cell</td>
                       </tr>
                     </table>
 

@@ -269,7 +269,7 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
             onClick={startBuy}
             className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
           >
-            Buy for 1 XRP
+            Buy for 2 XRP
           </button>
         </div>
       )}
@@ -277,7 +277,7 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
       {step === "paying" && qrPng && (
         <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6">
           <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase text-center">
-            Approve payment of 1 XRP in Xaman
+            Approve payment of 2 XRP in Xaman
           </p>
           <img
             src={qrPng}

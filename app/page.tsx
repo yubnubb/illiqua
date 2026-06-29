@@ -165,7 +165,7 @@ export default function Home() {
         <div className="flex items-center">
           {[
             { num: "100,000", label: "Total certificates" },
-            { num: "1 XRP", label: "Per certificate" },
+            { num: "2 XRP", label: "Per certificate" },
             { num: "Ed. 373/500", label: "Signed original" },
           ].map((stat, i) => (
             <div key={stat.label} className="flex items-center">
