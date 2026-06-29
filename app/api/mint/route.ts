@@ -24,7 +24,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
     .select("*", { count: "exact", head: true });
 
   const totalSold = soldCount ?? 0;
-  const totalAvailable = 1000000 - totalSold;
+  const totalAvailable = 100000 - totalSold;
 
   if (totalAvailable <= 0) return null;
 
@@ -36,7 +36,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
 
   let attempts = 0;
   while (attempts < 100) {
-    const candidate = Math.floor(Math.random() * 1000000) + 1;
+    const candidate = Math.floor(Math.random() * totalAvailable) + 1;
     if (!soldSet.has(candidate)) return candidate;
     attempts++;
   }
@@ -45,7 +45,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
 }
 
 async function validateCellAvailable(cellNumber: number): Promise<number | null> {
-  if (cellNumber < 1 || cellNumber > 1000000) return null;
+  if (cellNumber < 1 || cellNumber > 100000) return null;
 
   const db = getSupabaseAdmin();
   const { data } = await db
