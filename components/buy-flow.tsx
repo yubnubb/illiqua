@@ -25,7 +25,7 @@ function listenToXamanSocket(
   ws.onmessage = (event) => {
     try {
       const msg = JSON.parse(event.data);
-      if (msg.resolved === true) {
+      if (typeof msg.signed === "boolean" && msg.payload_uuidv4) {
         onResolved(msg.signed);
         ws.close();
       }
