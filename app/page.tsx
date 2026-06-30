@@ -1,30 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import WalletConnect from "@/components/wallet-connect";
-import BuyFlow from "@/components/buy-flow";
-import BetaGate from "@/components/beta-gate";
-import WaitlistForm from "@/components/waitlist-form";
-
-export default function Home() {
-  const [wallet, setWallet] = useState<string | null>(null);
-  const [showBetaGate, setShowBetaGate] = useState(false);
-  const [betaUnlocked, setBetaUnlocked] = useState(false);
-  const [triggerConnect, setTriggerConnect] = useState(false);
-
-  const handleConnectClick = () => {
-    if (betaUnlocked) {
-      setTriggerConnect(true);
-    } else {
-      setShowBetaGate(true);
-    }
-  };
-
+export default function LandingPage() {
   return (
-    <main className="relative flex min-h-screen w-full flex-col justify-between bg-[#0a0a08] px-10 py-9">
+    <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-10 py-9">
 
       {/* Ripple rings */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+      <div className="pointer-events-none absolute left-1/2 top-[280px] -translate-x-1/2 -translate-y-1/2">
         {[200, 350, 500, 680, 860].map((size) => (
           <div
             key={size}
@@ -41,44 +22,23 @@ export default function Home() {
       </div>
 
       {/* Nav */}
-      <nav className="relative z-10 flex items-center justify-between">
+      <nav className="relative z-10 flex items-center justify-between mb-20">
         <span
           style={{ fontFamily: "'DM Mono', monospace" }}
           className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase"
         >
           Illiqua
         </span>
-        <div className="flex items-center gap-4">
-          {wallet && (
-            <div
-              style={{ fontFamily: "'DM Mono', monospace" }}
-              className="flex items-center gap-3 border border-white/10 rounded-[2px] px-3 py-1.5"
-            >
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
-                <span className="text-white/60 text-[10px] tracking-[0.05em]">
-                  {wallet.slice(0, 6)}...{wallet.slice(-4)}
-                </span>
-              </div>
-              <button
-                onClick={() => setWallet(null)}
-                className="text-white/25 text-[9px] uppercase tracking-[0.1em] hover:text-white/60 transition-colors cursor-pointer"
-              >
-                Disconnect
-              </button>
-            </div>
-          )}
-          <span
-            style={{ fontFamily: "'DM Mono', monospace" }}
-            className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
-          >
-            Patina Protocol · XRPL
-          </span>
-        </div>
+        <span
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
+        >
+          Patina Protocol · XRPL
+        </span>
       </nav>
 
       {/* Hero */}
-      <div className="relative z-10 text-center flex flex-col items-center">
+      <div className="relative z-10 text-center flex flex-col items-center mb-28">
         <p
           style={{ fontFamily: "'DM Mono', monospace" }}
           className="mb-7 text-[10px] tracking-[0.25em] text-white/28 uppercase"
@@ -88,88 +48,102 @@ export default function Home() {
 
         <h1
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="text-[58px] font-light leading-[1.05] tracking-[-0.01em] text-white/92"
+          className="text-[54px] font-light leading-[1.1] tracking-[-0.01em] text-white/92 max-w-[700px]"
         >
-          Own a piece of
+          Fractional ownership,
           <br />
-          <em className="text-white/40 italic">Ominous Ripples</em>
+          <em className="text-white/40 italic">made permanent.</em>
         </h1>
 
         <p
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="mt-5 text-[17px] font-light tracking-[0.04em] text-white/35"
+          className="mt-6 text-[17px] font-light tracking-[0.04em] text-white/35 max-w-[480px]"
         >
-          A signed Shepard Fairey original, tokenized.
-          <br />
-          One hundred thousand certificates. One print. One ledger.
+          Physical art, tokenized on the XRP Ledger. One print.
+          Thousands of certificates. One ledger.
         </p>
 
-        <div className="mt-9 flex flex-col items-center gap-4">
-
-          {/* Beta gate modal — shown as overlay when needed */}
-          {showBetaGate && (
-            <BetaGate
-              onUnlock={() => {
-                setBetaUnlocked(true);
-                setShowBetaGate(false);
-                setTriggerConnect(true);
-              }}
-            />
-          )}
-
-          {!wallet ? (
-            <>
-              <div className="flex items-center gap-4">
-                {/* Single "Connect Wallet" button — always visible, always the same.
-                    Clicking it either opens the beta gate (if locked) or directly
-                    triggers the Xaman connect flow (if already unlocked). */}
-                <button
-                  onClick={handleConnectClick}
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
-                >
-                  Connect Wallet
-                </button>
-
-                {/* WalletConnect renders invisibly until triggered — no own button */}
-                <WalletConnect
-                  trigger={triggerConnect}
-                  onConnect={(address) => {
-                    setWallet(address);
-                    setTriggerConnect(false);
-                  }}
-                  onCancel={() => setTriggerConnect(false)}
-                />
-
-                <button
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer"
-                >
-                  Learn more
-                </button>
-
-                <a
-                  href="/gallery"
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer text-center"
-                >
-                  Gallery
-                </a>
-              </div>
-
-              {/* Waitlist — subtle, below the main CTA, hidden once wallet connects */}
-              <WaitlistForm />
-            </>
-          ) : (
-            <BuyFlow walletAddress={wallet} onComplete={() => setWallet(null)} />
-          )}
+        <div className="mt-10">
+          <a
+            href="/purchase"
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer inline-block"
+          >
+            Explore the collection
+          </a>
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="relative z-10 flex items-end justify-between">
+      {/* How it works — three steps */}
+      <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[900px] mx-auto mb-28 w-full">
+        {[
+          {
+            num: "01",
+            title: "The artwork",
+            desc: "A signed original print is the physical anchor — held, insured, and verifiable.",
+          },
+          {
+            num: "02",
+            title: "The protocol",
+            desc: "The print is mapped to a grid. Each cell becomes a tokenized fractional claim on the XRP Ledger.",
+          },
+          {
+            num: "03",
+            title: "The certificate",
+            desc: "Every cell mints an NFT certificate, permanently recorded on Arweave and verifiable on-chain.",
+          },
+        ].map((step) => (
+          <div
+            key={step.num}
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="bg-white/[0.02] border border-white/10 rounded-[4px] p-7"
+          >
+            <div className="text-[10px] tracking-[0.2em] text-[#FFD700]/70 mb-4">
+              {step.num}
+            </div>
+            <div className="text-[13px] tracking-[0.1em] text-white/70 uppercase mb-3">
+              {step.title}
+            </div>
+            <p className="text-[11px] leading-relaxed text-white/30">
+              {step.desc}
+            </p>
+          </div>
+        ))}
+      </div>
 
-        {/* Stats */}
+      {/* Why fractional */}
+      <div className="relative z-10 max-w-[560px] mx-auto text-center mb-28">
+        <div className="w-[60px] h-px bg-white/10 mx-auto mb-8" />
+        <h2
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          className="text-[26px] italic text-white/60 mb-5"
+        >
+          Why fractional?
+        </h2>
+        <p
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[11px] leading-relaxed text-white/30 tracking-[0.02em]"
+        >
+          Art ownership has always required full capital outlay. Patina Protocol
+          divides physical works into verifiable, tradeable, on-chain certificates —
+          so collectors can own a real, documented stake in a piece without
+          buying the whole thing.
+        </p>
+      </div>
+
+      {/* Final CTA */}
+      <div className="relative z-10 text-center mb-20">
+        <a
+          href="/purchase"
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="rounded-[2px] border border-white/15 px-10 py-4 text-[11px] tracking-[0.2em] text-white/50 uppercase transition-colors hover:border-white/35 hover:text-white/80 cursor-pointer inline-block"
+        >
+          View Ominous Ripples
+        </a>
+      </div>
+
+      {/* Footer */}
+      <div className="relative z-10 flex items-end justify-between mt-auto pt-10 border-t border-white/8">
         <div className="flex items-center">
           {[
             { num: "100,000", label: "Total certificates" },
@@ -177,9 +151,7 @@ export default function Home() {
             { num: "Ed. 373/500", label: "Signed original" },
           ].map((stat, i) => (
             <div key={stat.label} className="flex items-center">
-              {i > 0 && (
-                <div className="mx-8 h-10 w-px bg-white/8" />
-              )}
+              {i > 0 && <div className="mx-8 h-10 w-px bg-white/8" />}
               <div>
                 <div
                   style={{ fontFamily: "'DM Mono', monospace" }}
@@ -198,7 +170,6 @@ export default function Home() {
           ))}
         </div>
 
-        {/* Artwork credit */}
         <div
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
           className="text-right text-[13px] italic leading-relaxed text-white/20"
