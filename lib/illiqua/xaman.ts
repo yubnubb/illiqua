@@ -22,7 +22,7 @@ export async function createSignInPayload(): Promise<{
       TransactionType: "SignIn",
     },
     options: {
-      expire: 5, // minutes
+      expire: 5,
     },
   });
 
@@ -39,6 +39,7 @@ export async function createSignInPayload(): Promise<{
 }
 
 // Check the status of a payload — has the user signed it?
+// Still available as a fallback but no longer used by the main flows.
 export async function getPayloadStatus(uuid: string): Promise<{
   signed: boolean;
   resolved: boolean;
@@ -67,14 +68,15 @@ export async function createPaymentPayload(
   uuid: string;
   qrPng: string;
   deepLink: string;
+  websocketUrl: string;
 }> {
   const xumm = getXumm();
-
   const amountDrops = (amountXrp * 1_000_000).toString();
 
   const payload = await xumm.payload.create({
     txjson: {
       TransactionType: "Payment",
+      SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
       Destination: destinationAddress,
       Amount: amountDrops,
       ...(memo && {
@@ -100,6 +102,7 @@ export async function createPaymentPayload(
     uuid: payload.uuid,
     qrPng: payload.refs.qr_png,
     deepLink: payload.next.always,
+    websocketUrl: payload.refs.websocket_status,
   };
 }
 
@@ -110,12 +113,14 @@ export async function createAcceptOfferPayload(
   uuid: string;
   qrPng: string;
   deepLink: string;
+  websocketUrl: string;
 }> {
   const xumm = getXumm();
 
   const payload = await xumm.payload.create({
     txjson: {
       TransactionType: "NFTokenAcceptOffer",
+      SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
       NFTokenSellOffer: offerId,
     },
     options: {
@@ -131,5 +136,6 @@ export async function createAcceptOfferPayload(
     uuid: payload.uuid,
     qrPng: payload.refs.qr_png,
     deepLink: payload.next.always,
+    websocketUrl: payload.refs.websocket_status,
   };
 }

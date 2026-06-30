@@ -10,6 +10,7 @@ type Stats = {
   confirmedTransactions: number;
   pendingTransactions: number;
   totalHolders: number;
+  waitlistCount: number;
 };
 
 type MintLog = {
@@ -42,7 +43,7 @@ type DashboardData = {
 };
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
-const REFRESH_INTERVAL = 10000; // 10 seconds
+const REFRESH_INTERVAL = 10000;
 
 export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -52,9 +53,11 @@ export default function AdminDashboard() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/stats");
+      // Read secret from current URL query param and forward it
+      const secret = new URLSearchParams(window.location.search).get("secret") ?? "";
+      const res = await fetch(`/api/admin/stats?secret=${encodeURIComponent(secret)}`);
       if (res.status === 401) {
-        setError("Unauthorized — beta access required");
+        setError("Unauthorized — invalid or missing admin secret");
         return;
       }
       const json = await res.json();
@@ -202,12 +205,13 @@ export default function AdminDashboard() {
       </div>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
         {[
-          { label: "Cells Sold", value: stats.cellsSold.toLocaleString(), sub: `of ${stats.totalTokens.toLocaleString()}` },
-          { label: "Revealed", value: `${stats.percentageSold}%`, sub: "of artwork" },
-          { label: "Confirmed Txns", value: stats.confirmedTransactions.toLocaleString(), sub: `${stats.pendingTransactions} pending` },
-          { label: "Holders", value: stats.totalHolders.toLocaleString(), sub: "unique wallets" },
+          { label: "Cells Sold",      value: stats.cellsSold.toLocaleString(),          sub: `of ${stats.totalTokens.toLocaleString()}` },
+          { label: "Revealed",        value: `${stats.percentageSold}%`,                sub: "of artwork" },
+          { label: "Confirmed Txns",  value: stats.confirmedTransactions.toLocaleString(), sub: `${stats.pendingTransactions} pending` },
+          { label: "Holders",         value: stats.totalHolders.toLocaleString(),        sub: "unique wallets" },
+          { label: "Waitlist",        value: stats.waitlistCount.toLocaleString(),       sub: "emails captured" },
         ].map((stat) => (
           <div key={stat.label} className="bg-white/[0.03] border border-white/10 rounded-[4px] p-5">
             <div className="text-[10px] tracking-[0.2em] text-white/30 uppercase mb-2">

@@ -4,7 +4,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { Client } from "xrpl";
 
-
 const XRPL_NETWORK = process.env.XRPL_NETWORK ?? "wss://s.altnet.rippletest.net:51233";
 const ISSUER_ADDRESS = process.env.XRPL_ISSUER_ADDRESS!;
 
@@ -61,8 +60,9 @@ async function countSourceTagTransactions(): Promise<{
 
 export async function GET(request: NextRequest) {
   try {
-    const cookie = request.cookies.get("beta_access");
-    if (cookie?.value !== "granted") {
+    // ── Auth: ADMIN_SECRET query param replaces beta cookie ──────────────
+    const secret = request.nextUrl.searchParams.get("secret");
+    if (!process.env.ADMIN_SECRET || secret !== process.env.ADMIN_SECRET) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -74,6 +74,7 @@ export async function GET(request: NextRequest) {
       { count: confirmedTransactions },
       { count: pendingTransactions },
       { count: totalHolders },
+      { count: waitlistCount },
       { data: recentMints },
       { data: artwork },
       xrplStats,
@@ -83,6 +84,7 @@ export async function GET(request: NextRequest) {
       db.from("transactions").select("*", { count: "exact", head: true }).eq("status", "confirmed"),
       db.from("transactions").select("*", { count: "exact", head: true }).eq("status", "pending"),
       db.from("holders").select("*", { count: "exact", head: true }),
+      db.from("waitlist").select("*", { count: "exact", head: true }),
       db.from("mint_logs")
         .select("stage, mint_tx_hash, nft_token_id, destination_wallet, created_at")
         .eq("stage", "mint_succeeded")
@@ -110,12 +112,12 @@ export async function GET(request: NextRequest) {
         confirmedTransactions: confirmedTransactions ?? 0,
         pendingTransactions: pendingTransactions ?? 0,
         totalHolders: totalHolders ?? 0,
+        waitlistCount: waitlistCount ?? 0,
       },
       xrpl: {
         sourceTagTransactionCount: xrplStats.total,
         byType: xrplStats.byType,
         recentTaggedTransactions: xrplStats.recent,
-        
       },
       recentMints: recentMints ?? [],
       timestamp: new Date().toISOString(),
