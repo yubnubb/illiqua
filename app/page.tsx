@@ -147,6 +147,14 @@ export default function Home() {
                 >
                   Learn more
                 </button>
+
+                <a
+                  href="/gallery"
+                  style={{ fontFamily: "'DM Mono', monospace" }}
+                  className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer text-center"
+                >
+                  Gallery
+                </a>
               </div>
 
               {/* Waitlist — subtle, below the main CTA, hidden once wallet connects */}
