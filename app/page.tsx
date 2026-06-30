@@ -50,9 +50,9 @@ export default function LandingPage() {
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
           className="text-[54px] font-light leading-[1.1] tracking-[-0.01em] text-white/92 max-w-[700px]"
         >
-          Fractional ownership,
+          Own a fraction of
           <br />
-          <em className="text-white/40 italic">made permanent.</em>
+          <em className="text-white/40 italic">Art History.</em>
         </h1>
 
         <p
@@ -65,17 +65,17 @@ export default function LandingPage() {
 
         <div className="mt-10">
           <a
-            href="/purchase"
+            href="#how-it-works"
             style={{ fontFamily: "'DM Mono', monospace" }}
             className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer inline-block"
           >
-            Explore the collection
+            Learn about the project
           </a>
         </div>
       </div>
 
       {/* How it works — three steps */}
-      <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[900px] mx-auto mb-28 w-full">
+      <div id="how-it-works" className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[900px] mx-auto mb-28 w-full">
         {[
           {
             num: "01",
@@ -134,11 +134,11 @@ export default function LandingPage() {
       {/* Final CTA */}
       <div className="relative z-10 text-center mb-20">
         <a
-          href="/purchase"
+          href="/offerings"
           style={{ fontFamily: "'DM Mono', monospace" }}
           className="rounded-[2px] border border-white/15 px-10 py-4 text-[11px] tracking-[0.2em] text-white/50 uppercase transition-colors hover:border-white/35 hover:text-white/80 cursor-pointer inline-block"
         >
-          View Ominous Ripples
+          Explore our current offerings
         </a>
       </div>
 

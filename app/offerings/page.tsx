@@ -1,0 +1,112 @@
+"use client";
+
+const OFFERINGS = [
+  {
+    slug: "ominous-ripples",
+    name: "Ominous Ripples",
+    artist: "Shepard Fairey",
+    edition: "373 of 500",
+    cells: "100,000",
+    price: "2 XRP",
+    status: "active",
+  },
+  // Future artworks get added here as they're tokenized
+];
+
+export default function OfferingsPage() {
+  return (
+    <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-10 py-9">
+
+      {/* Nav */}
+      <nav className="relative z-10 flex items-center justify-between mb-20">
+        <a
+          href="/"
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase hover:text-white/60 transition-colors"
+        >
+          Illiqua
+        </a>
+        <span
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
+        >
+          Patina Protocol · XRPL
+        </span>
+      </nav>
+
+      {/* Header */}
+      <div className="relative z-10 text-center mb-16">
+        <p
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="mb-5 text-[10px] tracking-[0.25em] text-white/28 uppercase"
+        >
+          Current offerings
+        </p>
+        <h1
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          className="text-[42px] font-light italic text-white/85"
+        >
+          Works available for fractional ownership
+        </h1>
+      </div>
+
+      {/* Offerings grid */}
+      <div className="relative z-10 max-w-[760px] mx-auto w-full flex flex-col gap-5 mb-20">
+        {OFFERINGS.map((art) => (
+          <div
+            key={art.slug}
+            className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex items-center justify-between"
+          >
+            <div>
+              <div
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                className="text-[28px] italic text-white/90 mb-2"
+              >
+                {art.name}
+              </div>
+              <div
+                style={{ fontFamily: "'DM Mono', monospace" }}
+                className="text-[11px] tracking-[0.1em] text-white/35 uppercase mb-4"
+              >
+                {art.artist} · Edition {art.edition}
+              </div>
+              <div className="flex items-center gap-6">
+                <div style={{ fontFamily: "'DM Mono', monospace" }}>
+                  <div className="text-[16px] text-white/70">{art.cells}</div>
+                  <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
+                    Certificates
+                  </div>
+                </div>
+                <div className="w-px h-8 bg-white/8" />
+                <div style={{ fontFamily: "'DM Mono', monospace" }}>
+                  <div className="text-[16px] text-white/70">{art.price}</div>
+                  <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
+                    Per certificate
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <a
+              href="/purchase"
+              style={{ fontFamily: "'DM Mono', monospace" }}
+              className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              View Art
+            </a>
+          </div>
+        ))}
+      </div>
+
+      {/* Empty state hint for future offerings */}
+      <div className="relative z-10 max-w-[760px] mx-auto w-full text-center pb-10">
+        <p
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[10px] tracking-[0.15em] text-white/15 uppercase"
+        >
+          More works added as new editions are tokenized
+        </p>
+      </div>
+    </main>
+  );
+}
