@@ -1,191 +1,313 @@
 "use client";
 
+const MONO  = { fontFamily: "'DM Mono', monospace" };
+const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
+
 export default function LandingPage() {
   return (
-    <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-10 py-9">
+    <main className="relative w-full flex flex-col bg-[#0a0a08] overflow-x-hidden">
 
-      {/* Ripple rings */}
-      <div className="pointer-events-none absolute left-1/2 top-[280px] -translate-x-1/2 -translate-y-1/2">
-        {[200, 350, 500, 680, 860].map((size) => (
-          <div
-            key={size}
-            className="absolute rounded-full border border-white/[0.05]"
-            style={{
-              width: size,
-              height: size,
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Nav */}
-      <nav className="relative z-10 flex items-center justify-between mb-20">
-        <span
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase"
-        >
+      {/* ── NAV ── */}
+      <nav className="relative z-20 flex items-center justify-between px-10 py-9">
+        <span style={MONO} className="text-[13px] tracking-[0.18em] text-white/90 uppercase">
           Illiqua
         </span>
-        <span
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
-        >
-          Patina Protocol · XRPL
-        </span>
+        <div className="flex items-center gap-8">
+          <a href="#how-it-works" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">How it works</a>
+          <a href="#mission" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Mission</a>
+          <a href="/offerings" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Offerings</a>
+          <a href="/gallery" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Gallery</a>
+        </div>
       </nav>
 
-      {/* Hero */}
-      <div className="relative z-10 text-center flex flex-col items-center mb-28">
-        <p
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="mb-7 text-[10px] tracking-[0.25em] text-white/28 uppercase"
-        >
-          Physical art · Fractional ownership · XRP Ledger
-        </p>
+      {/* ── HERO ── */}
+      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-10 py-32">
 
-        <h1
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="text-[54px] font-light leading-[1.1] tracking-[-0.01em] text-white/92 max-w-[700px]"
-        >
-          Own a fraction of
-          <br />
-          <em className="text-white/40 italic">Art History.</em>
-        </h1>
-
-        <p
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="mt-6 text-[17px] font-light tracking-[0.04em] text-white/35 max-w-[480px]"
-        >
-          Physical art, tokenized on the XRP Ledger. One print.
-          Thousands of certificates. One ledger.
-        </p>
-
-        <div className="mt-10">
-          <a
-            href="#how-it-works"
-            style={{ fontFamily: "'DM Mono', monospace" }}
-            className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer inline-block"
-          >
-            Learn about the project
-          </a>
-        </div>
-      </div>
-
-      {/* How it works — three steps */}
-      <div id="how-it-works" className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[900px] mx-auto mb-28 w-full">
-        {[
-          {
-            num: "01",
-            title: "The artwork",
-            desc: "A signed original print is the physical anchor — held, insured, and verifiable.",
-          },
-          {
-            num: "02",
-            title: "The protocol",
-            desc: "The print is mapped to a grid. Each cell becomes a tokenized fractional claim on the XRP Ledger.",
-          },
-          {
-            num: "03",
-            title: "The certificate",
-            desc: "Every cell mints an NFT certificate, permanently recorded on Arweave and verifiable on-chain.",
-          },
-        ].map((step) => (
-          <div
-            key={step.num}
-            style={{ fontFamily: "'DM Mono', monospace" }}
-            className="bg-white/[0.02] border border-white/10 rounded-[4px] p-7"
-          >
-            <div className="text-[10px] tracking-[0.2em] text-[#FFD700]/70 mb-4">
-              {step.num}
-            </div>
-            <div className="text-[13px] tracking-[0.1em] text-white/70 uppercase mb-3">
-              {step.title}
-            </div>
-            <p className="text-[11px] leading-relaxed text-white/30">
-              {step.desc}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* Why fractional */}
-      <div className="relative z-10 max-w-[560px] mx-auto text-center mb-28">
-        <div className="w-[60px] h-px bg-white/10 mx-auto mb-8" />
-        <h2
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="text-[26px] italic text-white/60 mb-5"
-        >
-          Why fractional?
-        </h2>
-        <p
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[11px] leading-relaxed text-white/30 tracking-[0.02em]"
-        >
-          Art ownership has always required full capital outlay. Patina Protocol
-          divides physical works into verifiable, tradeable, on-chain certificates —
-          so collectors can own a real, documented stake in a piece without
-          buying the whole thing.
-        </p>
-      </div>
-
-      {/* Final CTA */}
-      <div className="relative z-10 text-center mb-20">
-        <a
-          href="/offerings"
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="rounded-[2px] border border-white/15 px-10 py-4 text-[11px] tracking-[0.2em] text-white/50 uppercase transition-colors hover:border-white/35 hover:text-white/80 cursor-pointer inline-block"
-        >
-          Explore our current offerings
-        </a>
-      </div>
-
-      {/* Footer */}
-      <div className="relative z-10 flex items-end justify-between mt-auto pt-10 border-t border-white/8">
-        <div className="flex items-center">
-          {[
-            { num: "100,000", label: "Total certificates" },
-            { num: "2 XRP", label: "Per certificate" },
-            { num: "Ed. 373/500", label: "Signed original" },
-          ].map((stat, i) => (
-            <div key={stat.label} className="flex items-center">
-              {i > 0 && <div className="mx-8 h-10 w-px bg-white/8" />}
-              <div>
-                <div
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="text-[18px] tracking-[-0.02em] text-white/75"
-                >
-                  {stat.num}
-                </div>
-                <div
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="mt-1 text-[9px] tracking-[0.18em] text-white/22 uppercase"
-                >
-                  {stat.label}
-                </div>
-              </div>
-            </div>
+        {/* Ripple rings */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          {[300, 500, 700, 900, 1100].map((size) => (
+            <div
+              key={size}
+              className="absolute rounded-full border border-white/[0.04]"
+              style={{ width: size, height: size }}
+            />
           ))}
         </div>
 
-        <div
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="text-right text-[13px] italic leading-relaxed text-white/20"
-        >
-          Ominous Ripples
-          <br />
-          Shepard Fairey, 2025
-          <br />
-          <span
-            style={{ fontFamily: "'DM Mono', monospace" }}
-            className="not-italic text-[9px] tracking-[0.15em] uppercase border border-white/10 px-2 py-1 rounded-[2px] mt-1 inline-block"
-          >
-            Built on XRPL
-          </span>
+        <div className="relative z-10 flex flex-col items-center">
+          <p style={MONO} className="mb-8 text-[10px] tracking-[0.3em] text-[#FFD700]/60 uppercase">
+            Patina Protocol · XRP Ledger · Arweave
+          </p>
+
+          <h1 style={SERIF} className="text-[72px] font-light leading-[1.0] tracking-[-0.02em] text-white/92 max-w-[800px] mb-8">
+            Own a fraction of<br />
+            <em className="text-white/38">Art History.</em>
+          </h1>
+
+          <p style={SERIF} className="text-[20px] font-light text-white/35 max-w-[520px] leading-relaxed mb-14">
+            Illiqua turns donated artwork into thousands of fractional NFT certificates,
+            crowdfunding its full value for charities and museums through collectors,
+            artist fans, and donors worldwide.
+          </p>
+
+          <div className="flex items-center gap-4">
+            <a
+              href="/offerings"
+              style={MONO}
+              className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+            >
+              Explore the collection
+            </a>
+            <a
+              href="#how-it-works"
+              style={MONO}
+              className="border border-white/15 text-white/40 text-[11px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
+            >
+              Learn more
+            </a>
+          </div>
+
+          {/* Live stat */}
+          <div className="mt-16 flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <span style={MONO} className="text-[9px] tracking-[0.2em] text-white/20 uppercase">
+              Live on XRP Ledger Mainnet
+            </span>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* ── THE PROBLEM ── */}
+      <section id="mission" className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+        <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+          <div>
+            <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
+              The problem
+            </p>
+            <h2 style={SERIF} className="text-[40px] italic font-light text-white/80 leading-[1.1] mb-6">
+              A donated artwork has two options. Neither maximises its value.
+            </h2>
+            <p style={MONO} className="text-[11px] leading-relaxed text-white/30">
+              Display it and unlock no capital. Sell it and lose it forever.
+              A signed print appraised at $50,000 sitting in storage helps no one.
+              Illiqua creates a third option.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4">
+            {[
+              { label: "Display it", sub: "No capital unlocked. Art sits unseen.", dim: true },
+              { label: "Sell it", sub: "Capital unlocked. Art lost forever.", dim: true },
+              { label: "Tokenize it", sub: "Full value crowdfunded. Art lives on.", dim: false, gold: true },
+            ].map((opt) => (
+              <div
+                key={opt.label}
+                style={MONO}
+                className={`border rounded-[4px] px-6 py-5 ${opt.gold ? "border-[#FFD700]/40 bg-[#FFD700]/5" : "border-white/8 bg-white/[0.02]"}`}
+              >
+                <div className={`text-[12px] tracking-[0.1em] uppercase mb-1 ${opt.gold ? "text-[#FFD700]/80" : "text-white/30"}`}>
+                  {opt.label}
+                </div>
+                <div className={`text-[10px] ${opt.gold ? "text-white/50" : "text-white/18"}`}>
+                  {opt.sub}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section id="how-it-works" className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+        <div className="max-w-[900px] mx-auto">
+          <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4 text-center">
+            How it works
+          </p>
+          <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 text-center mb-16">
+            From donated print to global crowdfund
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
+            {[
+              { num: "01", title: "The artwork", desc: "A signed original print is donated to a charity or museum. It is held, insured, and authenticated." },
+              { num: "02", title: "The grid", desc: "The print is mapped to a precise grid by the Patina Protocol. Each cell represents a fractional claim." },
+              { num: "03", title: "The crowdfund", desc: "Cells are sold as NFT certificates to collectors, artist fans, and the charity's donor community." },
+              { num: "04", title: "The reveal", desc: "As cells sell, a gold mask lifts in the gallery, revealing the artwork piece by piece in real time." },
+            ].map((step) => (
+              <div key={step.num} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-6">
+                <div className="text-[10px] tracking-[0.2em] text-[#FFD700]/60 mb-5">{step.num}</div>
+                <div className="text-[11px] tracking-[0.1em] text-white/60 uppercase mb-3">{step.title}</div>
+                <p className="text-[10px] leading-relaxed text-white/28">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── THREE AUDIENCES ── */}
+      <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+        <div className="max-w-[900px] mx-auto">
+          <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4 text-center">
+            Who participates
+          </p>
+          <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 text-center mb-16">
+            Three communities. One crowdfund.
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              {
+                label: "Collectors",
+                desc: "Art collectors who want verifiable fractional ownership of a significant work at an accessible price point.",
+                tag: "Own a piece of art history",
+              },
+              {
+                label: "Artist fans",
+                desc: "The artist's own fanbase and community, people who love the work and want a permanent on-chain stake in it.",
+                tag: "Support the artists you love",
+              },
+              {
+                label: "Donors",
+                desc: "The charity's existing donor network, supporters who want their contribution to have lasting meaning on-chain.",
+                tag: "Give with permanence",
+              },
+            ].map((aud) => (
+              <div key={aud.label} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-7 flex flex-col gap-4">
+                <div className="text-[13px] tracking-[0.1em] text-white/65 uppercase">{aud.label}</div>
+                <p className="text-[10px] leading-relaxed text-white/28 flex-1">{aud.desc}</p>
+                <div className="text-[9px] tracking-[0.12em] text-[#FFD700]/50 uppercase border-t border-white/8 pt-4">{aud.tag}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── REVENUE MODEL ── */}
+      <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+        <div className="max-w-[700px] mx-auto text-center">
+          <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
+            Revenue model
+          </p>
+          <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 mb-12">
+            Simple. Transparent. Fair.
+          </h2>
+
+          <div className="flex gap-4 mb-12">
+            <div className="flex-1 bg-[#FFD700]/8 border border-[#FFD700]/30 rounded-[4px] p-8">
+              <div style={SERIF} className="text-[64px] font-light text-[#FFD700]/80 leading-none mb-3">80%</div>
+              <div style={MONO} className="text-[10px] tracking-[0.15em] text-white/40 uppercase">To the charity or museum</div>
+            </div>
+            <div className="flex-1 bg-white/[0.02] border border-white/8 rounded-[4px] p-8">
+              <div style={SERIF} className="text-[64px] font-light text-white/30 leading-none mb-3">20%</div>
+              <div style={MONO} className="text-[10px] tracking-[0.15em] text-white/25 uppercase">Illiqua platform fee</div>
+            </div>
+          </div>
+
+          <p style={MONO} className="text-[11px] leading-relaxed text-white/28">
+            Plus a 3% royalty on all secondary market trades, routed automatically
+            to the issuer via native XRP Ledger mechanics. No manual enforcement needed.
+          </p>
+        </div>
+      </section>
+
+      {/* ── THE GALLERY ── */}
+      <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+        <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+          <div>
+            <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
+              The gallery
+            </p>
+            <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 leading-[1.1] mb-6">
+              The artwork never leaves the world.
+            </h2>
+            <p style={MONO} className="text-[11px] leading-relaxed text-white/30 mb-6">
+              Every tokenized work is anchored in a permanent digital gallery, live and publicly viewable.
+              A gold mask covers the artwork at launch. As each cell is purchased,
+              the mask lifts in that exact position, revealing the underlying artwork piece by piece.
+            </p>
+            <p style={MONO} className="text-[11px] leading-relaxed text-white/30">
+              The gallery remains open indefinitely. Certificate holders can view the collective work they own,
+              trade their stakes on secondary markets, and watch the reveal unfold over time.
+              This is not a static NFT collection. It is a living, on-chain crowdfund with a visual heartbeat.
+            </p>
+          </div>
+
+          {/* Mini gallery preview */}
+          <div className="aspect-[4/3] bg-white/[0.02] border border-white/8 rounded-[4px] overflow-hidden relative flex items-center justify-center">
+            <div className="absolute inset-0 grid" style={{ gridTemplateColumns: "repeat(12, 1fr)", gridTemplateRows: "repeat(9, 1fr)", gap: "1px", padding: "1px" }}>
+              {Array.from({ length: 108 }).map((_, i) => {
+                const revealed = [14, 15, 26, 27, 38, 39, 40, 50, 51, 52, 62, 63].includes(i);
+                return (
+                  <div
+                    key={i}
+                    className={revealed ? "bg-transparent" : "bg-[#FFD700]/80"}
+                    style={{ transition: "background 0.3s" }}
+                  />
+                );
+              })}
+            </div>
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span style={MONO} className="text-[9px] tracking-[0.2em] text-white/20 uppercase">Live gallery preview</span>
+            </div>
+            <a
+              href="/gallery"
+              style={MONO}
+              className="absolute bottom-4 right-4 text-[9px] tracking-[0.15em] text-[#FFD700]/50 uppercase hover:text-[#FFD700]/80 transition-colors"
+            >
+              View live gallery
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── CURRENT OFFERING ── */}
+      <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+        <div className="max-w-[700px] mx-auto text-center">
+          <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
+            Current offering
+          </p>
+          <h2 style={SERIF} className="text-[52px] italic font-light text-white/85 mb-3">
+            Ominous Ripples
+          </h2>
+          <p style={MONO} className="text-[11px] tracking-[0.1em] text-white/35 uppercase mb-12">
+            Shepard Fairey · Edition 373 of 500 · Signed original
+          </p>
+
+          <div className="grid grid-cols-3 gap-4 mb-12">
+            {[
+              { num: "100,000", label: "Certificates" },
+              { num: "2 XRP", label: "Per certificate" },
+              { num: "400×250", label: "Grid" },
+            ].map((stat) => (
+              <div key={stat.label} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-5">
+                <div className="text-[22px] text-white/75 tracking-[-0.02em] mb-1">{stat.num}</div>
+                <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <a
+            href="/purchase"
+            style={MONO}
+            className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-12 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer inline-block"
+          >
+            Claim your certificate
+          </a>
+        </div>
+      </section>
+
+      {/* ── FOOTER ── */}
+      <footer className="relative z-10 px-10 py-10 border-t border-white/[0.06] flex items-center justify-between">
+        <div style={MONO} className="text-[11px] tracking-[0.15em] text-white/25 uppercase">
+          Illiqua · Patina Protocol
+        </div>
+        <div style={MONO} className="text-[9px] tracking-[0.15em] text-white/15 uppercase">
+          Built on XRPL · Arweave · Wyoming LLC
+        </div>
+        <div style={SERIF} className="text-[12px] italic text-white/15">
+          Ominous Ripples · Shepard Fairey, 2025
+        </div>
+      </footer>
+
     </main>
   );
 }
