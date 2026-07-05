@@ -214,7 +214,7 @@ export async function POST(request: NextRequest) {
     const metadataUrl = arweaveUrl(metadataArweaveId);
 
     // ── Step 6: Mint NFT on XRPL ────────────────────────────────────────────
-    const mintResult = await mintCellNFT(metadataUrl, walletAddress);
+    const mintResult = await mintCellNFT(metadataUrl, walletAddress, cellNumber);
 
     if (!mintResult.success) {
       // Mint failed — release the reservation so the cell becomes available again
