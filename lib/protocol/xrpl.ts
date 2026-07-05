@@ -42,7 +42,8 @@ export function getIssuerWallet(): Wallet {
 // Mint a single NFT for a cell
 export async function mintCellNFT(
   metadataIpfsUrl: string,
-  destinationWallet: string
+  destinationWallet: string,
+  cellNumber: number
 ): Promise<MintResult> {
   const client = await getClient();
 
@@ -69,6 +70,7 @@ export async function mintCellNFT(
     await logMintEvent({
       stage: "mint_submitted",
       destinationWallet,
+      cellNumber,
       mintTxHash: signed.hash,
     });
 
@@ -81,6 +83,7 @@ export async function mintCellNFT(
       await logMintEvent({
         stage: "mint_failed",
         destinationWallet,
+        cellNumber,
         mintTxHash: signed.hash,
         error: `Mint transaction result: ${txResult ?? "unknown"}`,
       });
@@ -94,6 +97,7 @@ export async function mintCellNFT(
       await logMintEvent({
         stage: "mint_failed",
         destinationWallet,
+        cellNumber,
         mintTxHash: signed.hash,
         error: "Could not extract NFT token ID from transaction",
       });
@@ -103,6 +107,7 @@ export async function mintCellNFT(
     await logMintEvent({
       stage: "mint_succeeded",
       destinationWallet,
+      cellNumber,
       mintTxHash: signed.hash,
       nftTokenId,
     });
@@ -123,6 +128,7 @@ export async function mintCellNFT(
       await logMintEvent({
         stage: "offer_failed_orphaned_nft",
         destinationWallet,
+        cellNumber,
         mintTxHash: signed.hash,
         nftTokenId,
         error:
@@ -136,6 +142,7 @@ export async function mintCellNFT(
     await logMintEvent({
       stage: "offer_succeeded",
       destinationWallet,
+      cellNumber,
       mintTxHash: signed.hash,
       nftTokenId,
       offerTxHash: offerResult.txHash,

@@ -50,10 +50,9 @@ in a separate session), not yet complete. As of now:
   `lib/illiqua/` counterpart before cutover, or the fix will silently regress.
 
 ### Fixes applied to live files pending port to migration target:
-- **[2026-07-05]** `lib/xrpl.ts`: `mintCellNFT()` now takes a `cellNumber` parameter,
-  threaded through all `logMintEvent()` calls (was previously missing, caused
-  `mint_logs.cell_number` to be null). `lib/protocol/xrpl.ts` needs the same fix
-  ported before any cutover.
+- [2026-07-05] lib/xrpl.ts: mintCellNFT() now takes a cellNumber param, threaded 
+through all logMintEvent() calls (was missing, caused mint_logs.cell_number to 
+be null). Ported to lib/protocol/xrpl.ts same day — both files now consistent.
 
 ## Database (illiqua-v2 Supabase)
 Tables: artwork, cells, transactions, holders, certificates, mint_logs
