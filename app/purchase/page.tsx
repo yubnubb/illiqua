@@ -61,6 +61,12 @@ export default function PurchasePage() {
                   {wallet.slice(0, 6)}...{wallet.slice(-4)}
                 </span>
               </div>
+              <a
+                href={`/account?wallet=${encodeURIComponent(wallet)}`}
+                className="text-white/25 text-[9px] uppercase tracking-[0.1em] hover:text-white/60 transition-colors cursor-pointer"
+              >
+                My Collection
+              </a>
               <button
                 onClick={() => setWallet(null)}
                 className="text-white/25 text-[9px] uppercase tracking-[0.1em] hover:text-white/60 transition-colors cursor-pointer"

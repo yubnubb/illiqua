@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 type Mode = "next" | "random" | "pick";
-type Step = "select" | "paying" | "minting" | "accepting" | "done" | "error";
+type Step = "email" | "select" | "paying" | "minting" | "accepting" | "done" | "error";
 
 type BuyFlowProps = {
   walletAddress: string;
@@ -44,9 +45,12 @@ function listenToXamanSocket(
 }
 
 export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("next");
   const [cellInput, setCellInput] = useState("");
-  const [step, setStep] = useState<Step>("select");
+  const [step, setStep] = useState<Step>("email");
+  const [email, setEmail] = useState("");
+  const [emailSubmitting, setEmailSubmitting] = useState(false);
   const [qrPng, setQrPng] = useState<string | null>(null);
   const [deepLink, setDeepLink] = useState<string | null>(null);
   const [result, setResult] = useState<{ cellNumber: number; tokenId: string; offerId: string } | null>(null);
@@ -112,6 +116,42 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
       setStep("error");
       setError(e instanceof Error ? e.message : "Failed to start certificate acceptance");
     }
+  }, []);
+
+  // ── Step: optional email capture, shown before mode selection ────────
+  const submitEmail = useCallback(async () => {
+    if (!email) {
+      setStep("select");
+      return;
+    }
+
+    setEmailSubmitting(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/holders/update-email", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ walletAddress, email }),
+      });
+
+      const data = await res.json();
+      log("PATCH /api/holders/update-email ←", data);
+
+      if (!data.success) throw new Error(data.error || "Failed to save email");
+
+      setStep("select");
+    } catch (e) {
+      log("Email update failed ✗", e);
+      setError(e instanceof Error ? e.message : "Failed to save email");
+    } finally {
+      setEmailSubmitting(false);
+    }
+  }, [email, walletAddress]);
+
+  const skipEmail = useCallback(() => {
+    log("Email capture skipped");
+    setStep("select");
   }, []);
 
   const startBuy = useCallback(async () => {
@@ -226,6 +266,41 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
 
   return (
     <div style={monoStyle} className="w-full max-w-[380px]">
+
+      {step === "email" && (
+        <div className="flex flex-col gap-5">
+          <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase text-center">
+            Get updates on your cell (optional)
+          </p>
+
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[12px] text-white/80 placeholder-white/25 outline-none focus:border-white/40 transition-colors"
+          />
+
+          {error && (
+            <p className="text-red-400/80 text-[11px]">{error}</p>
+          )}
+
+          <button
+            onClick={submitEmail}
+            disabled={emailSubmitting}
+            className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {emailSubmitting ? "Saving..." : "Continue"}
+          </button>
+
+          <button
+            onClick={skipEmail}
+            className="text-white/25 text-[10px] tracking-[0.1em] uppercase hover:text-white/50 transition-colors"
+          >
+            Skip
+          </button>
+        </div>
+      )}
 
       {step === "select" && (
         <div className="flex flex-col gap-5">
@@ -348,8 +423,9 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
           </p>
           <button
             onClick={() => {
-              log("Purchase complete, disconnecting wallet");
+              log("Purchase complete, redirecting to account", { walletAddress });
               onComplete?.();
+              router.push(`/account?wallet=${encodeURIComponent(walletAddress)}`);
             }}
             className="mt-3 bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
           >

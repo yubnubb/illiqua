@@ -1,0 +1,143 @@
+export const dynamic = "force-dynamic";
+
+import AccountEmailForm from "@/components/account-email-form";
+
+type AccountCell = {
+  cell_number: number;
+  grid_x: number;
+  grid_y: number;
+  nft_id: string | null;
+  certificate_arweave_url: string | null;
+  minted_at: string | null;
+};
+
+async function getAccount(wallet: string): Promise<{
+  wallet: string;
+  email: string | null;
+  cells: AccountCell[];
+} | null> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/account/${wallet}`, {
+    cache: "no-store",
+  });
+
+  const data = await res.json();
+  if (!data.success) return null;
+
+  return { wallet: data.wallet, email: data.email, cells: data.cells };
+}
+
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ wallet?: string }>;
+}) {
+  const { wallet } = await searchParams;
+  const monoStyle = { fontFamily: "'DM Mono', monospace" };
+
+  if (!wallet) {
+    return (
+      <main
+        style={monoStyle}
+        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-10 text-center"
+      >
+        <p className="text-white/40 text-[12px] tracking-[0.1em] uppercase">
+          Connect your wallet from the{" "}
+          <a href="/purchase" className="underline hover:text-white/70 transition-colors">
+            purchase page
+          </a>{" "}
+          to view your account
+        </p>
+      </main>
+    );
+  }
+
+  const account = await getAccount(wallet);
+
+  if (!account) {
+    return (
+      <main
+        style={monoStyle}
+        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-10 text-center"
+      >
+        <p className="text-red-400/80 text-[12px] tracking-[0.1em] uppercase">
+          Could not load account for this wallet
+        </p>
+      </main>
+    );
+  }
+
+  return (
+    <main style={monoStyle} className="min-h-screen w-full bg-[#0a0a08] px-10 py-9">
+      <nav className="flex items-center justify-between mb-12">
+        <a
+          href="/"
+          className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase hover:text-white/60 transition-colors"
+        >
+          Illiqua
+        </a>
+        <span className="text-white/60 text-[11px] tracking-[0.05em]">
+          {account.wallet.slice(0, 6)}...{account.wallet.slice(-4)}
+        </span>
+      </nav>
+
+      <div className="max-w-[900px] mx-auto flex flex-col gap-8">
+        <h1
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          className="text-[34px] font-light text-white/90"
+        >
+          Your account
+        </h1>
+
+        {!account.email && <AccountEmailForm walletAddress={account.wallet} />}
+
+        <div>
+          <p className="text-white/35 text-[10px] tracking-[0.15em] uppercase mb-4">
+            Cells owned ({account.cells.length})
+          </p>
+
+          {account.cells.length === 0 ? (
+            <p className="text-white/25 text-[11px]">
+              No cells minted yet for this wallet.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {account.cells.map((cell) => (
+                <div
+                  key={cell.cell_number}
+                  className="flex flex-col gap-2 border border-white/10 rounded-[4px] p-5 bg-[#141410]"
+                >
+                  <p className="text-white/85 text-[14px]">
+                    Cell #{cell.cell_number.toString().padStart(6, "0")}
+                  </p>
+                  <p className="text-white/35 text-[10px] tracking-[0.05em] uppercase">
+                    Grid position {cell.grid_x}, {cell.grid_y}
+                  </p>
+                  {cell.nft_id && (
+                    <p className="text-white/25 text-[9px] break-all">
+                      NFT {cell.nft_id}
+                    </p>
+                  )}
+                  {cell.certificate_arweave_url && (
+                    <a
+                      href={cell.certificate_arweave_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-white/40 text-[10px] tracking-[0.1em] uppercase underline hover:text-white/70 transition-colors"
+                    >
+                      View certificate
+                    </a>
+                  )}
+                  {cell.minted_at && (
+                    <p className="text-white/20 text-[9px] tracking-[0.05em] uppercase mt-1">
+                      Minted {new Date(cell.minted_at).toLocaleDateString()}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
