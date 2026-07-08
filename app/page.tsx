@@ -39,7 +39,7 @@ export default function LandingPage() {
             Launch Coming Soon
           </span>
 
-          <p style={MONO} className="mb-8 text-[10px] tracking-[0.3em] text-[#FFD700]/60 uppercase">
+          <p style={MONO} className="mb-8 text-[14px] tracking-[0.3em] text-[#FFD700]/60 uppercase">
             Patina Protocol · XRP Ledger · Arweave
           </p>
 
@@ -58,14 +58,14 @@ export default function LandingPage() {
             <a
               href="/offerings"
               style={MONO}
-              className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+              className="bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
             >
               Explore the collection
             </a>
             <a
               href="#how-it-works"
               style={MONO}
-              className="border border-white/15 text-white/40 text-[11px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
+              className="border border-white/15 text-white/40 text-[15px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
             >
               Learn more
             </a>
@@ -74,7 +74,7 @@ export default function LandingPage() {
           {/* Live stat */}
           <div className="mt-16 flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            <span style={MONO} className="text-[9px] tracking-[0.2em] text-white/20 uppercase">
+            <span style={MONO} className="text-[13px] tracking-[0.2em] text-white/20 uppercase">
               Live on XRP Ledger Mainnet
             </span>
           </div>
@@ -85,13 +85,13 @@ export default function LandingPage() {
       <section id="mission" className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div>
-            <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
+            <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
               The problem
             </p>
             <h2 style={SERIF} className="text-[40px] italic font-light text-white/80 leading-[1.1] mb-6">
               A donated artwork has two options. Neither maximises its value.
             </h2>
-            <p style={MONO} className="text-[11px] leading-relaxed text-white/30">
+            <p style={MONO} className="text-[15px] leading-relaxed text-white/30">
               Display it and unlock no capital. Sell it and lose it forever.
               A signed print appraised at $50,000 sitting in storage helps no one.
               Illiqua creates a third option.
@@ -106,12 +106,12 @@ export default function LandingPage() {
               <div
                 key={opt.label}
                 style={MONO}
-                className={`border rounded-[4px] px-6 py-5 ${opt.gold ? "border-[#FFD700]/40 bg-[#FFD700]/5" : "border-white/8 bg-white/[0.02]"}`}
+                className={`border rounded-[4px] px-6 py-6 ${opt.gold ? "border-[#FFD700]/40 bg-[#FFD700]/5" : "border-white/8 bg-white/[0.02]"}`}
               >
-                <div className={`text-[12px] tracking-[0.1em] uppercase mb-1 ${opt.gold ? "text-[#FFD700]/80" : "text-white/30"}`}>
+                <div className={`text-[16px] tracking-[0.1em] uppercase mb-1 ${opt.gold ? "text-[#FFD700]/80" : "text-white/30"}`}>
                   {opt.label}
                 </div>
-                <div className={`text-[10px] ${opt.gold ? "text-white/50" : "text-white/18"}`}>
+                <div className={`text-[14px] ${opt.gold ? "text-white/50" : "text-white/18"}`}>
                   {opt.sub}
                 </div>
               </div>
@@ -123,7 +123,7 @@ export default function LandingPage() {
       {/* ── HOW IT WORKS ── */}
       <section id="how-it-works" className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[900px] mx-auto">
-          <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4 text-center">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4 text-center">
             How it works
           </p>
           <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 text-center mb-16">
@@ -137,10 +137,10 @@ export default function LandingPage() {
               { num: "03", title: "The crowdfund", desc: "Cells are sold as NFT certificates to collectors, artist fans, and the charity's donor community." },
               { num: "04", title: "The reveal", desc: "As cells sell, a gold mask lifts in the gallery, revealing the artwork piece by piece in real time." },
             ].map((step) => (
-              <div key={step.num} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-6">
-                <div className="text-[10px] tracking-[0.2em] text-[#FFD700]/60 mb-5">{step.num}</div>
-                <div className="text-[11px] tracking-[0.1em] text-white/60 uppercase mb-3">{step.title}</div>
-                <p className="text-[10px] leading-relaxed text-white/28">{step.desc}</p>
+              <div key={step.num} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-7">
+                <div className="text-[14px] tracking-[0.2em] text-[#FFD700]/60 mb-5">{step.num}</div>
+                <div className="text-[15px] tracking-[0.1em] text-white/60 uppercase mb-3">{step.title}</div>
+                <p className="text-[14px] leading-relaxed text-white/28">{step.desc}</p>
               </div>
             ))}
           </div>
@@ -150,7 +150,7 @@ export default function LandingPage() {
       {/* ── THREE AUDIENCES ── */}
       <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[900px] mx-auto">
-          <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4 text-center">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4 text-center">
             Who participates
           </p>
           <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 text-center mb-16">
@@ -175,10 +175,10 @@ export default function LandingPage() {
                 tag: "Give with permanence",
               },
             ].map((aud) => (
-              <div key={aud.label} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-7 flex flex-col gap-4">
+              <div key={aud.label} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-8 flex flex-col gap-4">
                 <div className="text-[13px] tracking-[0.1em] text-white/65 uppercase">{aud.label}</div>
-                <p className="text-[10px] leading-relaxed text-white/28 flex-1">{aud.desc}</p>
-                <div className="text-[9px] tracking-[0.12em] text-[#FFD700]/50 uppercase border-t border-white/8 pt-4">{aud.tag}</div>
+                <p className="text-[14px] leading-relaxed text-white/28 flex-1">{aud.desc}</p>
+                <div className="text-[13px] tracking-[0.12em] text-[#FFD700]/50 uppercase border-t border-white/8 pt-5">{aud.tag}</div>
               </div>
             ))}
           </div>
@@ -188,7 +188,7 @@ export default function LandingPage() {
       {/* ── REVENUE MODEL ── */}
       <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[700px] mx-auto text-center">
-          <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
             Revenue model
           </p>
           <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 mb-12">
@@ -198,15 +198,15 @@ export default function LandingPage() {
           <div className="flex gap-4 mb-12">
             <div className="flex-1 bg-[#FFD700]/8 border border-[#FFD700]/30 rounded-[4px] p-8">
               <div style={SERIF} className="text-[64px] font-light text-[#FFD700]/80 leading-none mb-3">80%</div>
-              <div style={MONO} className="text-[10px] tracking-[0.15em] text-white/40 uppercase">To the charity or museum</div>
+              <div style={MONO} className="text-[14px] tracking-[0.15em] text-white/40 uppercase">To the charity or museum</div>
             </div>
             <div className="flex-1 bg-white/[0.02] border border-white/8 rounded-[4px] p-8">
               <div style={SERIF} className="text-[64px] font-light text-white/30 leading-none mb-3">20%</div>
-              <div style={MONO} className="text-[10px] tracking-[0.15em] text-white/25 uppercase">Illiqua platform fee</div>
+              <div style={MONO} className="text-[14px] tracking-[0.15em] text-white/25 uppercase">Illiqua platform fee</div>
             </div>
           </div>
 
-          <p style={MONO} className="text-[11px] leading-relaxed text-white/28">
+          <p style={MONO} className="text-[15px] leading-relaxed text-white/28">
             Plus a 3% royalty on all secondary market trades, routed automatically
             to the issuer via native XRP Ledger mechanics. No manual enforcement needed.
           </p>
@@ -217,18 +217,18 @@ export default function LandingPage() {
       <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div>
-            <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
+            <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
               The gallery
             </p>
             <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 leading-[1.1] mb-6">
               The artwork never leaves the world.
             </h2>
-            <p style={MONO} className="text-[11px] leading-relaxed text-white/30 mb-6">
+            <p style={MONO} className="text-[15px] leading-relaxed text-white/30 mb-6">
               Every tokenized work is anchored in a permanent digital gallery, live and publicly viewable.
               A gold mask covers the artwork at launch. As each cell is purchased,
               the mask lifts in that exact position, revealing the underlying artwork piece by piece.
             </p>
-            <p style={MONO} className="text-[11px] leading-relaxed text-white/30">
+            <p style={MONO} className="text-[15px] leading-relaxed text-white/30">
               The gallery remains open indefinitely. Certificate holders can view the collective work they own,
               trade their stakes on secondary markets, and watch the reveal unfold over time.
               This is not a static NFT collection. It is a living, on-chain crowdfund with a visual heartbeat.
@@ -250,12 +250,12 @@ export default function LandingPage() {
               })}
             </div>
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span style={MONO} className="text-[9px] tracking-[0.2em] text-white/20 uppercase">Live gallery preview</span>
+              <span style={MONO} className="text-[13px] tracking-[0.2em] text-white/20 uppercase">Live gallery preview</span>
             </div>
             <a
               href="/gallery"
               style={MONO}
-              className="absolute bottom-4 right-4 text-[9px] tracking-[0.15em] text-[#FFD700]/50 uppercase hover:text-[#FFD700]/80 transition-colors"
+              className="absolute bottom-4 right-4 text-[13px] tracking-[0.15em] text-[#FFD700]/50 uppercase hover:text-[#FFD700]/80 transition-colors"
             >
               View live gallery
             </a>
@@ -266,13 +266,13 @@ export default function LandingPage() {
       {/* ── CURRENT OFFERING ── */}
       <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[700px] mx-auto text-center">
-          <p style={MONO} className="text-[10px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
             Current offering
           </p>
           <h2 style={SERIF} className="text-[52px] italic font-light text-white/85 mb-3">
             Ominous Ripples
           </h2>
-          <p style={MONO} className="text-[11px] tracking-[0.1em] text-white/35 uppercase mb-12">
+          <p style={MONO} className="text-[15px] tracking-[0.1em] text-white/35 uppercase mb-12">
             Shepard Fairey · Edition 373 of 500 · Signed original
           </p>
 
@@ -282,9 +282,9 @@ export default function LandingPage() {
               { num: "2 XRP", label: "Per certificate" },
               { num: "400×250", label: "Grid" },
             ].map((stat) => (
-              <div key={stat.label} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-5">
+              <div key={stat.label} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-6">
                 <div className="text-[22px] text-white/75 tracking-[-0.02em] mb-1">{stat.num}</div>
-                <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase">{stat.label}</div>
+                <div className="text-[13px] tracking-[0.15em] text-white/22 uppercase">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -292,7 +292,7 @@ export default function LandingPage() {
           <a
             href="/purchase"
             style={MONO}
-            className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-12 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer inline-block"
+            className="bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-12 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer inline-block"
           >
             Claim your certificate
           </a>
@@ -301,13 +301,13 @@ export default function LandingPage() {
 
       {/* ── FOOTER ── */}
       <footer className="relative z-10 px-10 py-10 border-t border-white/[0.06] flex items-center justify-between">
-        <div style={MONO} className="text-[11px] tracking-[0.15em] text-white/25 uppercase">
+        <div style={MONO} className="text-[15px] tracking-[0.15em] text-white/25 uppercase">
           Illiqua · Patina Protocol
         </div>
-        <div style={MONO} className="text-[9px] tracking-[0.15em] text-white/15 uppercase">
+        <div style={MONO} className="text-[13px] tracking-[0.15em] text-white/15 uppercase">
           Built on XRPL · Arweave · Wyoming LLC
         </div>
-        <div style={SERIF} className="text-[12px] italic text-white/15">
+        <div style={SERIF} className="text-[16px] italic text-white/15">
           Ominous Ripples · Shepard Fairey, 2025
         </div>
       </footer>
