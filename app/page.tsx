@@ -35,6 +35,10 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-10 flex flex-col items-center">
+          <span style={MONO} className="mb-5 inline-block text-center text-[9px] tracking-[0.25em] text-[#FFD700]/40 uppercase border border-[#FFD700]/20 rounded-[2px] px-3 py-1">
+            Launch Coming Soon
+          </span>
+
           <p style={MONO} className="mb-8 text-[10px] tracking-[0.3em] text-[#FFD700]/60 uppercase">
             Patina Protocol · XRP Ledger · Arweave
           </p>
