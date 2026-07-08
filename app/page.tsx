@@ -35,7 +35,7 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-10 flex flex-col items-center">
-          <span style={MONO} className="mb-8 inline-block text-center text-[13px] tracking-[0.2em] text-[#FFD700]/80 uppercase border border-[#FFD700]/50 rounded-[2px] px-6 py-2">
+          <span style={MONO} className="mb-8 inline-block text-center text-[30px] tracking-[0.2em] text-[#FFD700]/80 uppercase border border-[#FFD700]/50 rounded-[2px] px-6 py-2">
             Launch Coming Soon
           </span>
 
