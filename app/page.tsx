@@ -1,5 +1,7 @@
 "use client";
 
+import WaitlistForm from "@/components/waitlist-form";
+
 const MONO  = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 
@@ -19,6 +21,17 @@ export default function LandingPage() {
           <a href="/gallery" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Gallery</a>
         </div>
       </nav>
+
+      {/* ── WAITLIST ── */}
+      <section className="relative z-20 flex flex-col items-center justify-center py-8 border-b border-[#FFD700]/20 bg-[#FFD700]/5">
+        <p
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[11px] tracking-[0.25em] text-[#FFD700]/80 uppercase mb-4"
+        >
+          Join the waitlist — be first to own a piece of art history
+        </p>
+        <WaitlistForm />
+      </section>
 
       {/* ── HERO ── */}
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-10 py-32">
