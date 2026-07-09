@@ -94,13 +94,22 @@ export default function OfferingsPage() {
                 </div>
               </div>
 
-              <a
-                href="/purchase"
-                style={{ fontFamily: "'DM Mono', monospace" }}
-                className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
-              >
-                View Art
-              </a>
+              <div className="flex flex-col gap-3">
+                <a
+                  href="/purchase"
+                  style={{ fontFamily: "'DM Mono', monospace" }}
+                  className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap text-center"
+                >
+                  Purchase a Cell
+                </a>
+                <a
+                  href="/gallery"
+                  style={{ fontFamily: "'DM Mono', monospace" }}
+                  className="border border-white/15 text-white/40 text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
+                >
+                  View Gallery Reveal
+                </a>
+              </div>
             </div>
           </div>
         ))}
