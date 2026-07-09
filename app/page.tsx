@@ -34,7 +34,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── HERO ── */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-10 py-32">
+      <section className="relative flex flex-col items-center justify-center text-center px-10 py-16">
 
         {/* Ripple rings */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
