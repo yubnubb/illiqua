@@ -9,6 +9,7 @@ const OFFERINGS = [
     cells: "100,000",
     price: "2 XRP",
     status: "active",
+    image: "/artwork/Ominous_Ripples_373.png",
   },
   // Future artworks get added here as they're tokenized
 ];
@@ -55,45 +56,55 @@ export default function OfferingsPage() {
         {OFFERINGS.map((art) => (
           <div
             key={art.slug}
-            className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex items-center justify-between"
+            className="bg-white/[0.02] border border-white/10 rounded-[4px] overflow-hidden flex items-stretch"
           >
-            <div>
-              <div
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                className="text-[28px] italic text-white/90 mb-2"
-              >
-                {art.name}
-              </div>
-              <div
-                style={{ fontFamily: "'DM Mono', monospace" }}
-                className="text-[11px] tracking-[0.1em] text-white/35 uppercase mb-4"
-              >
-                {art.artist} · Edition {art.edition}
-              </div>
-              <div className="flex items-center gap-6">
-                <div style={{ fontFamily: "'DM Mono', monospace" }}>
-                  <div className="text-[16px] text-white/70">{art.cells}</div>
-                  <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
-                    Certificates
-                  </div>
-                </div>
-                <div className="w-px h-8 bg-white/8" />
-                <div style={{ fontFamily: "'DM Mono', monospace" }}>
-                  <div className="text-[16px] text-white/70">{art.price}</div>
-                  <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
-                    Per certificate
-                  </div>
-                </div>
-              </div>
+            <div className="w-[180px] flex-shrink-0">
+              <img
+                src={art.image}
+                alt={`${art.name} by ${art.artist}`}
+                className="w-full h-full object-cover"
+              />
             </div>
 
-            <a
-              href="/purchase"
-              style={{ fontFamily: "'DM Mono', monospace" }}
-              className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
-            >
-              View Art
-            </a>
+            <div className="flex items-center justify-between flex-1 p-8">
+              <div>
+                <div
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-[28px] italic text-white/90 mb-2"
+                >
+                  {art.name}
+                </div>
+                <div
+                  style={{ fontFamily: "'DM Mono', monospace" }}
+                  className="text-[11px] tracking-[0.1em] text-white/35 uppercase mb-4"
+                >
+                  {art.artist} · Edition {art.edition}
+                </div>
+                <div className="flex items-center gap-6">
+                  <div style={{ fontFamily: "'DM Mono', monospace" }}>
+                    <div className="text-[16px] text-white/70">{art.cells}</div>
+                    <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
+                      Certificates
+                    </div>
+                  </div>
+                  <div className="w-px h-8 bg-white/8" />
+                  <div style={{ fontFamily: "'DM Mono', monospace" }}>
+                    <div className="text-[16px] text-white/70">{art.price}</div>
+                    <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
+                      Per certificate
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href="/purchase"
+                style={{ fontFamily: "'DM Mono', monospace" }}
+                className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                View Art
+              </a>
+            </div>
           </div>
         ))}
       </div>
