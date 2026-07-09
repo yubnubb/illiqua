@@ -52,20 +52,22 @@ export default function OfferingsPage() {
       </div>
 
       {/* Offerings grid */}
-      <div className="relative z-10 max-w-[760px] mx-auto w-full flex flex-col gap-5 mb-20">
+      <div className="relative z-10 max-w-[1100px] mx-auto w-full flex flex-col gap-5 mb-20">
         {OFFERINGS.map((art) => (
           <div key={art.slug} className="flex items-stretch gap-6">
-            <img
-              src={art.image}
-              alt={`${art.name} by ${art.artist}`}
-              className="w-[200px] flex-shrink-0 object-cover rounded-[2px]"
-            />
+            <div className="w-[320px] flex-shrink-0 bg-black flex items-center justify-center rounded-[2px]">
+              <img
+                src={art.image}
+                alt={`${art.name} by ${art.artist}`}
+                className="w-full h-full object-contain"
+              />
+            </div>
 
-            <div className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex items-center justify-between flex-1">
+            <div className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex items-center justify-between flex-1 min-h-[220px]">
               <div>
                 <div
                   style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                  className="text-[28px] italic text-white/90 mb-2"
+                  className="text-[36px] italic text-white/90 mb-2"
                 >
                   {art.name}
                 </div>
@@ -77,14 +79,14 @@ export default function OfferingsPage() {
                 </div>
                 <div className="flex items-center gap-6">
                   <div style={{ fontFamily: "'DM Mono', monospace" }}>
-                    <div className="text-[16px] text-white/70">{art.cells}</div>
+                    <div className="text-[20px] text-white/70">{art.cells}</div>
                     <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
                       Certificates
                     </div>
                   </div>
                   <div className="w-px h-8 bg-white/8" />
                   <div style={{ fontFamily: "'DM Mono', monospace" }}>
-                    <div className="text-[16px] text-white/70">{art.price}</div>
+                    <div className="text-[20px] text-white/70">{art.price}</div>
                     <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
                       Per certificate
                     </div>
