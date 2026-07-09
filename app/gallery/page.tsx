@@ -268,7 +268,15 @@ export default function GalleryPage() {
   }, [cells, walletCells, mode, walletAddress, totalSold, totalSupply, gridCols, gridRows, artworkLoaded]);
 
   return (
-    <div className="bg-[#0a0a08] w-screen h-screen flex items-center justify-center overflow-hidden">
+    <div className="relative bg-[#0a0a08] w-screen h-screen flex items-center justify-center overflow-hidden">
+      <a
+        href="/offerings"
+        style={{ fontFamily: "'DM Mono', monospace" }}
+        className="absolute top-6 left-6 z-20 text-[10px] tracking-[0.18em] text-white/30 uppercase hover:text-white/60 transition-colors flex items-center gap-2"
+      >
+        ← Offerings
+      </a>
+
       {loading ? (
         <div
           style={{ fontFamily: "'DM Mono', monospace" }}
