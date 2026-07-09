@@ -54,19 +54,14 @@ export default function OfferingsPage() {
       {/* Offerings grid */}
       <div className="relative z-10 max-w-[760px] mx-auto w-full flex flex-col gap-5 mb-20">
         {OFFERINGS.map((art) => (
-          <div
-            key={art.slug}
-            className="bg-white/[0.02] border border-white/10 rounded-[4px] overflow-hidden flex items-stretch"
-          >
-            <div className="w-[180px] flex-shrink-0">
-              <img
-                src={art.image}
-                alt={`${art.name} by ${art.artist}`}
-                className="w-full h-full object-cover"
-              />
-            </div>
+          <div key={art.slug} className="flex items-stretch gap-6">
+            <img
+              src={art.image}
+              alt={`${art.name} by ${art.artist}`}
+              className="w-[200px] flex-shrink-0 object-cover rounded-[2px]"
+            />
 
-            <div className="flex items-center justify-between flex-1 p-8">
+            <div className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex items-center justify-between flex-1">
               <div>
                 <div
                   style={{ fontFamily: "'Cormorant Garamond', serif" }}
