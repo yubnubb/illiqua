@@ -272,9 +272,9 @@ export default function GalleryPage() {
       <a
         href="/offerings"
         style={{ fontFamily: "'DM Mono', monospace" }}
-        className="fixed top-6 left-6 z-50 bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-5 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+        className="fixed top-6 left-6 z-50 border border-[#FFD700]/40 text-[#FFD700]/70 text-[10px] tracking-[0.2em] uppercase px-5 py-3 rounded-[2px] hover:border-[#FFD700]/80 hover:text-[#FFD700] transition-colors cursor-pointer backdrop-blur-sm bg-black/30"
       >
-        ← Back to Offerings
+        ← Offerings
       </a>
 
       {loading ? (
