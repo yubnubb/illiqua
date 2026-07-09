@@ -93,13 +93,13 @@ export default function LandingPage() {
             </h2>
             <p style={MONO} className="text-[15px] leading-relaxed text-white/30">
               Display it and unlock no capital. Sell it and lose it forever.
-              A signed print appraised at $50,000 sitting in storage helps no one.
+              A signed artwork appraised at $50,000 sitting in storage helps no one.
               Illiqua creates a third option.
             </p>
           </div>
           <div className="flex flex-col gap-4">
             {[
-              { label: "Display it", sub: "No capital unlocked. Art sits unseen.", dim: true },
+              { label: "Display it", sub: "No capital unlocked. Art later sits unseen.", dim: true },
               { label: "Sell it", sub: "Capital unlocked. Art lost forever.", dim: true },
               { label: "Tokenize it", sub: "Full value crowdfunded. Art lives on.", dim: false, gold: true },
             ].map((opt) => (
