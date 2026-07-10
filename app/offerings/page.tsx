@@ -56,11 +56,13 @@ export default function OfferingsPage() {
         {OFFERINGS.map((art) => (
           <div key={art.slug} className="flex items-stretch gap-6">
             <div className="w-[320px] flex-shrink-0 bg-black flex items-center justify-center rounded-[2px]">
-              <img
-                src={art.image}
-                alt={`${art.name} by ${art.artist}`}
-                className="w-full h-full object-contain"
-              />
+              <a href={art.image} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
+                <img
+                  src={art.image}
+                  alt={`${art.name} by ${art.artist}`}
+                  className="w-full h-full object-contain cursor-zoom-in hover:opacity-90 transition-opacity"
+                />
+              </a>
             </div>
 
             <div className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex items-center justify-between flex-1 min-h-[220px]">
