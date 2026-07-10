@@ -5,6 +5,10 @@ import WalletConnect from "@/components/wallet-connect";
 import BuyFlow from "@/components/buy-flow";
 import BetaGate from "@/components/beta-gate";
 import WaitlistForm from "@/components/waitlist-form";
+import PurchaseProgress from "@/components/purchase-progress";
+
+const MONO = { fontFamily: "'DM Mono', monospace" };
+const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 
 export default function PurchasePage() {
   const [wallet, setWallet] = useState<string | null>(null);
@@ -21,14 +25,14 @@ export default function PurchasePage() {
   };
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col justify-between bg-[#0a0a08] px-10 py-9">
+    <main className="relative min-h-screen w-full flex flex-col bg-[#0a0a08] overflow-x-hidden">
 
       {/* Ripple rings */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        {[200, 350, 500, 680, 860].map((size) => (
+        {[300, 500, 700, 900, 1100].map((size) => (
           <div
             key={size}
-            className="absolute rounded-full border border-white/[0.05]"
+            className="absolute rounded-full border border-white/[0.04]"
             style={{
               width: size,
               height: size,
@@ -40,176 +44,118 @@ export default function PurchasePage() {
         ))}
       </div>
 
-      {/* Nav */}
-      <nav className="relative z-10 flex items-center justify-between">
+      {/* Slim top bar */}
+      <nav className="relative z-20 flex items-center justify-between px-10 py-7">
         <a
           href="/"
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase hover:text-white/60 transition-colors"
+          style={MONO}
+          className="text-[12px] tracking-[0.18em] text-white/60 uppercase hover:text-white/90 transition-colors"
         >
           Illiqua
         </a>
-        <div className="flex items-center gap-4">
-          {wallet && (
-            <div
-              style={{ fontFamily: "'DM Mono', monospace" }}
-              className="flex items-center gap-3 border border-white/10 rounded-[2px] px-3 py-1.5"
-            >
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
-                <span className="text-white/60 text-[10px] tracking-[0.05em]">
-                  {wallet.slice(0, 6)}...{wallet.slice(-4)}
-                </span>
-              </div>
-              <a
-                href={`/account?wallet=${encodeURIComponent(wallet)}`}
-                className="text-white/25 text-[9px] uppercase tracking-[0.1em] hover:text-white/60 transition-colors cursor-pointer"
-              >
-                My Collection
-              </a>
-              <button
-                onClick={() => setWallet(null)}
-                className="text-white/25 text-[9px] uppercase tracking-[0.1em] hover:text-white/60 transition-colors cursor-pointer"
-              >
-                Disconnect
-              </button>
-            </div>
-          )}
-          <span
-            style={{ fontFamily: "'DM Mono', monospace" }}
-            className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
+        {wallet && (
+          <div
+            style={MONO}
+            className="flex items-center gap-3 border border-white/10 rounded-[2px] px-3 py-1.5"
           >
-            Patina Protocol · XRPL
-          </span>
-        </div>
+            <div className="flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
+              <span className="text-white/60 text-[10px] tracking-[0.05em]">
+                {wallet.slice(0, 6)}...{wallet.slice(-4)}
+              </span>
+            </div>
+            <a
+              href={`/account?wallet=${encodeURIComponent(wallet)}`}
+              className="text-white/25 text-[9px] uppercase tracking-[0.1em] hover:text-white/60 transition-colors cursor-pointer"
+            >
+              My Collection
+            </a>
+          </div>
+        )}
       </nav>
 
-      {/* Hero */}
-      <div className="relative z-10 text-center flex flex-col items-center">
-        <p
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="mb-7 text-[10px] tracking-[0.25em] text-white/28 uppercase"
-        >
-          Physical art · Fractional ownership · XRP Ledger
-        </p>
+      {/* Beta gate modal — shown as overlay when needed */}
+      {showBetaGate && (
+        <BetaGate
+          onUnlock={() => {
+            setBetaUnlocked(true);
+            setShowBetaGate(false);
+            setTriggerConnect(true);
+          }}
+        />
+      )}
 
-        <h1
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="text-[58px] font-light leading-[1.05] tracking-[-0.01em] text-white/92"
-        >
-          Own a piece of
-          <br />
-          <em className="text-white/40 italic">Ominous Ripples</em>
-        </h1>
+      {/* Step content */}
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center w-full px-10 py-12">
+        {!wallet ? (
+          <div className="flex flex-col items-center w-full max-w-[560px] mx-auto text-center">
+            <PurchaseProgress current={1} />
 
-        <p
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="mt-5 text-[17px] font-light tracking-[0.04em] text-white/35"
-        >
-          A signed Shepard Fairey original, tokenized.
-          <br />
-          One hundred thousand certificates. One print. One ledger.
-        </p>
+            <h1
+              style={SERIF}
+              className="text-[52px] font-light leading-[1.05] tracking-[-0.01em] text-white/92"
+            >
+              Own a piece of{" "}
+              <em className="text-white/40 italic">Ominous Ripples</em>
+            </h1>
 
-        <div className="mt-9 flex flex-col items-center gap-4">
+            <p
+              style={MONO}
+              className="mt-6 text-[13px] tracking-[0.08em] text-white/35 uppercase leading-relaxed max-w-[480px]"
+            >
+              A signed Shepard Fairey original. 100,000 certificates. One XRP Ledger.
+            </p>
 
-          {/* Beta gate modal — shown as overlay when needed */}
-          {showBetaGate && (
-            <BetaGate
-              onUnlock={() => {
-                setBetaUnlocked(true);
-                setShowBetaGate(false);
-                setTriggerConnect(true);
-              }}
-            />
-          )}
-
-          {!wallet ? (
-            <>
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={handleConnectClick}
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
-                >
-                  Connect Wallet
-                </button>
-
-                <WalletConnect
-                  trigger={triggerConnect}
-                  onConnect={(address) => {
-                    setWallet(address);
-                    setTriggerConnect(false);
-                  }}
-                  onCancel={() => setTriggerConnect(false)}
-                />
-
-                <a
-                  href="/gallery"
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="rounded-[2px] border border-white/15 px-8 py-3 text-[11px] tracking-[0.2em] text-white/35 uppercase transition-colors hover:border-white/35 hover:text-white/70 cursor-pointer text-center"
-                >
-                  Gallery
-                </a>
-              </div>
-
-              {/* Waitlist — subtle, below the main CTA, hidden once wallet connects */}
-              <WaitlistForm />
-            </>
-          ) : (
-            <BuyFlow walletAddress={wallet} onComplete={() => setWallet(null)} />
-          )}
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="relative z-10 flex items-end justify-between">
-
-        {/* Stats */}
-        <div className="flex items-center">
-          {[
-            { num: "100,000", label: "Total certificates" },
-            { num: "2 XRP", label: "Per certificate" },
-            { num: "Ed. 373/500", label: "Signed original" },
-          ].map((stat, i) => (
-            <div key={stat.label} className="flex items-center">
-              {i > 0 && (
-                <div className="mx-8 h-10 w-px bg-white/8" />
-              )}
-              <div>
-                <div
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="text-[18px] tracking-[-0.02em] text-white/75"
-                >
-                  {stat.num}
+            <div className="mt-12 flex flex-col gap-4 w-full max-w-[440px] text-left">
+              {[
+                "Connect your Xaman wallet to get started",
+                "Choose which cell of the artwork you want to own",
+                "Pay 2 XRP and receive your certificate instantly",
+              ].map((line) => (
+                <div key={line} style={MONO} className="flex items-start gap-3 text-[13px] text-white/45 leading-relaxed">
+                  <span className="text-[#FFD700]/60 mt-0.5">•</span>
+                  {line}
                 </div>
-                <div
-                  style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="mt-1 text-[9px] tracking-[0.18em] text-white/22 uppercase"
-                >
-                  {stat.label}
-                </div>
-              </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        {/* Artwork credit */}
-        <div
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="text-right text-[13px] italic leading-relaxed text-white/20"
-        >
-          Ominous Ripples
-          <br />
-          Shepard Fairey, 2025
-          <br />
-          <span
-            style={{ fontFamily: "'DM Mono', monospace" }}
-            className="not-italic text-[9px] tracking-[0.15em] uppercase border border-white/10 px-2 py-1 rounded-[2px] mt-1 inline-block"
-          >
-            Built on XRPL
-          </span>
-        </div>
+            <div className="mt-14 relative">
+              <button
+                onClick={handleConnectClick}
+                style={MONO}
+                className="bg-white/90 text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase px-14 py-5 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+              >
+                Connect Wallet
+              </button>
+
+              <WalletConnect
+                trigger={triggerConnect}
+                onConnect={(address) => {
+                  setWallet(address);
+                  setTriggerConnect(false);
+                }}
+                onCancel={() => setTriggerConnect(false)}
+              />
+            </div>
+
+            <p style={MONO} className="mt-5 text-[10px] tracking-[0.1em] text-white/20 max-w-[360px]">
+              You will need the Xaman app on your phone. It is free to download.
+            </p>
+
+            {/* Waitlist — subtle, below the main CTA, hidden once wallet connects */}
+            <WaitlistForm />
+
+            <a
+              href="/gallery"
+              style={MONO}
+              className="mt-8 text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
+            >
+              Or view the live gallery →
+            </a>
+          </div>
+        ) : (
+          <BuyFlow walletAddress={wallet} onComplete={() => setWallet(null)} />
+        )}
       </div>
     </main>
   );

@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import PurchaseProgress from "@/components/purchase-progress";
 
 type Mode = "next" | "random" | "pick";
 type Step = "email" | "select" | "paying" | "minting" | "accepting" | "done" | "error";
@@ -10,6 +11,9 @@ type BuyFlowProps = {
   walletAddress: string;
   onComplete?: () => void;
 };
+
+const MONO = { fontFamily: "'DM Mono', monospace" };
+const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 
 function log(label: string, data?: unknown) {
   console.log(`%c[Illiqua] ${label}`, "color:#FFD700;font-weight:bold", data ?? "");
@@ -262,15 +266,18 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
     setError(null);
   };
 
-  const monoStyle = { fontFamily: "'DM Mono', monospace" };
-
   return (
-    <div style={monoStyle} className="w-full max-w-[380px]">
+    <div style={MONO} className="w-full flex flex-col items-center">
 
       {step === "email" && (
-        <div className="flex flex-col gap-5">
-          <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase text-center">
-            Get updates on your cell (optional)
+        <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
+          <PurchaseProgress current={2} />
+
+          <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-4">
+            Stay in the loop
+          </h1>
+          <p style={MONO} className="text-[12px] tracking-[0.05em] text-white/35 mb-10 leading-relaxed max-w-[400px]">
+            Get updates on your cell. This is optional — you can skip it.
           </p>
 
           <input
@@ -278,24 +285,26 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[12px] text-white/80 placeholder-white/25 outline-none focus:border-white/40 transition-colors"
+            className="w-full bg-transparent border border-white/15 rounded-[2px] px-5 py-4 text-[14px] text-white/80 placeholder-white/25 outline-none focus:border-white/40 transition-colors"
           />
 
           {error && (
-            <p className="text-red-400/80 text-[11px]">{error}</p>
+            <p className="text-red-400/80 text-[12px] mt-4">{error}</p>
           )}
 
           <button
             onClick={submitEmail}
             disabled={emailSubmitting}
-            className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            style={MONO}
+            className="mt-8 w-full bg-white/90 text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase py-5 rounded-[2px] hover:bg-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {emailSubmitting ? "Saving..." : "Continue"}
           </button>
 
           <button
             onClick={skipEmail}
-            className="text-white/25 text-[10px] tracking-[0.1em] uppercase hover:text-white/50 transition-colors"
+            style={MONO}
+            className="mt-6 text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
           >
             Skip
           </button>
@@ -303,145 +312,245 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
       )}
 
       {step === "select" && (
-        <div className="flex flex-col gap-5">
-          <div className="grid grid-cols-3 gap-2">
+        <div className="flex flex-col items-center w-full max-w-[560px] mx-auto">
+          <PurchaseProgress current={2} />
+
+          <h1 style={SERIF} className="text-[44px] font-light text-white/92 text-center mb-4">
+            Choose your cell
+          </h1>
+          <p style={MONO} className="text-[12px] tracking-[0.05em] text-white/35 text-center max-w-[480px] mb-12 leading-relaxed">
+            Each cell is a unique position in the artwork grid. 400 columns, 250 rows, 100,000 cells total.
+          </p>
+
+          <div className="flex flex-col gap-4 w-full">
             {([
-              { id: "next" as Mode, label: "Next" },
-              { id: "random" as Mode, label: "Random" },
-              { id: "pick" as Mode, label: "Pick" },
+              { id: "next" as Mode, title: "Next Available", desc: "We assign you the next cell in sequence. Simple and easy." },
+              { id: "random" as Mode, title: "Surprise Me", desc: "We pick a random cell anywhere in the 100,000 cell grid." },
+              { id: "pick" as Mode, title: "Choose a Number", desc: "Enter any number between 1 and 100,000 to pick your exact cell." },
             ]).map((m) => (
-              <button
+              <div
                 key={m.id}
                 onClick={() => setMode(m.id)}
-                className={`text-[10px] tracking-[0.15em] uppercase py-3 rounded-[2px] border transition-colors cursor-pointer ${
+                className={`cursor-pointer rounded-[2px] border p-6 transition-colors ${
                   mode === m.id
-                    ? "bg-white/90 text-[#0a0a08] border-white/90"
-                    : "border-white/15 text-white/40 hover:border-white/35 hover:text-white/70"
+                    ? "border-[#FFD700]/60 bg-[#FFD700]/[0.06]"
+                    : "border-white/12 bg-white/[0.02] hover:border-white/25"
                 }`}
               >
-                {m.label}
-              </button>
+                <p style={MONO} className={`text-[13px] tracking-[0.15em] uppercase mb-2 ${mode === m.id ? "text-[#FFD700]/90" : "text-white/70"}`}>
+                  {m.title}
+                </p>
+                <p style={MONO} className="text-[12px] text-white/35 leading-relaxed">
+                  {m.desc}
+                </p>
+
+                {m.id === "pick" && mode === "pick" && (
+                  <input
+                    type="number"
+                    min={1}
+                    max={100000}
+                    value={cellInput}
+                    onChange={(e) => setCellInput(e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
+                    placeholder="Cell number (1 – 100,000)"
+                    className="mt-4 w-full bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[13px] text-white/80 placeholder-white/25 outline-none focus:border-[#FFD700]/40 transition-colors"
+                  />
+                )}
+              </div>
             ))}
           </div>
 
-          {mode === "pick" && (
-            <input
-              type="number"
-              min={1}
-              max={100000}
-              value={cellInput}
-              onChange={(e) => setCellInput(e.target.value)}
-              placeholder="Cell number (1 – 100,000)"
-              className="bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[12px] text-white/80 placeholder-white/25 outline-none focus:border-white/40 transition-colors"
-            />
-          )}
-
           {error && (
-            <p className="text-red-400/80 text-[11px]">{error}</p>
+            <p className="text-red-400/80 text-[12px] mt-6 text-center">{error}</p>
           )}
 
           <button
             onClick={startBuy}
-            className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+            style={MONO}
+            className="mt-10 w-full bg-white/90 text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase py-5 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
           >
-            Buy for 2 XRP
+            Continue
           </button>
-        </div>
-      )}
 
-      {step === "paying" && qrPng && (
-        <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6">
-          <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase text-center">
-            Approve payment of 2 XRP in Xaman
-          </p>
-          <img
-            src={qrPng}
-            alt="Xaman payment QR code"
-            className="w-[200px] h-[200px] bg-white rounded-[2px]"
-          />
-          <a
-            href={deepLink ?? "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-white/40 text-[10px] tracking-[0.1em] uppercase underline hover:text-white/70 transition-colors"
-          >
-            Open in Xaman app
-          </a>
           <button
-            onClick={reset}
-            className="text-white/25 text-[10px] tracking-[0.1em] uppercase hover:text-white/50 transition-colors"
+            onClick={() => onComplete?.()}
+            style={MONO}
+            className="mt-6 text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
           >
-            Cancel
+            ← Back
           </button>
         </div>
       )}
 
-      {step === "minting" && (
-        <div className="flex flex-col items-center gap-3 bg-[#141410] border border-white/10 rounded-[4px] p-8">
-          <div className="w-5 h-5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
-          <p className="text-white/50 text-[11px] tracking-[0.15em] uppercase text-center">
-            Payment confirmed. Minting your certificate...
-          </p>
+      {(step === "paying" || step === "minting") && (
+        <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
+          <PurchaseProgress current={3} />
+
+          <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
+            Approve your payment
+          </h1>
+
+          {step === "paying" && qrPng && (
+            <>
+              <div className="flex flex-col gap-2 mb-8 w-full">
+                {["Open your Xaman app on your phone", "Scan the QR code below", "Approve the payment of 2 XRP"].map((line, i) => (
+                  <p key={line} style={MONO} className="text-[12px] text-white/40 text-left">
+                    {i + 1}. {line}
+                  </p>
+                ))}
+              </div>
+
+              <img
+                src={qrPng}
+                alt="Xaman payment QR code"
+                className="w-[300px] h-[300px] min-w-[300px] min-h-[300px] bg-white rounded-[2px] mx-auto"
+              />
+
+              <a
+                href={deepLink ?? "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={MONO}
+                className="mt-6 w-full max-w-[300px] bg-[#FFD700]/10 border border-[#FFD700]/30 text-[#FFD700]/80 text-[11px] tracking-[0.2em] uppercase px-6 py-4 rounded-[2px] hover:bg-[#FFD700]/20 transition-colors block text-center"
+              >
+                Open in Xaman App
+              </a>
+
+              <p style={MONO} className="mt-6 text-[11px] text-white/25 uppercase tracking-[0.1em]">
+                Your payment is being verified. This is automatic.
+              </p>
+
+              <button
+                onClick={reset}
+                style={MONO}
+                className="mt-8 text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
+              >
+                Cancel
+              </button>
+            </>
+          )}
+
+          {step === "minting" && (
+            <div className="flex flex-col items-center gap-4 mt-4">
+              <div className="w-6 h-6 border-2 border-white/20 border-t-[#FFD700]/70 rounded-full animate-spin" />
+              <p style={MONO} className="text-[12px] text-white/45 uppercase tracking-[0.1em] max-w-[360px] leading-relaxed">
+                Payment confirmed. Minting your certificate. This takes about 30 seconds.
+              </p>
+            </div>
+          )}
         </div>
       )}
 
       {step === "accepting" && qrPng && (
-        <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6">
-          <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase text-center">
-            One last step — accept your certificate in Xaman
+        <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
+          <PurchaseProgress current={4} />
+
+          <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-4">
+            One last step
+          </h1>
+          <p style={MONO} className="text-[12px] text-white/40 leading-relaxed mb-8 max-w-[420px]">
+            Your certificate has been minted on the XRP Ledger. To deliver it into your Xaman
+            wallet, you need to accept it. This is how the XRP Ledger works — it takes about
+            10 seconds.
           </p>
+
+          <div className="flex flex-col gap-2 mb-8 w-full">
+            {["Open your Xaman app on your phone", "Scan the QR code below", "Accept your certificate"].map((line, i) => (
+              <p key={line} style={MONO} className="text-[12px] text-white/40 text-left">
+                {i + 1}. {line}
+              </p>
+            ))}
+          </div>
+
           <img
             src={qrPng}
             alt="Xaman accept offer QR code"
-            className="w-[200px] h-[200px] bg-white rounded-[2px]"
+            className="w-[300px] h-[300px] min-w-[300px] min-h-[300px] bg-white rounded-[2px] mx-auto"
           />
+
           <a
             href={deepLink ?? "#"}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white/40 text-[10px] tracking-[0.1em] uppercase underline hover:text-white/70 transition-colors"
+            style={MONO}
+            className="mt-6 w-full max-w-[300px] bg-[#FFD700]/10 border border-[#FFD700]/30 text-[#FFD700]/80 text-[11px] tracking-[0.2em] uppercase px-6 py-4 rounded-[2px] hover:bg-[#FFD700]/20 transition-colors block text-center"
           >
-            Open in Xaman app
+            Open in Xaman App
           </a>
-          <p className="text-white/20 text-[9px] text-center max-w-[260px]">
-            Your NFT has been minted and is waiting in your account. Scanning this
-            code delivers it into your Xaman NFT vault.
+
+          <p style={MONO} className="mt-6 text-[10px] text-white/20 max-w-[360px] leading-relaxed">
+            This is the final step. Once accepted, your certificate lives permanently in your
+            Xaman wallet.
           </p>
         </div>
       )}
 
       {step === "done" && result && (
-        <div className="flex flex-col items-center gap-3 bg-[#141410] border border-white/10 rounded-[4px] p-8 text-center">
-          <p className="text-white/80 text-[15px] tracking-[0.05em]">
-            Cell #{result.cellNumber.toString().padStart(6, "0")}
+        <div className="flex flex-col items-center text-center">
+          <h1 style={SERIF} className="text-[44px] font-light text-white/92 mb-3">
+            You own Cell #{result.cellNumber.toString().padStart(6, "0")}
+          </h1>
+          <p style={MONO} className="text-[12px] tracking-[0.2em] text-[#FFD700]/70 uppercase mb-8">
+            Delivered to your Xaman wallet
           </p>
-          <p className="text-white/35 text-[10px] tracking-[0.1em] uppercase">
-            Delivered to your wallet
-          </p>
-          <p className="text-white/20 text-[9px] break-all mt-2">
+
+          <div style={{ ...SERIF, color: "#c8c4b8" }} className="text-[64px] font-light leading-none mb-10">
+            #{result.cellNumber.toString().padStart(6, "0")}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <button
+              onClick={() => {
+                log("Purchase complete, redirecting to account", { walletAddress });
+                onComplete?.();
+                router.push(`/account?wallet=${encodeURIComponent(walletAddress)}`);
+              }}
+              style={MONO}
+              className="bg-white/90 text-[#0a0a08] text-[12px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+            >
+              View My Collection
+            </button>
+            <button
+              onClick={reset}
+              style={MONO}
+              className="border border-white/15 text-white/40 text-[12px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
+            >
+              Buy Another Cell
+            </button>
+          </div>
+
+          <p style={MONO} className="mt-8 text-white/15 text-[9px] break-all max-w-[400px] text-center">
             {result.tokenId}
           </p>
-          <button
-            onClick={() => {
-              log("Purchase complete, redirecting to account", { walletAddress });
-              onComplete?.();
-              router.push(`/account?wallet=${encodeURIComponent(walletAddress)}`);
-            }}
-            className="mt-3 bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
-          >
-            Complete
-          </button>
         </div>
       )}
 
       {step === "error" && (
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-red-400/80 text-[11px] text-center">{error}</p>
+        <div className="flex flex-col items-center text-center max-w-[480px] mx-auto">
+          <h1 style={SERIF} className="text-[36px] font-light text-white/85 mb-4">
+            Something went wrong
+          </h1>
+          <p style={MONO} className="text-[12px] text-red-400/80 mb-10 leading-relaxed">
+            {error}
+          </p>
+
           <button
             onClick={reset}
-            className="text-white/50 text-[10px] uppercase tracking-[0.15em] underline hover:text-white/80 transition-colors"
+            style={MONO}
+            className="bg-white/90 text-[#0a0a08] text-[12px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
           >
-            Try again
+            Try Again
+          </button>
+
+          <button
+            onClick={() => {
+              reset();
+              onComplete?.();
+            }}
+            style={MONO}
+            className="mt-6 text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
+          >
+            Start Over
           </button>
         </div>
       )}
