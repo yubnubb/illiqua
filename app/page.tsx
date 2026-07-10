@@ -19,6 +19,9 @@ export default function LandingPage() {
           <a href="#mission" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Mission</a>
           <a href="/offerings" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Offerings</a>
           <a href="/gallery" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Gallery</a>
+          <a href="https://patinaprotocol.com" target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'DM Mono', monospace" }} className="text-[10px] tracking-[0.18em] text-[#FFD700]/50 uppercase hover:text-[#FFD700]/80 transition-colors">
+            Patina Protocol ↗
+          </a>
         </div>
       </nav>
 
@@ -315,7 +318,7 @@ export default function LandingPage() {
       {/* ── FOOTER ── */}
       <footer className="relative z-10 px-10 py-10 border-t border-white/[0.06] flex items-center justify-between">
         <div style={MONO} className="text-[15px] tracking-[0.15em] text-white/25 uppercase">
-          Illiqua · Patina Protocol
+          Illiqua · <a href="https://patinaprotocol.com" target="_blank" rel="noopener noreferrer" className="text-[#FFD700]/40 hover:text-[#FFD700]/70 transition-colors">Patina Protocol ↗</a>
         </div>
         <div style={MONO} className="text-[13px] tracking-[0.15em] text-white/15 uppercase">
           Built on XRPL · Arweave · Wyoming LLC
