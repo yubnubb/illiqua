@@ -112,9 +112,10 @@ export default function PurchasePage() {
           <div className="flex flex-col items-center w-full max-w-[520px] mx-auto text-center">
             <h1
               style={SERIF}
-              className="text-[48px] font-light leading-[1.05] tracking-[-0.01em] text-white/92"
+              className="text-[58px] font-light leading-[1.05] tracking-[-0.01em] text-white/92 text-center"
             >
-              Own a piece of{" "}
+              Own a piece of
+              <br />
               <em className="text-white/40 italic">Ominous Ripples</em>
             </h1>
 
