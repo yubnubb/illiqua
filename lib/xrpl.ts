@@ -174,7 +174,7 @@ async function createSellOffer(
     SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
     Account: issuer.address,
     NFTokenID: nftTokenId,
-    Amount: "1000000", // 1 XRP in drops
+    Amount: "2000000", // 2 XRP in drops
     Flags: 1, // tfSellNFToken
     Destination: destinationWallet,
   };
