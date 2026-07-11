@@ -144,23 +144,27 @@ export default function WalletConnect({ onConnect, onCancel, trigger }: WalletCo
       )}
 
       {status === "pending" && qrPng && (
-        <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 max-w-[320px]">
+        <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto">
           <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase text-center">
             Scan with Xaman
           </p>
-          <img
-            src={qrPng}
-            alt="Xaman sign in QR code"
-            className="w-[200px] h-[200px] bg-white rounded-[2px]"
-          />
+
           <a
             href={deepLink ?? "#"}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white/40 text-[10px] tracking-[0.1em] uppercase underline hover:text-white/70 transition-colors"
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6"
           >
-            Open in Xaman app
+            Mobile Users — Open in Xaman →
           </a>
+
+          <img
+            src={qrPng}
+            alt="Xaman QR code"
+            className="w-[240px] h-[240px] min-w-[240px] min-h-[240px] bg-white rounded-[2px] flex-shrink-0"
+          />
+
           <button
             onClick={reset}
             className="text-white/25 text-[10px] tracking-[0.1em] uppercase hover:text-white/50 transition-colors"
