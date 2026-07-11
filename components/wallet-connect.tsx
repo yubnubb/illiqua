@@ -8,6 +8,7 @@ type WalletConnectProps = {
   onConnect?: (walletAddress: string) => void;
   onCancel?: () => void;
   trigger?: boolean;
+  fullScreen?: boolean;
 };
 
 // Open a Xaman websocket and resolve when the payload is signed or rejected.
@@ -40,7 +41,7 @@ function listenToXamanSocket(
   };
 }
 
-export default function WalletConnect({ onConnect, onCancel, trigger }: WalletConnectProps) {
+export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen }: WalletConnectProps) {
   const [status, setStatus] = useState<ConnectStatus>("idle");
   const [qrPng, setQrPng] = useState<string | null>(null);
   const [deepLink, setDeepLink] = useState<string | null>(null);
@@ -125,6 +126,40 @@ export default function WalletConnect({ onConnect, onCancel, trigger }: WalletCo
     setError(null);
     onCancel?.();
   };
+
+  if (status === "pending" && qrPng && fullScreen) {
+    return (
+      <div className="flex flex-col items-center justify-center w-full h-full gap-6">
+        <h2 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-[32px] italic text-white/90 text-center">
+          Scan to connect your wallet
+        </h2>
+        <p style={{ fontFamily: "'DM Mono', monospace" }} className="text-[11px] text-white/35 tracking-[0.1em] text-center max-w-[300px]">
+          Open Xaman on your phone and scan this code to connect
+        </p>
+        <a
+          href={deepLink ?? "#"}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium"
+        >
+          Mobile Users — Open in Xaman →
+        </a>
+        <img
+          src={qrPng}
+          alt="Xaman sign in QR code"
+          className="w-[240px] h-[240px] min-w-[240px] min-h-[240px] bg-white rounded-[2px] flex-shrink-0"
+        />
+        <button
+          onClick={reset}
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-white/25 text-[10px] tracking-[0.1em] uppercase hover:text-white/50 transition-colors mt-2"
+        >
+          Cancel
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
