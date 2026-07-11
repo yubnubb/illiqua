@@ -462,22 +462,41 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
 
       {step === "accepting" && qrPng && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
-          <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-4">
+          <h2 style={SERIF} className="text-[32px] italic text-white/90 text-center mb-2">
             One last step
-          </h1>
-          <p style={MONO} className="text-[12px] text-white/40 leading-relaxed mb-8 max-w-[420px]">
-            Your certificate has been minted on the XRP Ledger. To deliver it into your Xaman
-            wallet, you need to accept it. This is how the XRP Ledger works — it takes about
-            10 seconds.
+          </h2>
+          <p style={MONO} className="text-[12px] text-white/40 tracking-[0.1em] text-center mb-8">
+            Your NFT is minted and waiting. Tap the button below to accept it into your Xaman wallet.
           </p>
 
-          <div className="flex flex-col gap-2 mb-8 w-full">
-            {["Open your Xaman app on your phone", "Scan the QR code below", "Accept your certificate"].map((line, i) => (
-              <p key={line} style={MONO} className="text-[12px] text-white/40 text-left">
-                {i + 1}. {line}
-              </p>
-            ))}
+          <div style={MONO} className="flex flex-col gap-3 mb-8 max-w-[320px] w-full">
+            <div className="flex items-start gap-3">
+              <span className="text-[#FFD700]/60 text-[11px] mt-0.5">1.</span>
+              <span className="text-[11px] text-white/40">Tap the gold button below to open Xaman</span>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="text-[#FFD700]/60 text-[11px] mt-0.5">2.</span>
+              <span className="text-[11px] text-white/40">Review and slide to accept your certificate</span>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="text-[#FFD700]/60 text-[11px] mt-0.5">3.</span>
+              <span className="text-[11px] text-white/40">Return here — your collection will appear automatically</span>
+            </div>
           </div>
+
+          <a
+            href={deepLink ?? "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={MONO}
+            className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium"
+          >
+            Open Xaman to Accept →
+          </a>
+
+          <p style={MONO} className="text-[10px] text-white/20 tracking-[0.15em] uppercase mt-8 mb-4">
+            Or scan with your phone camera
+          </p>
 
           <img
             src={qrPng}
@@ -485,19 +504,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             className="w-[300px] h-[300px] min-w-[300px] min-h-[300px] bg-white rounded-[2px] mx-auto"
           />
 
-          <a
-            href={deepLink ?? "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={MONO}
-            className="mt-6 w-full max-w-[300px] bg-[#FFD700]/10 border border-[#FFD700]/30 text-[#FFD700]/80 text-[11px] tracking-[0.2em] uppercase px-6 py-4 rounded-[2px] hover:bg-[#FFD700]/20 transition-colors block text-center"
-          >
-            Open in Xaman App
-          </a>
-
-          <p style={MONO} className="mt-6 text-[10px] text-white/20 max-w-[360px] leading-relaxed">
-            This is the final step. Once accepted, your certificate lives permanently in your
-            Xaman wallet.
+          <p style={MONO} className="text-[10px] text-white/20 text-center max-w-[280px] mt-4 leading-relaxed">
+            This is how the XRP Ledger protects you — no NFT can enter your wallet without your approval.
           </p>
         </div>
       )}
