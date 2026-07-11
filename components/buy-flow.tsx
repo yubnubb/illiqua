@@ -491,7 +491,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             style={MONO}
             className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium"
           >
-            Open Xaman to Accept →
+            Mobile Users — Open in Xaman →
           </a>
 
           <p style={MONO} className="text-[10px] text-white/20 tracking-[0.15em] uppercase mt-8 mb-4">
