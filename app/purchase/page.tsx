@@ -1,20 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import WalletConnect from "@/components/wallet-connect";
 import BuyFlow from "@/components/buy-flow";
 import BetaGate from "@/components/beta-gate";
 import WaitlistForm from "@/components/waitlist-form";
-import PurchaseProgress from "@/components/purchase-progress";
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
+
+const STEPS = [
+  { label: "Connect Wallet", description: "Connect your Xaman wallet to get started" },
+  { label: "Choose Your Cell", description: "Pick next available, random, or your own number" },
+  { label: "Pay 2 XRP", description: "Approve the payment in your Xaman app" },
+  { label: "Accept and Done", description: "Accept your certificate into your wallet" },
+];
 
 export default function PurchasePage() {
   const [wallet, setWallet] = useState<string | null>(null);
   const [showBetaGate, setShowBetaGate] = useState(false);
   const [betaUnlocked, setBetaUnlocked] = useState(false);
   const [triggerConnect, setTriggerConnect] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
 
   const handleConnectClick = () => {
     if (betaUnlocked) {
@@ -24,28 +31,15 @@ export default function PurchasePage() {
     }
   };
 
+  const handleStepChange = useCallback((index: number) => {
+    setCurrentStep(index);
+  }, []);
+
   return (
-    <main className="relative min-h-screen w-full flex flex-col bg-[#0a0a08] overflow-x-hidden">
+    <main className="flex min-h-screen bg-[#0a0a08]">
 
-      {/* Ripple rings */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        {[300, 500, 700, 900, 1100].map((size) => (
-          <div
-            key={size}
-            className="absolute rounded-full border border-white/[0.04]"
-            style={{
-              width: size,
-              height: size,
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Slim top bar */}
-      <nav className="relative z-20 flex items-center justify-between px-10 py-7">
+      {/* Slim top bar, floats above both columns */}
+      <nav className="fixed top-0 inset-x-0 z-30 flex items-center justify-between px-8 py-5">
         <a
           href="/"
           style={MONO}
@@ -56,7 +50,7 @@ export default function PurchasePage() {
         {wallet && (
           <div
             style={MONO}
-            className="flex items-center gap-3 border border-white/10 rounded-[2px] px-3 py-1.5"
+            className="flex items-center gap-3 border border-white/10 rounded-[2px] px-3 py-1.5 bg-[#0a0a08]/90 backdrop-blur-sm"
           >
             <div className="flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
@@ -85,15 +79,40 @@ export default function PurchasePage() {
         />
       )}
 
-      {/* Step content */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center w-full px-10 py-12">
-        {!wallet ? (
-          <div className="flex flex-col items-center w-full max-w-[560px] mx-auto text-center">
-            <PurchaseProgress current={1} />
+      {/* Left column - step journey */}
+      <div className="w-[40%] min-h-screen border-r border-[#FFD700]/20 flex flex-col justify-center gap-4 p-10 pt-24">
+        {STEPS.map((step, i) => (
+          <div
+            key={step.label}
+            className={`p-6 rounded-[4px] border transition-all ${
+              i === currentStep
+                ? "border-[#FFD700]/60 bg-[#FFD700]/5 text-[#FFD700]"
+                : i < currentStep
+                ? "border-white/10 text-white/25"
+                : "border-transparent text-white/15"
+            }`}
+          >
+            <div style={MONO} className="text-[13px] tracking-[0.15em] uppercase mb-2">
+              {i < currentStep && <span className="text-[#FFD700]/70 mr-1.5">✓</span>}
+              Step {i + 1}
+            </div>
+            <div style={SERIF} className="text-[28px] italic">
+              {step.label}
+            </div>
+            <div style={MONO} className="text-[11px] mt-2 opacity-70">
+              {step.description}
+            </div>
+          </div>
+        ))}
+      </div>
 
+      {/* Right column - current step content */}
+      <div className="w-[60%] min-h-screen flex flex-col items-center justify-center p-16 pt-24">
+        {!wallet ? (
+          <div className="flex flex-col items-center w-full max-w-[520px] mx-auto text-center">
             <h1
               style={SERIF}
-              className="text-[52px] font-light leading-[1.05] tracking-[-0.01em] text-white/92"
+              className="text-[48px] font-light leading-[1.05] tracking-[-0.01em] text-white/92"
             >
               Own a piece of{" "}
               <em className="text-white/40 italic">Ominous Ripples</em>
@@ -101,12 +120,12 @@ export default function PurchasePage() {
 
             <p
               style={MONO}
-              className="mt-6 text-[13px] tracking-[0.08em] text-white/35 uppercase leading-relaxed max-w-[480px]"
+              className="mt-6 text-[13px] tracking-[0.08em] text-white/35 uppercase leading-relaxed max-w-[440px]"
             >
               A signed Shepard Fairey original. 100,000 certificates. One XRP Ledger.
             </p>
 
-            <div className="mt-12 flex flex-col gap-4 w-full max-w-[440px] text-left">
+            <div className="mt-12 flex flex-col gap-4 w-full max-w-[420px] text-left">
               {[
                 "Connect your Xaman wallet to get started",
                 "Choose which cell of the artwork you want to own",
@@ -154,7 +173,14 @@ export default function PurchasePage() {
             </a>
           </div>
         ) : (
-          <BuyFlow walletAddress={wallet} onComplete={() => setWallet(null)} />
+          <BuyFlow
+            walletAddress={wallet}
+            onComplete={() => {
+              setWallet(null);
+              setCurrentStep(0);
+            }}
+            onStepChange={handleStepChange}
+          />
         )}
       </div>
     </main>

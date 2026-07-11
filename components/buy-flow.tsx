@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import PurchaseProgress from "@/components/purchase-progress";
 
 type Mode = "next" | "random" | "pick";
 type Step = "email" | "select" | "paying" | "minting" | "accepting" | "done" | "error";
@@ -10,7 +9,28 @@ type Step = "email" | "select" | "paying" | "minting" | "accepting" | "done" | "
 type BuyFlowProps = {
   walletAddress: string;
   onComplete?: () => void;
+  onStepChange?: (index: number) => void;
 };
+
+// Maps internal Step to the 0-3 index used by the left-column step journey
+// in app/purchase/page.tsx. "error" reports nothing — the journey stays on
+// whatever step it was on when things broke.
+function progressIndexForStep(step: Step): number | null {
+  switch (step) {
+    case "email":
+    case "select":
+      return 1;
+    case "paying":
+    case "minting":
+      return 2;
+    case "accepting":
+      return 3;
+    case "done":
+      return 4;
+    case "error":
+      return null;
+  }
+}
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
@@ -48,7 +68,7 @@ function listenToXamanSocket(
   };
 }
 
-export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
+export default function BuyFlow({ walletAddress, onComplete, onStepChange }: BuyFlowProps) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("next");
   const [cellInput, setCellInput] = useState("");
@@ -70,6 +90,11 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
   }, []);
 
   useEffect(() => () => closeSocket(), [closeSocket]);
+
+  useEffect(() => {
+    const idx = progressIndexForStep(step);
+    if (idx !== null) onStepChange?.(idx);
+  }, [step, onStepChange]);
 
   // ── Step: accept the NFT offer once minted ───────────────────────────
   const startAccept = useCallback(async (offerId: string, cellNumber: number, tokenId: string) => {
@@ -271,8 +296,6 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
 
       {step === "email" && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
-          <PurchaseProgress current={2} />
-
           <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-4">
             Stay in the loop
           </h1>
@@ -313,8 +336,6 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
 
       {step === "select" && (
         <div className="flex flex-col items-center w-full max-w-[560px] mx-auto">
-          <PurchaseProgress current={2} />
-
           <h1 style={SERIF} className="text-[44px] font-light text-white/92 text-center mb-4">
             Choose your cell
           </h1>
@@ -384,8 +405,6 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
 
       {(step === "paying" || step === "minting") && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
-          <PurchaseProgress current={3} />
-
           <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
             Approve your payment
           </h1>
@@ -443,8 +462,6 @@ export default function BuyFlow({ walletAddress, onComplete }: BuyFlowProps) {
 
       {step === "accepting" && qrPng && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
-          <PurchaseProgress current={4} />
-
           <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-4">
             One last step
           </h1>
