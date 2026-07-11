@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin, getOrphanedPayments } from "@/lib/supabase";
 import { Client } from "xrpl";
 
 const XRPL_NETWORK = process.env.XRPL_NETWORK ?? "wss://s.altnet.rippletest.net:51233";
@@ -78,6 +78,7 @@ export async function GET(request: NextRequest) {
       { data: recentMints },
       { data: artwork },
       xrplStats,
+      orphanedPayments,
     ] = await Promise.all([
       db.from("cells").select("*", { count: "exact", head: true }),
       db.from("transactions").select("*", { count: "exact", head: true }),
@@ -95,6 +96,7 @@ export async function GET(request: NextRequest) {
         .eq("slug", "ominous-ripples")
         .single(),
       countSourceTagTransactions(),
+      getOrphanedPayments(),
     ]);
 
     const totalTokens = artwork?.total_tokens ?? 100000;
@@ -113,6 +115,7 @@ export async function GET(request: NextRequest) {
         pendingTransactions: pendingTransactions ?? 0,
         totalHolders: totalHolders ?? 0,
         waitlistCount: waitlistCount ?? 0,
+        orphanedPayments: orphanedPayments.length,
       },
       xrpl: {
         sourceTagTransactionCount: xrplStats.total,

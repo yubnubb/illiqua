@@ -11,6 +11,19 @@ type Stats = {
   pendingTransactions: number;
   totalHolders: number;
   waitlistCount: number;
+  orphanedPayments: number;
+};
+
+type OrphanedPayment = {
+  wallet_address: string;
+  tx_hash: string | null;
+  amount_xrp: number;
+  payment_status: string;
+  payment_time: string;
+  cell_number: number | null;
+  cell_status: string | null;
+  nft_id: string | null;
+  offer_id: string | null;
 };
 
 type MintLog = {
@@ -47,6 +60,7 @@ const REFRESH_INTERVAL = 10000;
 
 export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
+  const [orphanedPayments, setOrphanedPayments] = useState<OrphanedPayment[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string>("");
   const [pulse, setPulse] = useState(false);
@@ -55,7 +69,10 @@ export default function AdminDashboard() {
     try {
       // Read secret from current URL query param and forward it
       const secret = new URLSearchParams(window.location.search).get("secret") ?? "";
-      const res = await fetch(`/api/admin/stats?secret=${encodeURIComponent(secret)}`);
+      const [res, orphanedRes] = await Promise.all([
+        fetch(`/api/admin/stats?secret=${encodeURIComponent(secret)}`),
+        fetch(`/api/admin/orphaned-payments?secret=${encodeURIComponent(secret)}`),
+      ]);
       if (res.status === 401) {
         setError("Unauthorized — invalid or missing admin secret");
         return;
@@ -66,6 +83,11 @@ export default function AdminDashboard() {
         setLastUpdated(new Date().toLocaleTimeString());
         setPulse(true);
         setTimeout(() => setPulse(false), 500);
+      }
+
+      const orphanedJson = await orphanedRes.json();
+      if (orphanedJson.success) {
+        setOrphanedPayments(orphanedJson.orphanedPayments);
       }
     } catch (e) {
       setError("Failed to fetch stats");
@@ -225,6 +247,63 @@ export default function AdminDashboard() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Orphaned payments health check */}
+      <div className="mb-8 bg-white/[0.03] border border-white/10 rounded-[4px] p-5">
+        <div className="text-[10px] tracking-[0.2em] text-white/30 uppercase mb-4">
+          Orphaned Payments
+        </div>
+
+        {orphanedPayments === null ? (
+          <p className="text-white/20 text-[11px]">Checking...</p>
+        ) : orphanedPayments.length === 0 ? (
+          <p className="text-green-400/80 text-[12px]">
+            ✓ No orphaned payments — all confirmed payments have minted cells
+          </p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <p className="text-[#FFD700] text-[12px] tracking-[0.05em]">
+              ⚠ {orphanedPayments.length} payment{orphanedPayments.length === 1 ? "" : "s"} need review
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/10">
+                    <th className="text-[9px] text-white/30 uppercase tracking-[0.1em] pb-2 pr-4 font-normal">Wallet</th>
+                    <th className="text-[9px] text-white/30 uppercase tracking-[0.1em] pb-2 pr-4 font-normal">Payment Time</th>
+                    <th className="text-[9px] text-white/30 uppercase tracking-[0.1em] pb-2 pr-4 font-normal">Amount</th>
+                    <th className="text-[9px] text-white/30 uppercase tracking-[0.1em] pb-2 pr-4 font-normal">Cell Status</th>
+                    <th className="text-[9px] text-white/30 uppercase tracking-[0.1em] pb-2 font-normal">Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orphanedPayments.map((p, i) => (
+                    <tr key={i} className="border-b border-white/5 last:border-0">
+                      <td className="text-[10px] text-white/60 py-2 pr-4">
+                        {p.wallet_address.slice(0, 8)}...{p.wallet_address.slice(-6)}
+                      </td>
+                      <td className="text-[10px] text-white/40 py-2 pr-4">
+                        {new Date(p.payment_time).toLocaleString()}
+                      </td>
+                      <td className="text-[10px] text-white/40 py-2 pr-4">
+                        {p.amount_xrp} XRP
+                      </td>
+                      <td className="text-[10px] py-2 pr-4">
+                        <span className="text-red-400/80">
+                          {p.cell_status ?? "no cell"}
+                        </span>
+                      </td>
+                      <td className="text-[10px] text-[#FFD700]/70 py-2 tracking-[0.05em] uppercase">
+                        Manual review required
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Progress bar */}

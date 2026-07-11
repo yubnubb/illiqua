@@ -255,6 +255,96 @@ export async function upsertHolder(walletAddress: string): Promise<void> {
   }
 }
 
+export type OrphanedPayment = {
+  wallet_address: string;
+  tx_hash: string | null;
+  amount_xrp: number;
+  payment_status: string;
+  payment_time: string;
+  cell_number: number | null;
+  cell_status: string | null;
+  nft_id: string | null;
+  offer_id: string | null;
+};
+
+// Health check — confirmed payments with no matching minted cell.
+// Mirrors a LEFT JOIN transactions -> cells: a confirmed payment is orphaned
+// if the wallet has no cell at all, or its cell never made it past "reserved".
+export async function getOrphanedPayments(): Promise<OrphanedPayment[]> {
+  const db = getSupabaseAdmin();
+
+  const { data: transactions } = await db
+    .from("transactions")
+    .select("wallet_address, tx_hash, amount_xrp, status, created_at")
+    .eq("status", "confirmed")
+    .order("created_at", { ascending: false });
+
+  const wallets = [...new Set((transactions ?? []).map((t) => t.wallet_address))];
+
+  type CellRow = {
+    owner_wallet: string;
+    cell_number: number;
+    status: string | null;
+    nft_id: string | null;
+    offer_id: string | null;
+  };
+
+  let cells: CellRow[] = [];
+  if (wallets.length > 0) {
+    const { data } = await db
+      .from("cells")
+      .select("owner_wallet, cell_number, status, nft_id, offer_id")
+      .in("owner_wallet", wallets);
+    cells = data ?? [];
+  }
+
+  const cellsByWallet = new Map<string, CellRow[]>();
+  for (const c of cells) {
+    const list = cellsByWallet.get(c.owner_wallet) ?? [];
+    list.push(c);
+    cellsByWallet.set(c.owner_wallet, list);
+  }
+
+  const orphaned: OrphanedPayment[] = [];
+
+  for (const t of transactions ?? []) {
+    const walletCells = cellsByWallet.get(t.wallet_address) ?? [];
+
+    if (walletCells.length === 0) {
+      orphaned.push({
+        wallet_address: t.wallet_address,
+        tx_hash: t.tx_hash,
+        amount_xrp: t.amount_xrp,
+        payment_status: t.status,
+        payment_time: t.created_at,
+        cell_number: null,
+        cell_status: null,
+        nft_id: null,
+        offer_id: null,
+      });
+      continue;
+    }
+
+    for (const c of walletCells) {
+      if (c.nft_id === null || c.status === "reserved") {
+        orphaned.push({
+          wallet_address: t.wallet_address,
+          tx_hash: t.tx_hash,
+          amount_xrp: t.amount_xrp,
+          payment_status: t.status,
+          payment_time: t.created_at,
+          cell_number: c.cell_number,
+          cell_status: c.status,
+          nft_id: c.nft_id,
+          offer_id: c.offer_id,
+        });
+      }
+    }
+  }
+
+  return orphaned;
+}
+
 // Helper — get artwork record
 export async function getArtwork(): Promise<Artwork | null> {
   const db = getSupabaseAdmin();
