@@ -10,11 +10,11 @@ export default function LandingPage() {
     <main className="relative w-full flex flex-col bg-[#0a0a08] overflow-x-hidden">
 
       {/* ── NAV ── */}
-      <nav className="relative z-20 flex items-center justify-between px-10 py-9">
+      <nav className="relative z-20 flex items-center justify-between px-6 md:px-10 py-9">
         <span style={MONO} className="text-[13px] tracking-[0.18em] text-white/90 uppercase">
           Illiqua
         </span>
-        <div className="flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-8">
           <a href="#how-it-works" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">How it works</a>
           <a href="#mission" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Mission</a>
           <a href="/offerings" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Offerings</a>
@@ -37,7 +37,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── HERO ── */}
-      <section className="relative flex flex-col items-center justify-center text-center px-10 py-16">
+      <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-10 py-16">
 
         {/* Ripple rings */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -51,7 +51,7 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-10 flex flex-col items-center">
-          <span style={MONO} className="mb-8 inline-block text-center text-[30px] tracking-[0.2em] text-[#FFD700]/80 uppercase border border-[#FFD700]/50 rounded-[2px] px-6 py-2">
+          <span style={MONO} className="mb-8 inline-block text-center text-[18px] md:text-[30px] tracking-[0.12em] md:tracking-[0.2em] text-[#FFD700]/80 uppercase border border-[#FFD700]/50 rounded-[2px] px-4 py-1.5 md:px-6 md:py-2">
             Launch Coming Soon
           </span>
 
@@ -59,29 +59,29 @@ export default function LandingPage() {
             Patina Protocol · XRP Ledger · Arweave
           </p>
 
-          <h1 style={SERIF} className="text-[72px] font-light leading-[1.0] tracking-[-0.02em] text-white/92 max-w-[800px] mb-8">
+          <h1 style={SERIF} className="text-[42px] md:text-[72px] font-light leading-[1.05] md:leading-[1.0] tracking-[-0.02em] text-white/92 max-w-[800px] mb-8">
             Own a fraction of<br />
             <em className="text-white/38">Art History.</em>
           </h1>
 
-          <p style={SERIF} className="text-[20px] font-light text-white/35 max-w-[520px] leading-relaxed mb-14">
+          <p style={SERIF} className="text-[16px] md:text-[20px] font-light text-white/35 max-w-[520px] leading-relaxed mb-14">
             Illiqua turns donated artwork into thousands of fractional NFT certificates,
             crowdfunding its full value for charities and museums through collectors,
             artist fans, and donors worldwide.
           </p>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
             <a
               href="/offerings"
               style={MONO}
-              className="bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+              className="w-full sm:w-auto text-center bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
             >
               Explore the collection
             </a>
             <a
               href="#how-it-works"
               style={MONO}
-              className="border border-white/15 text-white/40 text-[15px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
+              className="w-full sm:w-auto text-center border border-white/15 text-white/40 text-[15px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
             >
               Learn more
             </a>
@@ -98,7 +98,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── THE PROBLEM ── */}
-      <section id="mission" className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+      <section id="mission" className="relative z-10 px-6 md:px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div>
             <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
@@ -137,7 +137,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── HOW IT WORKS ── */}
-      <section id="how-it-works" className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+      <section id="how-it-works" className="relative z-10 px-6 md:px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[900px] mx-auto">
           <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4 text-center">
             How it works
@@ -164,7 +164,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── THREE AUDIENCES ── */}
-      <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+      <section className="relative z-10 px-6 md:px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[900px] mx-auto">
           <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4 text-center">
             Who participates
@@ -202,7 +202,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── REVENUE MODEL ── */}
-      <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+      <section className="relative z-10 px-6 md:px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[700px] mx-auto text-center">
           <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
             Revenue model
@@ -211,13 +211,13 @@ export default function LandingPage() {
             Simple. Transparent. Fair.
           </h2>
 
-          <div className="flex gap-4 mb-12">
+          <div className="flex flex-col md:flex-row gap-4 mb-12">
             <div className="flex-1 bg-[#FFD700]/8 border border-[#FFD700]/30 rounded-[4px] p-8">
-              <div style={SERIF} className="text-[64px] font-light text-[#FFD700]/80 leading-none mb-3">80%</div>
+              <div style={SERIF} className="text-[44px] md:text-[64px] font-light text-[#FFD700]/80 leading-none mb-3">80%</div>
               <div style={MONO} className="text-[14px] tracking-[0.15em] text-white/40 uppercase">To the charity or museum</div>
             </div>
             <div className="flex-1 bg-white/[0.02] border border-white/8 rounded-[4px] p-8">
-              <div style={SERIF} className="text-[64px] font-light text-white/30 leading-none mb-3">20%</div>
+              <div style={SERIF} className="text-[44px] md:text-[64px] font-light text-white/30 leading-none mb-3">20%</div>
               <div style={MONO} className="text-[14px] tracking-[0.15em] text-white/25 uppercase">Illiqua platform fee</div>
             </div>
           </div>
@@ -230,7 +230,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── THE GALLERY ── */}
-      <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+      <section className="relative z-10 px-6 md:px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div>
             <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
@@ -280,19 +280,19 @@ export default function LandingPage() {
       </section>
 
       {/* ── CURRENT OFFERING ── */}
-      <section className="relative z-10 px-10 py-28 border-t border-white/[0.06]">
+      <section className="relative z-10 px-6 md:px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[700px] mx-auto text-center">
           <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
             Current offering
           </p>
-          <h2 style={SERIF} className="text-[52px] italic font-light text-white/85 mb-3">
+          <h2 style={SERIF} className="text-[36px] md:text-[52px] italic font-light text-white/85 mb-3">
             Ominous Ripples
           </h2>
-          <p style={MONO} className="text-[15px] tracking-[0.1em] text-white/35 uppercase mb-12">
+          <p style={MONO} className="text-[13px] md:text-[15px] tracking-[0.1em] text-white/35 uppercase mb-12">
             Shepard Fairey · Edition 373 of 500 · Signed original
           </p>
 
-          <div className="grid grid-cols-3 gap-4 mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
             {[
               { num: "100,000", label: "Certificates" },
               { num: "2 XRP", label: "Per certificate" },
@@ -316,8 +316,8 @@ export default function LandingPage() {
       </section>
 
       {/* ── FOOTER ── */}
-      <footer className="relative z-10 px-10 py-10 border-t border-white/[0.06] flex items-center justify-between">
-        <div style={MONO} className="text-[15px] tracking-[0.15em] text-white/25 uppercase">
+      <footer className="relative z-10 px-6 md:px-10 py-10 border-t border-white/[0.06] flex flex-col md:flex-row items-center gap-3 md:gap-0 justify-between text-center md:text-left">
+        <div style={MONO} className="text-[13px] md:text-[15px] tracking-[0.15em] text-white/25 uppercase">
           Illiqua · <a href="https://patinaprotocol.com" target="_blank" rel="noopener noreferrer" className="text-[#FFD700]/40 hover:text-[#FFD700]/70 transition-colors">Patina Protocol ↗</a>
         </div>
         <div style={MONO} className="text-[13px] tracking-[0.15em] text-white/15 uppercase">

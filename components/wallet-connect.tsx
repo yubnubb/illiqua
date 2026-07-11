@@ -129,7 +129,7 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
 
   if (status === "pending" && qrPng && fullScreen) {
     return (
-      <div className="flex flex-col items-center justify-center w-full h-full gap-6">
+      <div className="flex flex-col items-center justify-center w-full h-full gap-6 mx-auto px-4">
         <h2 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-[32px] italic text-white/90 text-center">
           Scan to connect your wallet
         </h2>
@@ -141,9 +141,9 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
           target="_blank"
           rel="noopener noreferrer"
           style={{ fontFamily: "'DM Mono', monospace" }}
-          className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium"
+          className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium whitespace-nowrap"
         >
-          Mobile Users — Open in Xaman →
+          Open in Xaman →
         </a>
         <img
           src={qrPng}
@@ -179,7 +179,7 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
       )}
 
       {status === "pending" && qrPng && (
-        <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto">
+        <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto px-4">
           <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase text-center">
             Scan with Xaman
           </p>
@@ -189,9 +189,9 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
             target="_blank"
             rel="noopener noreferrer"
             style={{ fontFamily: "'DM Mono', monospace" }}
-            className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6"
+            className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6 whitespace-nowrap"
           >
-            Mobile Users — Open in Xaman →
+            Open in Xaman →
           </a>
 
           <img

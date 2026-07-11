@@ -38,7 +38,7 @@ export default async function AccountPage({
     return (
       <main
         style={monoStyle}
-        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-10 text-center"
+        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-4 md:px-10 text-center"
       >
         <p className="text-white/40 text-[12px] tracking-[0.1em] uppercase">
           Connect your wallet from the{" "}
@@ -57,7 +57,7 @@ export default async function AccountPage({
     return (
       <main
         style={monoStyle}
-        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-10 text-center"
+        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-4 md:px-10 text-center"
       >
         <p className="text-red-400/80 text-[12px] tracking-[0.1em] uppercase">
           Could not load account for this wallet
@@ -67,7 +67,7 @@ export default async function AccountPage({
   }
 
   return (
-    <main style={monoStyle} className="min-h-screen w-full bg-[#0a0a08] px-10 py-9">
+    <main style={monoStyle} className="min-h-screen w-full bg-[#0a0a08] px-4 md:px-10 py-9">
       <nav className="flex items-center justify-between mb-12">
         <a
           href="/"

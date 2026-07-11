@@ -16,7 +16,7 @@ const OFFERINGS = [
 
 export default function OfferingsPage() {
   return (
-    <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-10 py-9">
+    <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-4 md:px-10 py-9">
 
       {/* Nav */}
       <nav className="relative z-10 flex items-center justify-between mb-20">
@@ -54,8 +54,8 @@ export default function OfferingsPage() {
       {/* Offerings grid */}
       <div className="relative z-10 max-w-[1100px] mx-auto w-full flex flex-col gap-5 mb-20">
         {OFFERINGS.map((art) => (
-          <div key={art.slug} className="flex items-stretch gap-6">
-            <div className="w-[320px] flex-shrink-0 bg-black flex items-center justify-center rounded-[2px]">
+          <div key={art.slug} className="flex flex-col md:flex-row items-stretch gap-6">
+            <div className="w-full h-[200px] md:h-auto md:w-[320px] flex-shrink-0 bg-black flex items-center justify-center rounded-[2px]">
               <a href={art.image} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
                 <img
                   src={art.image}
@@ -65,7 +65,7 @@ export default function OfferingsPage() {
               </a>
             </div>
 
-            <div className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex items-center justify-between flex-1 min-h-[220px]">
+            <div className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex flex-col md:flex-row md:items-center justify-between flex-1 min-h-[220px] gap-6">
               <div>
                 <div
                   style={{ fontFamily: "'Cormorant Garamond', serif" }}

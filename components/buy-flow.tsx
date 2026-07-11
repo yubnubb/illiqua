@@ -410,7 +410,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
           </h1>
 
           {step === "paying" && qrPng && (
-            <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto">
+            <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto px-4">
               <div className="flex flex-col gap-2 w-full">
                 {["Open your Xaman app on your phone", "Scan the QR code below", "Approve the payment of 2 XRP"].map((line, i) => (
                   <p key={line} style={MONO} className="text-[12px] text-white/40 text-left">
@@ -424,9 +424,9 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
                 target="_blank"
                 rel="noopener noreferrer"
                 style={MONO}
-                className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6"
+                className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6 whitespace-nowrap"
               >
-                Mobile Users — Open in Xaman →
+                Open in Xaman →
               </a>
 
               <img
@@ -465,7 +465,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             Your NFT is minted and waiting. Tap the button below to accept it into your Xaman wallet.
           </p>
 
-          <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto">
+          <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto px-4">
             <div style={MONO} className="flex flex-col gap-3 w-full">
               <div className="flex items-start gap-3">
                 <span className="text-[#FFD700]/60 text-[11px] mt-0.5">1.</span>
@@ -486,9 +486,9 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
               target="_blank"
               rel="noopener noreferrer"
               style={MONO}
-              className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6"
+              className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6 whitespace-nowrap"
             >
-              Mobile Users — Open in Xaman →
+              Open in Xaman →
             </a>
 
             <img

@@ -38,10 +38,10 @@ export default function PurchasePage() {
   }, []);
 
   return (
-    <main className="flex min-h-screen bg-[#0a0a08]">
+    <main className="flex flex-col md:flex-row min-h-screen bg-[#0a0a08]">
 
       {/* Slim top bar, floats above both columns */}
-      <nav className="fixed top-0 inset-x-0 z-30 flex items-center justify-between px-8 py-5">
+      <nav className="fixed top-0 inset-x-0 z-30 flex items-center justify-between px-4 md:px-8 py-5">
         <a
           href="/"
           style={MONO}
@@ -82,41 +82,55 @@ export default function PurchasePage() {
       )}
 
       {/* Left column - step journey */}
-      <div className="w-[40%] min-h-screen border-r border-[#FFD700]/20 flex flex-col justify-center gap-4 p-10 pt-24">
-        {STEPS.map((step, i) => (
-          <div
-            key={step.label}
-            className={`p-6 rounded-[4px] border transition-all ${
-              i === currentStep
-                ? "border-[#FFD700]/60 bg-[#FFD700]/5 text-[#FFD700]"
-                : i < currentStep
-                ? "border-white/10 text-white/25"
-                : "border-transparent text-white/15"
-            }`}
-          >
-            <div style={MONO} className="text-[13px] tracking-[0.15em] uppercase mb-2">
-              {i < currentStep && <span className="text-[#FFD700]/70 mr-1.5">✓</span>}
-              Step {i + 1}
+      <div className="w-full md:w-[40%] md:min-h-screen border-b md:border-b-0 md:border-r border-[#FFD700]/20 flex flex-col md:justify-center gap-4 p-4 md:p-10 pt-20 md:pt-24">
+
+        {/* Mobile — simple progress indicator only */}
+        <div className="flex md:hidden items-center justify-between">
+          <span style={MONO} className="text-[10px] tracking-[0.15em] text-[#FFD700] uppercase">
+            Step {currentStep + 1} of {STEPS.length}
+          </span>
+          <span style={MONO} className="text-[10px] tracking-[0.1em] text-white/40 uppercase">
+            {STEPS[currentStep].label}
+          </span>
+        </div>
+
+        {/* Desktop — full step journey */}
+        <div className="hidden md:flex md:flex-col gap-4">
+          {STEPS.map((step, i) => (
+            <div
+              key={step.label}
+              className={`p-6 rounded-[4px] border transition-all ${
+                i === currentStep
+                  ? "border-[#FFD700]/60 bg-[#FFD700]/5 text-[#FFD700]"
+                  : i < currentStep
+                  ? "border-white/10 text-white/25"
+                  : "border-transparent text-white/15"
+              }`}
+            >
+              <div style={MONO} className="text-[13px] tracking-[0.15em] uppercase mb-2">
+                {i < currentStep && <span className="text-[#FFD700]/70 mr-1.5">✓</span>}
+                Step {i + 1}
+              </div>
+              <div style={SERIF} className="text-[28px] italic">
+                {step.label}
+              </div>
+              <div style={MONO} className="text-[11px] mt-2 opacity-70">
+                {step.description}
+              </div>
             </div>
-            <div style={SERIF} className="text-[28px] italic">
-              {step.label}
-            </div>
-            <div style={MONO} className="text-[11px] mt-2 opacity-70">
-              {step.description}
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       {/* Right column - current step content */}
-      <div className="w-[60%] min-h-screen flex flex-col items-center justify-center p-16 pt-24">
+      <div className="w-full md:w-[60%] min-h-screen flex flex-col items-center justify-center p-6 md:p-16 pt-24">
         {!wallet ? (
           <>
             {!isConnecting && (
               <div className="flex flex-col items-center w-full max-w-[520px] mx-auto text-center">
                 <h1
                   style={SERIF}
-                  className="text-[58px] font-light leading-[1.05] tracking-[-0.01em] text-white/92 text-center"
+                  className="text-[38px] md:text-[58px] font-light leading-[1.05] tracking-[-0.01em] text-white/92 text-center"
                 >
                   Own a piece of
                   <br />
@@ -146,7 +160,7 @@ export default function PurchasePage() {
                 <button
                   onClick={handleConnectClick}
                   style={MONO}
-                  className="mt-14 bg-white/90 text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase px-14 py-5 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+                  className="mt-14 w-full sm:w-auto bg-white/90 text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase px-8 md:px-14 py-5 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
                 >
                   Connect Wallet
                 </button>

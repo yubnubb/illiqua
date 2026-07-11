@@ -39,11 +39,11 @@ export default function AccountEmailForm({ walletAddress }: { walletAddress: str
   }
 
   return (
-    <div className="flex flex-col gap-3 border border-white/10 rounded-[4px] p-5 bg-[#141410]">
+    <div className="flex flex-col gap-3 border border-white/10 rounded-[4px] p-4 md:p-5 bg-[#141410]">
       <p className="text-white/50 text-[10px] tracking-[0.15em] uppercase">
         Add an email to get updates on your cells
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row gap-2">
         <input
           type="email"
           value={email}
