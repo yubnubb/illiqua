@@ -207,7 +207,14 @@ export async function POST(request: NextRequest) {
       cellNumber,
       gridX,
       gridY,
-      certificateArweaveId
+      certificateArweaveId,
+      artwork.name,
+      artwork.artist,
+      artwork.edition_number,
+      artwork.edition_size,
+      artwork.total_tokens,
+      artwork.grid_cols,
+      artwork.grid_rows
     );
 
     const metadataArweaveId = await uploadMetadataToArweave(metadata);

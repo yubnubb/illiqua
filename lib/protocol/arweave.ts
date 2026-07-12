@@ -83,30 +83,37 @@ export function buildCellMetadata(
   cellNumber: number,
   gridX: number,
   gridY: number,
-  artworkArweaveId: string
+  artworkArweaveId: string,
+  artworkName: string = "Ominous Ripples",
+  artistName: string = "Shepard Fairey",
+  editionNumber: number = 373,
+  editionSize: number = 500,
+  totalSupply: number = 100000,
+  gridCols: number = 400,
+  gridRows: number = 250
 ): NFTMetadata {
   const paddedNumber = cellNumber.toString().padStart(7, "0");
   const purchaseDate = new Date().toISOString().split("T")[0];
 
   return {
-    name: `Ominous Ripples — Cell #${paddedNumber}`,
+    name: `${artworkName} — Cell #${paddedNumber}`,
     description:
-      "A fractional certificate of ownership in Ominous Ripples, " +
-      "a signed original work by Shepard Fairey (Edition 1 of 500). " +
-      "This NFT represents one cell of a 1000x1000 grid overlay on the artwork, " +
+      `A fractional certificate of ownership in ${artworkName}, ` +
+      `a signed original work by ${artistName} (Edition ${editionNumber} of ${editionSize}). ` +
+      `This NFT represents one cell of a ${gridCols}x${gridRows} grid overlay on the artwork, ` +
       "tokenized via the Patina Protocol on the XRP Ledger by Illiqua.",
     image: arweaveUrl(artworkArweaveId),
     external_url: `https://illiqua.art/cell/${cellNumber}`,
     attributes: [
-      { trait_type: "Artist",       value: "Shepard Fairey" },
-      { trait_type: "Artwork",      value: "Ominous Ripples" },
-      { trait_type: "Edition",      value: "1 of 500" },
+      { trait_type: "Artist",       value: artistName },
+      { trait_type: "Artwork",      value: artworkName },
+      { trait_type: "Edition",      value: `${editionNumber} of ${editionSize}` },
       { trait_type: "Signed",       value: "Yes" },
       { trait_type: "Cell Number",  value: cellNumber },
       { trait_type: "Grid X",       value: gridX },
       { trait_type: "Grid Y",       value: gridY },
-      { trait_type: "Grid Size",    value: "1000x1000" },
-      { trait_type: "Total Supply", value: 1000000 },
+      { trait_type: "Grid Size",    value: `${gridCols}x${gridRows}` },
+      { trait_type: "Total Supply", value: totalSupply },
       { trait_type: "Protocol",     value: "Patina Protocol" },
       { trait_type: "Ledger",       value: "XRP Ledger" },
       { trait_type: "Purchase Date", value: purchaseDate },
