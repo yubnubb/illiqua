@@ -24,9 +24,8 @@ function progressIndexForStep(step: Step): number | null {
     case "minting":
       return 2;
     case "accepting":
-      return 3;
     case "done":
-      return 4;
+      return 3;
     case "error":
       return null;
   }

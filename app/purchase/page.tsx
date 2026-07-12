@@ -85,14 +85,16 @@ export default function PurchasePage() {
       <div className="w-full md:w-[40%] md:min-h-screen border-b md:border-b-0 md:border-r border-[#FFD700]/20 flex flex-col md:justify-center gap-4 p-4 md:p-10 pt-20 md:pt-24">
 
         {/* Mobile — simple progress indicator only */}
-        <div className="flex md:hidden items-center justify-between">
-          <span style={MONO} className="text-[10px] tracking-[0.15em] text-[#FFD700] uppercase">
-            Step {currentStep + 1} of {STEPS.length}
-          </span>
-          <span style={MONO} className="text-[10px] tracking-[0.1em] text-white/40 uppercase">
-            {STEPS[currentStep].label}
-          </span>
-        </div>
+        {currentStep >= 0 && currentStep < STEPS.length && (
+          <div className="flex md:hidden items-center justify-between">
+            <span style={MONO} className="text-[10px] tracking-[0.15em] text-[#FFD700] uppercase">
+              Step {currentStep + 1} of {STEPS.length}
+            </span>
+            <span style={MONO} className="text-[10px] tracking-[0.1em] text-white/40 uppercase">
+              {STEPS[currentStep].label}
+            </span>
+          </div>
+        )}
 
         {/* Desktop — full step journey */}
         <div className="hidden md:flex md:flex-col gap-4">
