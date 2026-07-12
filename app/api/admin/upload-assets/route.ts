@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { uploadToArweave, arweaveUrl } from "@/lib/arweave";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { uploadToArweave, arweaveUrl } from "@/lib/protocol/arweave";
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
 
 export async function GET(request: NextRequest) {
   try {

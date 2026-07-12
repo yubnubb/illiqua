@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { buildCertificateImage } from "@/lib/certificate";
-import { getArtwork } from "@/lib/supabase";
+import { buildCertificateImage } from "@/lib/protocol/certificate";
+import { getArtwork } from "@/lib/illiqua/supabase";
 
 export async function GET(request: NextRequest) {
   try {

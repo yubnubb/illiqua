@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { getPayloadStatus } from "@/lib/xaman";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getPayloadStatus } from "@/lib/illiqua/xaman";
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
 
 export async function GET(
   request: NextRequest,

@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { createPaymentPayload } from "@/lib/xaman";
+import { createPaymentPayload } from "@/lib/illiqua/xaman";
 
 const PRICE_XRP = 2;
 

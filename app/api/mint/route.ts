@@ -1,9 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { mintCellNFT } from "@/lib/xrpl";
-import { buildCertificateImage } from "@/lib/certificate";
-import { uploadMetadataToArweave, uploadToArweave, buildCellMetadata, arweaveUrl } from "@/lib/arweave";
+import { mintCellNFT } from "@/lib/protocol/xrpl";
+import { buildCertificateImage } from "@/lib/protocol/certificate";
+import { uploadMetadataToArweave, uploadToArweave, buildCellMetadata, arweaveUrl } from "@/lib/protocol/arweave";
 import {
   getNextCellNumber,
   reserveCell,
@@ -12,7 +12,7 @@ import {
   upsertHolder,
   getArtwork,
   getSupabaseAdmin,
-} from "@/lib/supabase";
+} from "@/lib/illiqua/supabase";
 
 type MintMode = "next" | "random" | "pick";
 

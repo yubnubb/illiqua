@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { generateTestnetWallet } from "@/lib/xrpl";
+import { generateTestnetWallet } from "@/lib/protocol/xrpl";
 import { NextResponse } from "next/server";
 
 export async function GET() {

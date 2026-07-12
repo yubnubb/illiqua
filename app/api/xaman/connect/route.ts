@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
-import { createSignInPayload } from "@/lib/xaman";
+import { createSignInPayload } from "@/lib/illiqua/xaman";
 
 export async function GET() {
   try {

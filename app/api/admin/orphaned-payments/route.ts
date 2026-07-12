@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { getOrphanedPayments } from "@/lib/supabase";
+import { getOrphanedPayments } from "@/lib/illiqua/supabase";
 
 export async function GET(request: NextRequest) {
   try {

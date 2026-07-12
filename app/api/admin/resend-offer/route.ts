@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { resendOfferForOrphanedNFT } from "@/lib/xrpl";
-import { getOrphanedMints } from "@/lib/mint-log";
+import { resendOfferForOrphanedNFT } from "@/lib/protocol/xrpl";
+import { getOrphanedMints } from "@/lib/protocol/mint-log";
 
 // GET — list all orphaned NFTs awaiting recovery
 export async function GET() {

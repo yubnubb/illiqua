@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { createAcceptOfferPayload } from "@/lib/xaman";
+import { createAcceptOfferPayload } from "@/lib/illiqua/xaman";
 
 export async function POST(request: NextRequest) {
   try {
