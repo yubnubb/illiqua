@@ -3,9 +3,19 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { resendOfferForOrphanedNFT } from "@/lib/protocol/xrpl";
 import { getOrphanedMints } from "@/lib/protocol/mint-log";
+import { createAcceptOfferPayload } from "@/lib/illiqua/xaman";
+
+function checkAdminSecret(request: NextRequest): boolean {
+  const secret = request.nextUrl.searchParams.get("secret");
+  return !!process.env.ADMIN_SECRET && secret === process.env.ADMIN_SECRET;
+}
 
 // GET — list all orphaned NFTs awaiting recovery
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!checkAdminSecret(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const orphans = await getOrphanedMints();
     return NextResponse.json({
@@ -21,8 +31,13 @@ export async function GET() {
   }
 }
 
-// POST — resend a sell offer for a specific orphaned NFT
+// POST — resend a sell offer for a specific orphaned NFT, then create the
+// Xaman accept payload for it so the buyer has an immediate QR/deep link.
 export async function POST(request: NextRequest) {
+  if (!checkAdminSecret(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { nftTokenId, destinationWallet } = await request.json();
 
@@ -38,12 +53,16 @@ export async function POST(request: NextRequest) {
       destinationWallet
     );
 
+    const payload = await createAcceptOfferPayload(offerResult.offerId);
+
     return NextResponse.json({
       success: true,
       nftTokenId,
       destinationWallet,
       offerTxHash: offerResult.txHash,
       offerId: offerResult.offerId,
+      qrPng: payload.qrPng,
+      deepLink: payload.deepLink,
       message: "Sell offer resent successfully. Buyer can now accept it in Xaman.",
     });
 
