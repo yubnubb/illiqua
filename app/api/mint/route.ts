@@ -44,8 +44,8 @@ async function getRandomAvailableCell(totalTokens: number): Promise<number | nul
   return getNextCellNumber();
 }
 
-async function validateCellAvailable(cellNumber: number): Promise<number | null> {
-  if (cellNumber < 1 || cellNumber > 100000) return null;
+async function validateCellAvailable(cellNumber: number, totalTokens: number): Promise<number | null> {
+  if (cellNumber < 1 || cellNumber > totalTokens) return null;
 
   const db = getSupabaseAdmin();
   const { data } = await db
@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
             { status: 400 }
           );
         }
-        cellNumber = await validateCellAvailable(requestedCell);
+        cellNumber = await validateCellAvailable(requestedCell, artwork.total_tokens);
         if (!cellNumber) {
           return NextResponse.json(
             { error: `Cell #${requestedCell} is already claimed or invalid` },
