@@ -16,7 +16,7 @@ import {
 
 type MintMode = "next" | "random" | "pick";
 
-async function getRandomAvailableCell(): Promise<number | null> {
+async function getRandomAvailableCell(totalTokens: number): Promise<number | null> {
   const db = getSupabaseAdmin();
 
   const { count: soldCount } = await db
@@ -24,7 +24,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
     .select("*", { count: "exact", head: true });
 
   const totalSold = soldCount ?? 0;
-  const totalAvailable = 100000 - totalSold;
+  const totalAvailable = totalTokens - totalSold;
 
   if (totalAvailable <= 0) return null;
 
@@ -36,7 +36,7 @@ async function getRandomAvailableCell(): Promise<number | null> {
 
   let attempts = 0;
   while (attempts < 100) {
-    const candidate = Math.floor(Math.random() * totalAvailable) + 1;
+    const candidate = Math.floor(Math.random() * totalTokens) + 1;
     if (!soldSet.has(candidate)) return candidate;
     attempts++;
   }
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
         break;
 
       case "random":
-        cellNumber = await getRandomAvailableCell();
+        cellNumber = await getRandomAvailableCell(artwork.total_tokens);
         if (!cellNumber) {
           return NextResponse.json(
             { error: "No available cells found" },
