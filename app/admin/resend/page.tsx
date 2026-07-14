@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
+const EXPLORER_URL = process.env.NEXT_PUBLIC_XRPL_EXPLORER_URL ?? "https://testnet.xrpl.org";
 
 type ResendResult = {
   nftTokenId: string;
@@ -149,7 +150,7 @@ export default function ResendOfferPage() {
                 Offer Tx Hash
               </p>
               <a
-                href={`https://testnet.xrpl.org/transactions/${result.offerTxHash}`}
+                href={`${EXPLORER_URL}/transactions/${result.offerTxHash}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[10px] text-[#FFD700]/60 hover:text-[#FFD700] break-all transition-colors"

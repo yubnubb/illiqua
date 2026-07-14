@@ -57,6 +57,8 @@ type DashboardData = {
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
 const REFRESH_INTERVAL = 10000;
+const EXPLORER_URL = process.env.NEXT_PUBLIC_XRPL_EXPLORER_URL ?? "https://testnet.xrpl.org";
+const EXPLORER_NETWORK_LABEL = EXPLORER_URL.includes("testnet") ? "testnet" : "mainnet";
 
 export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -165,7 +167,7 @@ export default function AdminDashboard() {
               XRPL On-Chain Transactions
             </div>
             <div className="text-[10px] text-white/25 tracking-[0.1em]">
-              SourceTag {sourceTag} · Live from testnet
+              SourceTag {sourceTag} · Live from {EXPLORER_NETWORK_LABEL}
             </div>
           </div>
           <div className="text-right">
@@ -205,7 +207,7 @@ export default function AdminDashboard() {
                     </span>
                     {tx.hash ? (
                       <a
-                        href={`https://testnet.xrpl.org/transactions/${tx.hash}`}
+                        href={`${EXPLORER_URL}/transactions/${tx.hash}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[9px] text-white/30 hover:text-white/70 transition-colors font-mono"
@@ -344,7 +346,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
                 <a
-                  href={`https://testnet.xrpl.org/transactions/${mint.mint_tx_hash}`}
+                  href={`${EXPLORER_URL}/transactions/${mint.mint_tx_hash}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[9px] text-[#FFD700]/40 hover:text-[#FFD700]/80 transition-colors break-all"
