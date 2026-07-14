@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createPaymentPayload } from "@/lib/illiqua/xaman";
 
-const PRICE_XRP = Number(process.env.XRPL_PRICE_XRP ?? 2);
+const PRICE_XRP = Number(process.env.NEXT_PUBLIC_TOKEN_PRICE_XRP ?? 2);
 
 export async function POST(request: NextRequest) {
   try {

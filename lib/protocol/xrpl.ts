@@ -27,7 +27,7 @@ const LEDGER_BUFFER = 15;
 
 // Sell offer price — same env var that app/api/buy/route.ts reads for the
 // payment payload, so the two amounts can never drift out of sync.
-const PRICE_XRP_DROPS = String(Math.round(Number(process.env.XRPL_PRICE_XRP ?? 2) * 1_000_000));
+const PRICE_XRP_DROPS = String(Math.round(Number(process.env.NEXT_PUBLIC_TOKEN_PRICE_XRP ?? 2) * 1_000_000));
 
 // Connect to XRPL
 export async function getClient(): Promise<Client> {
@@ -178,7 +178,7 @@ async function createSellOffer(
     SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
     Account: issuer.address,
     NFTokenID: nftTokenId,
-    Amount: PRICE_XRP_DROPS, // drops, from XRPL_PRICE_XRP env var (defaults to 2 XRP)
+    Amount: PRICE_XRP_DROPS, // drops, from NEXT_PUBLIC_TOKEN_PRICE_XRP env var (defaults to 2 XRP)
     Flags: 1, // tfSellNFToken
     Destination: destinationWallet,
   };
