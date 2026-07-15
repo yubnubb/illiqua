@@ -337,41 +337,18 @@ export async function getWalletBalance(address: string): Promise<string> {
 }
 
 // Extract NFT token ID from mint transaction metadata
-function extractNFTTokenId(
-  meta: Record<string, unknown>
-): string | null {
+function extractNFTTokenId(meta: Record<string, unknown>): string | null {
   const nodes = meta["AffectedNodes"] as Array<Record<string, unknown>>;
   if (!nodes) return null;
 
+  // First priority — ModifiedNode diff (most reliable, handles page reorganizations)
   for (const node of nodes) {
-    const created = node["CreatedNode"] as Record<string, unknown> | undefined;
-    if (created?.LedgerEntryType === "NFTokenPage") {
-      const newFields = created["NewFields"] as Record<string, unknown>;
-      const tokens = newFields?.["NFTokens"] as Array<
-        Record<string, unknown>
-      >;
-      if (tokens?.length > 0) {
-        const token = tokens[tokens.length - 1] as Record<string, unknown>;
-        const nftoken = token["NFToken"] as Record<string, unknown>;
-        return nftoken?.["NFTokenID"] as string;
-      }
-    }
-
-    const modified = node["ModifiedNode"] as
-      | Record<string, unknown>
-      | undefined;
+    const modified = node["ModifiedNode"] as Record<string, unknown> | undefined;
     if (modified?.LedgerEntryType === "NFTokenPage") {
       const finalFields = modified["FinalFields"] as Record<string, unknown>;
-      const previousFields = modified["PreviousFields"] as Record<
-        string,
-        unknown
-      >;
-      const finalTokens = finalFields?.["NFTokens"] as Array<
-        Record<string, unknown>
-      >;
-      const prevTokens = previousFields?.["NFTokens"] as Array<
-        Record<string, unknown>
-      >;
+      const previousFields = modified["PreviousFields"] as Record<string, unknown>;
+      const finalTokens = finalFields?.["NFTokens"] as Array<Record<string, unknown>>;
+      const prevTokens = previousFields?.["NFTokens"] as Array<Record<string, unknown>>;
 
       if (finalTokens && prevTokens) {
         const newToken = finalTokens.find(
@@ -386,6 +363,21 @@ function extractNFTTokenId(
           const nftoken = newToken["NFToken"] as Record<string, unknown>;
           return nftoken?.["NFTokenID"] as string;
         }
+      }
+    }
+  }
+
+  // Second priority — CreatedNode (only when a brand new NFTokenPage was created)
+  // In this case the page has exactly one token — the newly minted one
+  for (const node of nodes) {
+    const created = node["CreatedNode"] as Record<string, unknown> | undefined;
+    if (created?.LedgerEntryType === "NFTokenPage") {
+      const newFields = created["NewFields"] as Record<string, unknown>;
+      const tokens = newFields?.["NFTokens"] as Array<Record<string, unknown>>;
+      if (tokens?.length === 1) {
+        const token = tokens[0] as Record<string, unknown>;
+        const nftoken = token["NFToken"] as Record<string, unknown>;
+        return nftoken?.["NFTokenID"] as string;
       }
     }
   }
