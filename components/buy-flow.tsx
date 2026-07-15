@@ -71,6 +71,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("next");
   const [cellInput, setCellInput] = useState("");
+  const [cellAvailability, setCellAvailability] = useState<"idle" | "checking" | "available" | "taken" | "invalid">("idle");
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [emailSubmitting, setEmailSubmitting] = useState(false);
@@ -94,6 +95,35 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     const idx = progressIndexForStep(step);
     if (idx !== null) onStepChange?.(idx);
   }, [step, onStepChange]);
+
+  // ── Debounced availability check for "pick" mode ──────────────────────
+  useEffect(() => {
+    if (mode !== "pick" || !cellInput) {
+      setCellAvailability("idle");
+      return;
+    }
+
+    const num = parseInt(cellInput, 10);
+    if (!num || num < 1 || num > 100000) {
+      setCellAvailability("invalid");
+      return;
+    }
+
+    setCellAvailability("checking");
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/cells/check?cellNumber=${num}`);
+        const data = await res.json();
+        setCellAvailability(data.available ? "available" : data.reason === "invalid" ? "invalid" : "taken");
+      } catch (e) {
+        log("Cell availability check failed ✗", e);
+        setCellAvailability("idle");
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [mode, cellInput]);
 
   // ── Step: accept the NFT offer once minted ───────────────────────────
   const startAccept = useCallback(async (offerId: string, cellNumber: number, tokenId: string) => {
@@ -191,6 +221,11 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       return;
     }
 
+    if (mode === "pick" && cellAvailability !== "available") {
+      setError("Please choose an available cell before continuing");
+      return;
+    }
+
     log("Starting purchase", { walletAddress, mode, cellInput: cellInput || undefined });
     setStep("paying");
 
@@ -278,7 +313,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       setStep("error");
       setError(e instanceof Error ? e.message : "Something went wrong");
     }
-  }, [mode, cellInput, walletAddress, closeSocket, startAccept]);
+  }, [mode, cellInput, cellAvailability, walletAddress, closeSocket, startAccept]);
 
   const reset = () => {
     log("Flow reset");
@@ -365,16 +400,40 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
                 </p>
 
                 {m.id === "pick" && mode === "pick" && (
-                  <input
-                    type="number"
-                    min={1}
-                    max={100000}
-                    value={cellInput}
-                    onChange={(e) => setCellInput(e.target.value)}
-                    onClick={(e) => e.stopPropagation()}
-                    placeholder="Cell number (1 – 100,000)"
-                    className="mt-4 w-full bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[13px] text-white/80 placeholder-white/25 outline-none focus:border-[#FFD700]/40 transition-colors"
-                  />
+                  <>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100000}
+                      value={cellInput}
+                      onChange={(e) => setCellInput(e.target.value)}
+                      onClick={(e) => e.stopPropagation()}
+                      placeholder="Cell number (1 – 100,000)"
+                      className="mt-4 w-full bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[13px] text-white/80 placeholder-white/25 outline-none focus:border-[#FFD700]/40 transition-colors"
+                    />
+
+                    {cellAvailability !== "idle" && (
+                      <p
+                        style={MONO}
+                        className={`mt-2 text-[11px] ${
+                          cellAvailability === "checking"
+                            ? "text-white/30"
+                            : cellAvailability === "available"
+                            ? "text-green-400/80"
+                            : "text-red-400/80"
+                        }`}
+                      >
+                        {cellAvailability === "checking" &&
+                          "Checking availability..."}
+                        {cellAvailability === "available" &&
+                          `Cell #${parseInt(cellInput, 10).toString().padStart(6, "0")} is available`}
+                        {cellAvailability === "taken" &&
+                          `Cell #${parseInt(cellInput, 10).toString().padStart(6, "0")} is already claimed. Please choose another.`}
+                        {cellAvailability === "invalid" &&
+                          "Please enter a number between 1 and 100,000"}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             ))}
