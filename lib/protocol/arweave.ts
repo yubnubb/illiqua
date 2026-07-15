@@ -92,7 +92,7 @@ export function buildCellMetadata(
   gridCols: number = 400,
   gridRows: number = 250
 ): NFTMetadata {
-  const paddedNumber = cellNumber.toString().padStart(7, "0");
+  const paddedNumber = cellNumber.toString().padStart(6, "0");
   const purchaseDate = new Date().toISOString().split("T")[0];
 
   return {
