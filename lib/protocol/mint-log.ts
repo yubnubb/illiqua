@@ -1,4 +1,4 @@
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
 
 export type MintLogStage =
   | "mint_submitted"
