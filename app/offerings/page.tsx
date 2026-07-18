@@ -114,7 +114,7 @@ export default function OfferingsPage() {
                   View Gallery Reveal
                 </a>
                 <Link
-                  href="/offerings/ominous-ripples"
+                  href="/offerings/water"
                   style={{ fontFamily: "'DM Mono', monospace" }}
                   className="border border-white/15 text-white/40 text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
                 >
