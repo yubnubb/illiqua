@@ -77,7 +77,7 @@ export default function OminousRipplesOfferingPage() {
         <div className="flex flex-col gap-5 text-[13px] leading-relaxed text-white/40 max-w-[640px]" style={MONO}>
           <p>
             This offering is being paired with <span className="text-white/70">Water.org</span> as the
-            charity partner. Illiqua is in actively reaching out to them about it —{" "}
+            charity partner. Illiqua is actively reaching out to them about it —{" "}
             <span className="text-white/70">nothing is signed yet</span>, and this page describes a
             proposed structure, not a confirmed partnership.
           </p>
