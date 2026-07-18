@@ -43,3 +43,9 @@ public/artwork/*
 scripts/cells/*
 CLAUDE.md
 AGENTS.md
+
+# admin resend-offer CLI — reads real secrets locally, never committed
+scripts/resend-offer.ts
+scripts/.env
+scripts/.env.local
+!scripts/.env.example
