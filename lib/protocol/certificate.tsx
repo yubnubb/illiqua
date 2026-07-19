@@ -184,7 +184,7 @@ export async function buildCertificateImage(
           {/* ── Disclaimer ── */}
           <div style={{
             display: "flex", marginTop: 24, fontSize: 15,
-            letterSpacing: 1, color: "rgba(255,255,255,0.10)",
+            letterSpacing: 1, color: "rgba(255,255,255,0.55)",
             width: 740, textAlign: "center", flexWrap: "wrap",
             justifyContent: "center", lineHeight: 1.9,
           }}>
