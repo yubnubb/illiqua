@@ -58,11 +58,11 @@ export default function OminousRipplesOfferingPage() {
         </div>
 
         <h1 style={SERIF} className="text-[52px] md:text-[72px] italic font-light leading-[1.05] text-[#f5f0e8]">
-          Ominous Ripples
+          A Water.org Offering
         </h1>
 
         <p style={MONO} className="mt-5 text-[12px] md:text-[13px] tracking-[0.15em] text-white/40 uppercase">
-          Shepard Fairey · Edition 373 of 500 · Signed Original
+          Ominous Ripples · Shepard Fairey · Edition 373 of 500 · Signed Original
         </p>
 
         <p style={MONO} className="mt-10 text-[13px] text-white/45 leading-relaxed max-w-[560px]">
