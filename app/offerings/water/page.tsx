@@ -61,7 +61,7 @@ export default function OminousRipplesOfferingPage() {
           A Water.org Offering
         </h1>
 
-        <p style={MONO} className="mt-5 text-[24px] md:text-[26px] tracking-[0.15em] text-[#FFD700] uppercase">
+        <p style={MONO} className="mt-5 text-[17px] md:text-[17px] tracking-[0.15em] text-[#FFD700] uppercase">
           Ominous Ripples · Shepard Fairey · Edition 373 of 500 · Signed Original
         </p>
 
