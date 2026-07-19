@@ -53,6 +53,33 @@ export default function OfferingsPage() {
         </h1>
       </div>
 
+      {/* Xaman onboarding banner */}
+      <div className="relative z-10 max-w-[1100px] mx-auto w-full mb-10">
+        <div className="border border-[#FFD700]/30 bg-[#FFD700]/5 rounded-[4px] px-6 md:px-10 py-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <div
+              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              className="text-[26px] md:text-[30px] italic text-white/90 mb-2"
+            >
+              New to crypto? Get a Xaman wallet
+            </div>
+            <p
+              style={{ fontFamily: "'DM Mono', monospace" }}
+              className="text-[12px] tracking-[0.05em] text-white/40"
+            >
+              A beginner&apos;s setup guide, from downloading the app to funding your first wallet.
+            </p>
+          </div>
+          <Link
+            href="/getting-started"
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="bg-[#FFD700] text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3.5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer whitespace-nowrap text-center"
+          >
+            Start Here
+          </Link>
+        </div>
+      </div>
+
       {/* Offerings grid */}
       <div className="relative z-10 max-w-[1100px] mx-auto w-full flex flex-col gap-5 mb-20">
         {OFFERINGS.map((art) => (
