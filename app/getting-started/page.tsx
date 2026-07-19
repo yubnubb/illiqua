@@ -62,12 +62,12 @@ function StepRow({ step }: { step: Step }) {
         {step.num}
       </div>
       <div className="flex-1">
-        <div style={MONO} className="text-[13px] tracking-[0.1em] text-white/70 uppercase mb-2">
+        <div style={MONO} className="text-[16px] tracking-[0.1em] text-white/70 uppercase mb-2">
           {step.title}
         </div>
         <p
           style={MONO}
-          className={`text-[12px] leading-relaxed ${step.gold ? "text-[#FFD700]/85" : "text-white/35"}`}
+          className={`text-[16px] leading-relaxed ${step.gold ? "text-[#FFD700]/85" : "text-white/35"}`}
         >
           {step.desc}
         </p>
@@ -93,10 +93,10 @@ function VideoLinkCard({
       className="flex items-center justify-between gap-4 border border-white/10 rounded-[4px] bg-white/[0.02] px-6 py-5 hover:border-[#FFD700]/40 transition-colors cursor-pointer"
     >
       <div>
-        <div style={MONO} className="text-[12px] tracking-[0.1em] text-white/70 uppercase">
+        <div style={MONO} className="text-[15px] tracking-[0.1em] text-white/70 uppercase">
           {label}
         </div>
-        <div style={MONO} className="text-[10px] tracking-[0.1em] text-white/30 uppercase mt-1">
+        <div style={MONO} className="text-[13px] tracking-[0.1em] text-white/30 uppercase mt-1">
           {sublabel}
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function GettingStartedPage() {
 
       {/* ── HERO ── */}
       <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-10 py-20">
-        <p style={MONO} className="text-[11px] tracking-[0.3em] text-[#FFD700]/70 uppercase mb-10">
+        <p style={MONO} className="text-[13px] tracking-[0.3em] text-[#FFD700]/70 uppercase mb-10">
           Illiqua · Getting Started
         </p>
 
@@ -135,7 +135,7 @@ export default function GettingStartedPage() {
           New to crypto?
         </h1>
 
-        <p style={MONO} className="mt-8 text-[13px] text-white/45 leading-relaxed max-w-[560px]">
+        <p style={MONO} className="mt-8 text-[17px] text-white/45 leading-relaxed max-w-[560px]">
           This guide walks you from zero to owning your first certificate, even if you have
           never touched a crypto wallet before. It takes about ten minutes.
         </p>
@@ -144,10 +144,10 @@ export default function GettingStartedPage() {
       {/* ── WHAT IS XAMAN ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto">
-          <p style={MONO} className="text-[11px] tracking-[0.25em] text-[#FFD700] uppercase mb-6 text-center">
+          <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase mb-6 text-center">
             What Is Xaman
           </p>
-          <p style={MONO} className="text-[13px] leading-relaxed text-white/40 text-center mb-10">
+          <p style={MONO} className="text-[17px] leading-relaxed text-white/40 text-center mb-10">
             Xaman is a mobile wallet built specifically for the XRP Ledger. It holds your keys
             locally on your own phone, Illiqua never sees them and never has access to your funds.
             You approve every action yourself, in the app, before anything happens.
@@ -164,7 +164,7 @@ export default function GettingStartedPage() {
       {/* ── SET UP YOUR WALLET ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto">
-          <p style={MONO} className="text-[11px] tracking-[0.25em] text-[#FFD700] uppercase mb-10 text-center">
+          <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase mb-10 text-center">
             Set Up Your Wallet
           </p>
 
@@ -185,18 +185,18 @@ export default function GettingStartedPage() {
       {/* ── FUND YOUR WALLET ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto">
-          <p style={MONO} className="text-[11px] tracking-[0.25em] text-[#FFD700] uppercase mb-10 text-center">
+          <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase mb-10 text-center">
             Fund Your Wallet
           </p>
 
-          <p style={MONO} className="text-[13px] leading-relaxed text-white/40 mb-5">
+          <p style={MONO} className="text-[17px] leading-relaxed text-white/40 mb-5">
             The XRP Ledger requires every wallet to hold a small reserve, currently 1 XRP, just to
             exist. This is a network rule, not a fee, and it stays in your account, it is not
             spent. Holding your certificate itself adds a smaller reserve on top of that, about 0.2
             XRP, since it counts as one item your account owns.
           </p>
 
-          <p style={MONO} className="text-[13px] leading-relaxed text-[#FFD700]/80 mb-8">
+          <p style={MONO} className="text-[17px] leading-relaxed text-[#FFD700]/80 mb-8">
             This reserve is not a permanent loss. If you ever close your wallet entirely, most of
             it comes back to you through an AccountDelete transaction, a small community tool like
             xrpl.services can build this for you and hand the actual signing off to Xaman itself,
@@ -207,7 +207,7 @@ export default function GettingStartedPage() {
           </p>
 
           <div className="border border-[#FFD700]/30 bg-[#FFD700]/5 rounded-[4px] px-6 py-5 mb-10">
-            <p style={MONO} className="text-[12px] leading-relaxed text-white/60">
+            <p style={MONO} className="text-[17px] leading-relaxed text-white/60">
               Since a cell costs 2 XRP, plan to send around 3.5 XRP in total: roughly 1.2 XRP for
               the network reserve, 2 XRP for your certificate, and a small buffer for network fees.
             </p>
@@ -224,10 +224,10 @@ export default function GettingStartedPage() {
       {/* ── YOU'RE READY ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto text-center">
-          <p style={MONO} className="text-[11px] tracking-[0.25em] text-[#FFD700] uppercase mb-6">
+          <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase mb-6">
             You&apos;re Ready
           </p>
-          <p style={MONO} className="text-[13px] leading-relaxed text-white/40 mb-10 max-w-[480px] mx-auto">
+          <p style={MONO} className="text-[17px] leading-relaxed text-white/40 mb-10 max-w-[480px] mx-auto">
             Once your wallet is funded, head back to Illiqua and connect Xaman to buy your first
             cell.
           </p>
@@ -254,7 +254,7 @@ export default function GettingStartedPage() {
       {/* ── FOOTER DISCLAIMER ── */}
       <footer className="relative px-6 md:px-10 py-10 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto text-center">
-          <p style={MONO} className="text-[10px] text-white/15 leading-relaxed">
+          <p style={MONO} className="text-[11px] text-white/15 leading-relaxed">
             Crypto assets are volatile and self custody means you are solely responsible for your
             recovery phrase. Illiqua cannot recover a lost wallet on your behalf and does not
             provide financial advice.
