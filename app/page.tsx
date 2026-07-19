@@ -19,6 +19,7 @@ export default function LandingPage() {
           <a href="#mission" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Mission</a>
           <a href="/offerings" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Offerings</a>
           <a href="/gallery" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Gallery</a>
+          <a href="/getting-started" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">New to Crypto?</a>
           <a href="https://patinaprotocol.com" target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'DM Mono', monospace" }} className="text-[10px] tracking-[0.18em] text-[#FFD700]/50 uppercase hover:text-[#FFD700]/80 transition-colors">
             Patina Protocol ↗
           </a>
