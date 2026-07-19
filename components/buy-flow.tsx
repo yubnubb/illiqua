@@ -377,6 +377,17 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             Each cell is a unique position in the artwork grid. 400 columns, 250 rows, 100,000 cells total.
           </p>
 
+          <p style={MONO} className="text-[11px] tracking-[0.05em] text-white/25 text-center mb-8">
+            This purchase requires the Xaman wallet connected above — that&apos;s where your
+            certificate will be delivered ({walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}).{" "}
+            <a
+              href="/getting-started"
+              className="text-white/45 underline hover:text-white/70 transition-colors"
+            >
+              New to crypto? Get one here
+            </a>
+          </p>
+
           <div className="flex flex-col gap-4 w-full">
             {([
               { id: "next" as Mode, title: "Next Available", desc: "We assign you the next cell in sequence. Simple and easy." },

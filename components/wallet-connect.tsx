@@ -164,12 +164,23 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
       {status === "idle" && trigger === undefined && (
-        <button
-          onClick={startConnect}
-          className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
-        >
-          Connect Wallet
-        </button>
+        <>
+          <button
+            onClick={startConnect}
+            className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+          >
+            Connect Wallet
+          </button>
+          <p className="mt-3 text-white/25 text-[10px] tracking-[0.05em]">
+            A Xaman wallet is required to continue.{" "}
+            <a
+              href="/getting-started"
+              className="text-white/45 underline hover:text-white/70 transition-colors"
+            >
+              New to crypto? Get one here
+            </a>
+          </p>
+        </>
       )}
 
       {status === "loading" && (
