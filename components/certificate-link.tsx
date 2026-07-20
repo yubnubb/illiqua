@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 function isCertificateReady(mintedAt: string): boolean {
   const mintTime = new Date(mintedAt).getTime();
   const now = Date.now();
@@ -14,7 +16,13 @@ export default function CertificateLink({
   mintedAt: string;
   certificateArweaveUrl: string;
 }) {
-  if (isCertificateReady(mintedAt)) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setReady(isCertificateReady(mintedAt));
+  }, [mintedAt]);
+
+  if (ready) {
     return (
       <a
         href={certificateArweaveUrl}
