@@ -109,7 +109,6 @@ export async function reserveCell(
       grid_y: gridY,
       owner_wallet: walletAddress,
       status: "reserved",
-      minted_at: new Date().toISOString(),
     })
     .select("id")
     .single();
@@ -142,6 +141,7 @@ export async function confirmCell(
       certificate_arweave_url: certificateArweaveUrl,
       price_paid_xrp: pricePaidXrp,
       status: "minted",
+      minted_at: new Date().toISOString(),
     })
     .eq("cell_number", cellNumber)
     .eq("status", "reserved");
