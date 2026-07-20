@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import AccountEmailForm from "@/components/account-email-form";
+import CertificateLink from "@/components/certificate-link";
 
 type AccountCell = {
   cell_number: number;
@@ -117,15 +118,11 @@ export default async function AccountPage({
                       NFT {cell.nft_id}
                     </p>
                   )}
-                  {cell.certificate_arweave_url && (
-                    <a
-                      href={cell.certificate_arweave_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-white/40 text-[10px] tracking-[0.1em] uppercase underline hover:text-white/70 transition-colors"
-                    >
-                      View certificate
-                    </a>
+                  {cell.certificate_arweave_url && cell.minted_at && (
+                    <CertificateLink
+                      mintedAt={cell.minted_at}
+                      certificateArweaveUrl={cell.certificate_arweave_url}
+                    />
                   )}
                   {cell.minted_at && (
                     <p className="text-white/20 text-[9px] tracking-[0.05em] uppercase mt-1">
