@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 
 function isCertificateReady(mintedAt: string): boolean {
-  const mintTime = new Date(mintedAt).getTime();
+  const mintTime = new Date(mintedAt.endsWith("Z") ? mintedAt : mintedAt + "Z").getTime();
   const now = Date.now();
   const tenMinutes = 10 * 60 * 1000;
   return (now - mintTime) > tenMinutes;
