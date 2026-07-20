@@ -141,9 +141,9 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
           target="_blank"
           rel="noopener noreferrer"
           style={{ fontFamily: "'DM Mono', monospace" }}
-          className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium whitespace-nowrap"
+          className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium"
         >
-          Open in Xaman →
+          Mobile Users — Tap To Open Xaman
         </a>
         <img
           src={qrPng}

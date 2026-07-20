@@ -493,9 +493,9 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
                 target="_blank"
                 rel="noopener noreferrer"
                 style={MONO}
-                className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6 whitespace-nowrap"
+                className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6"
               >
-                Open in Xaman →
+                Mobile Users — Tap To Open Xaman
               </a>
 
               <img
@@ -546,7 +546,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
               </div>
               <div className="flex items-start gap-3">
                 <span className="text-[#FFD700]/60 text-[11px] mt-0.5 w-4 shrink-0">3.</span>
-                <span className="text-[11px] text-white/40 leading-relaxed">Return here — your collection will appear automatically</span>
+                <span className="text-[11px] text-white/40 leading-relaxed text-left">Return here, your collection will appear automatically</span>
               </div>
             </div>
 
