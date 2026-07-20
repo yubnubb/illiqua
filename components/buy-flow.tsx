@@ -586,7 +586,6 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             <button
               onClick={() => {
                 log("Purchase complete, redirecting to account", { walletAddress });
-                onComplete?.();
                 router.push(`/account?wallet=${encodeURIComponent(walletAddress)}`);
               }}
               style={MONO}
