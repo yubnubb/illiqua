@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import AccountEmailForm from "@/components/account-email-form";
 import CertificateLink from "@/components/certificate-link";
+import AccountConnect from "@/components/account-connect";
 
 type AccountCell = {
   cell_number: number;
@@ -39,15 +40,9 @@ export default async function AccountPage({
     return (
       <main
         style={monoStyle}
-        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-4 md:px-10 text-center"
+        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-4 md:px-10"
       >
-        <p className="text-white/40 text-[12px] tracking-[0.1em] uppercase">
-          Connect your wallet from the{" "}
-          <a href="/purchase" className="underline hover:text-white/70 transition-colors">
-            purchase page
-          </a>{" "}
-          to view your account
-        </p>
+        <AccountConnect />
       </main>
     );
   }
