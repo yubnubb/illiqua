@@ -46,7 +46,7 @@ export default function AboutPage() {
         </p>
 
         <h1 style={SERIF} className="text-[44px] md:text-[64px] italic font-light leading-[1.1] text-[#f5f0e8] max-w-[800px]">
-          Honest about what this is.
+          Charitable crowdfunding, reimagined around art.
         </h1>
 
         <p style={SERIF} className="mt-8 text-[19px] md:text-[22px] font-light italic text-[#c8c4b8] leading-relaxed max-w-[640px]">
