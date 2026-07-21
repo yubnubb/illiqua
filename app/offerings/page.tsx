@@ -136,14 +136,13 @@ export default function OfferingsPage() {
                   className="text-[12px] leading-relaxed text-white/55"
                 >
                   When you buy a certificate, the artwork is kept safe, cared for, and
-                  permanent. That is not a limitation, it is
-                  the point. You are not buying a fragment. You are buying your place in
-                  something that will outlast any single owner, a permanent on-chain record
-                  that says you were here, you participated, and this small corner of the
-                  artwork is yours. The piece is kept in proper storage and as the community
-                  grows, we plan to bring it out for yearly viewings, and one day perhaps a
-                  permanent gallery of community owned works. Your certificate is yours to
-                  keep, display, or trade. The painting stays whole. So does your stake in it.
+                  permanent. You are not buying a fragment of the canvas. You are buying
+                  your place in something larger, a permanent on-chain record that says
+                  you were here and this small corner of the artwork is yours. The piece
+                  is held in proper storage and as the community grows, we plan to bring
+                  it out for yearly viewings, and one day perhaps a permanent gallery of
+                  community owned works. Your certificate is yours to keep, display, or
+                  trade. The artwork stays whole.
                 </p>
               </div>
             )}
