@@ -456,8 +456,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
 
           <div className="border-l-2 border-[#FFD700]/50 pl-4 mt-8 w-full">
             <p style={MONO} className="text-[12px] leading-relaxed text-white/55">
-              When you buy a certificate, the artwork stays exactly where it belongs, cared
-              for, held in trust, and permanent. That is not a limitation, it is the point.
+              When you buy a certificate, the artwork is kept safe, cared for, and
+              permanent. That is not a limitation, it is the point.
               You are not buying a fragment. You are buying your place in something that will
               outlast any single owner, a permanent on-chain record that says you were here,
               you participated, and this small corner of the artwork is yours. The piece is

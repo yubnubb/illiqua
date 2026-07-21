@@ -135,8 +135,8 @@ export default function OfferingsPage() {
                   style={{ fontFamily: "'DM Mono', monospace" }}
                   className="text-[12px] leading-relaxed text-white/55"
                 >
-                  When you buy a certificate, the artwork stays exactly where it belongs,
-                  cared for, held in trust, and permanent. That is not a limitation, it is
+                  When you buy a certificate, the artwork is kept safe, cared for, and
+                  permanent. That is not a limitation, it is
                   the point. You are not buying a fragment. You are buying your place in
                   something that will outlast any single owner, a permanent on-chain record
                   that says you were here, you participated, and this small corner of the
