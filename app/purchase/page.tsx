@@ -13,7 +13,8 @@ const STEPS = [
   { label: "Connect Wallet", description: "Connect your Xaman wallet to get started" },
   { label: "Choose Your Cell", description: "Pick next available, random, or your own number" },
   { label: "Pay 2 XRP", description: "Approve the payment in your Xaman app" },
-  { label: "Accept and Done", description: "Accept your certificate into your wallet" },
+  { label: "Accept", description: "Accept your certificate into your wallet" },
+  { label: "Done", description: "Your certificate is delivered" },
 ];
 
 export default function PurchasePage() {

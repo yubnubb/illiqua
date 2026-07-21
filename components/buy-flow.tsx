@@ -12,7 +12,7 @@ type BuyFlowProps = {
   onStepChange?: (index: number) => void;
 };
 
-// Maps internal Step to the 0-3 index used by the left-column step journey
+// Maps internal Step to the 0-4 index used by the left-column step journey
 // in app/purchase/page.tsx. "error" reports nothing — the journey stays on
 // whatever step it was on when things broke.
 function progressIndexForStep(step: Step): number | null {
@@ -24,8 +24,9 @@ function progressIndexForStep(step: Step): number | null {
     case "minting":
       return 2;
     case "accepting":
-    case "done":
       return 3;
+    case "done":
+      return 4;
     case "error":
       return null;
   }
