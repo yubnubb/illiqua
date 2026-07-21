@@ -454,6 +454,18 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             <p className="text-red-400/80 text-[12px] mt-6 text-center">{error}</p>
           )}
 
+          <div className="border-l-2 border-[#FFD700]/50 pl-4 mt-8 w-full">
+            <p style={MONO} className="text-[12px] leading-relaxed text-white/55">
+              Buying a certificate does not mean the artwork comes to you. The physical piece
+              stays intact, on display, and in Illiqua&apos;s care. That is the whole point.
+              What you own is your certificate: a permanent, on-chain record of your
+              participation, corresponding to one exact position in the grid. The artwork will
+              never be divided, cut, or distributed. It will be exhibited, maintained, and made
+              available for yearly viewings. Your certificate is yours to keep, display, or
+              trade. The painting stays on the wall.
+            </p>
+          </div>
+
           <button
             onClick={startBuy}
             style={MONO}

@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#mission", label: "Mission" },
   { href: "/offerings", label: "Offerings" },
+  { href: "/about", label: "About" },
   { href: "/gallery", label: "Gallery" },
   { href: "/getting-started", label: "New to Crypto?" },
   { href: "/account", label: "My Collection" },
