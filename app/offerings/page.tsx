@@ -26,14 +26,20 @@ export default function OfferingsPage() {
           style={{ fontFamily: "'DM Mono', monospace" }}
           className="mb-5 text-[10px] tracking-[0.25em] text-white/28 uppercase"
         >
-          Current offerings
+          Illiqua · First Campaign
         </p>
         <h1
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
           className="text-[42px] font-light italic text-white/85"
         >
-          Works available for fractional ownership
+          Our First Campaign
         </h1>
+        <p
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="mt-4 text-[13px] text-white/40"
+        >
+          Join the campaign. Own a piece of the story.
+        </p>
       </div>
 
       {/* Xaman onboarding banner */}
