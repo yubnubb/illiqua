@@ -5,20 +5,6 @@ export default function OminousRipplesOfferingPage() {
   return (
     <main className="relative w-full flex flex-col bg-[#0a0a08] overflow-x-hidden">
 
-      {/* ── NAV ── */}
-      <nav className="relative z-10 flex items-center justify-between px-6 md:px-10 py-9">
-        <a
-          href="/"
-          style={MONO}
-          className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase hover:text-white/60 transition-colors"
-        >
-          Illiqua
-        </a>
-        <span style={MONO} className="text-[11px] tracking-[0.12em] text-white/30 uppercase">
-          Patina Protocol · XRPL
-        </span>
-      </nav>
-
       {/* ── HERO ── */}
       <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-10 py-20">
         <p style={MONO} className="text-[11px] tracking-[0.3em] text-[#FFD700]/70 uppercase mb-10">

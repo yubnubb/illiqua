@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Mono } from "next/font/google";
 import "./globals.css";
+import Navbar from "@/components/navbar";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -16,9 +17,9 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Illiqua — Own a piece of Ominous Ripples",
+  title: "Illiqua — Own a piece of Art History",
   description:
-    "A signed Shepard Fairey original, tokenized on the XRP Ledger. One hundred thousand certificates. One print. One ledger.",
+    "A signed Shepard Fairey original, tokenized for charityon the XRP Ledger. One hundred thousand certificates. One print. One ledger.",
 };
 
 export default function RootLayout({
@@ -28,7 +29,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${cormorant.variable} ${dmMono.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <Navbar />
+        {children}
+      </body>
     </html>
   );
 }

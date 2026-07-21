@@ -40,36 +40,6 @@ export default function PurchasePage() {
   return (
     <main className="flex flex-col md:flex-row min-h-screen bg-[#0a0a08]">
 
-      {/* Slim top bar, floats above both columns */}
-      <nav className="fixed top-0 inset-x-0 z-30 flex items-center justify-between px-4 md:px-8 py-5">
-        <a
-          href="/"
-          style={MONO}
-          className="text-[12px] tracking-[0.18em] text-white/60 uppercase hover:text-white/90 transition-colors"
-        >
-          Illiqua
-        </a>
-        {wallet && (
-          <div
-            style={MONO}
-            className="flex items-center gap-3 border border-white/10 rounded-[2px] px-3 py-1.5 bg-[#0a0a08]/90 backdrop-blur-sm"
-          >
-            <div className="flex items-center gap-2">
-              <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
-              <span className="text-white/60 text-[10px] tracking-[0.05em]">
-                {wallet.slice(0, 6)}...{wallet.slice(-4)}
-              </span>
-            </div>
-            <a
-              href={`/account?wallet=${encodeURIComponent(wallet)}`}
-              className="text-white/25 text-[9px] uppercase tracking-[0.1em] hover:text-white/60 transition-colors cursor-pointer"
-            >
-              My Collection
-            </a>
-          </div>
-        )}
-      </nav>
-
       {/* Beta gate modal — shown as overlay when needed */}
       {showBetaGate && (
         <BetaGate
@@ -82,7 +52,7 @@ export default function PurchasePage() {
       )}
 
       {/* Left column - step journey */}
-      <div className="w-full md:w-[40%] md:min-h-screen border-b md:border-b-0 md:border-r border-[#FFD700]/20 flex flex-col md:justify-center gap-4 p-4 md:p-10 pt-20 md:pt-24">
+      <div className="w-full md:w-[40%] md:min-h-screen border-b md:border-b-0 md:border-r border-[#FFD700]/20 flex flex-col md:justify-center gap-4 p-4 md:p-10">
 
         {/* Mobile — simple progress indicator only */}
         {currentStep >= 0 && currentStep < STEPS.length && (
@@ -125,7 +95,7 @@ export default function PurchasePage() {
       </div>
 
       {/* Right column - current step content */}
-      <div className="w-full md:w-[60%] min-h-screen flex flex-col items-center justify-center p-6 md:p-16 pt-24">
+      <div className="w-full md:w-[60%] min-h-screen flex flex-col items-center justify-center p-6 md:p-16">
         {!wallet ? (
           <>
             {!isConnecting && (

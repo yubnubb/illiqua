@@ -69,17 +69,11 @@ export default async function AccountPage({
 
   return (
     <main style={monoStyle} className="min-h-screen w-full bg-[#0a0a08] px-4 md:px-10 py-9">
-      <nav className="flex items-center justify-between mb-12">
-        <a
-          href="/"
-          className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase hover:text-white/60 transition-colors"
-        >
-          Illiqua
-        </a>
+      <div className="flex justify-end mb-12">
         <span className="text-white/60 text-[11px] tracking-[0.05em]">
           {account.wallet.slice(0, 6)}...{account.wallet.slice(-4)}
         </span>
-      </nav>
+      </div>
 
       <div className="max-w-[900px] mx-auto flex flex-col gap-8">
         <h1

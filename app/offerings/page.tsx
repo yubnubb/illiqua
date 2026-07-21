@@ -20,23 +20,6 @@ export default function OfferingsPage() {
   return (
     <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-4 md:px-10 py-9">
 
-      {/* Nav */}
-      <nav className="relative z-10 flex items-center justify-between mb-20">
-        <a
-          href="/"
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[13px] font-light tracking-[0.18em] text-white/90 uppercase hover:text-white/60 transition-colors"
-        >
-          Illiqua
-        </a>
-        <span
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[11px] tracking-[0.12em] text-white/30 uppercase"
-        >
-          Patina Protocol · XRPL
-        </span>
-      </nav>
-
       {/* Header */}
       <div className="relative z-10 text-center mb-16">
         <p

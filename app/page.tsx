@@ -9,23 +9,6 @@ export default function LandingPage() {
   return (
     <main className="relative w-full flex flex-col bg-[#0a0a08] overflow-x-hidden">
 
-      {/* ── NAV ── */}
-      <nav className="relative z-20 flex items-center justify-between px-6 md:px-10 py-9">
-        <span style={MONO} className="text-[13px] tracking-[0.18em] text-white/90 uppercase">
-          Illiqua
-        </span>
-        <div className="hidden md:flex items-center gap-8">
-          <a href="#how-it-works" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">How it works</a>
-          <a href="#mission" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Mission</a>
-          <a href="/offerings" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Offerings</a>
-          <a href="/gallery" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">Gallery</a>
-          <a href="/getting-started" style={MONO} className="text-[10px] tracking-[0.18em] text-white/35 uppercase hover:text-white/70 transition-colors">New to Crypto?</a>
-          <a href="https://patinaprotocol.com" target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'DM Mono', monospace" }} className="text-[10px] tracking-[0.18em] text-[#FFD700]/50 uppercase hover:text-[#FFD700]/80 transition-colors">
-            Patina Protocol ↗
-          </a>
-        </div>
-      </nav>
-
       {/* ── WAITLIST ── */}
       <section className="relative z-20 flex flex-col items-center justify-center py-8 border-b border-[#FFD700]/20 bg-[#FFD700]/5">
         <p
