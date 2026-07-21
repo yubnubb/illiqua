@@ -135,13 +135,15 @@ export default function OfferingsPage() {
                   style={{ fontFamily: "'DM Mono', monospace" }}
                   className="text-[12px] leading-relaxed text-white/55"
                 >
-                  Buying a certificate does not mean the artwork comes to you. The physical
-                  piece stays intact, on display, and in Illiqua&apos;s care. That is the whole
-                  point. What you own is your certificate: a permanent, on-chain record of
-                  your participation, corresponding to one exact position in the grid. The
-                  artwork will never be divided, cut, or distributed. It will be exhibited,
-                  maintained, and made available for yearly viewings. Your certificate is
-                  yours to keep, display, or trade. The painting stays on the wall.
+                  When you buy a certificate, the artwork stays exactly where it belongs,
+                  cared for, held in trust, and permanent. That is not a limitation, it is
+                  the point. You are not buying a fragment. You are buying your place in
+                  something that will outlast any single owner, a permanent on-chain record
+                  that says you were here, you participated, and this small corner of the
+                  artwork is yours. The piece is kept in proper storage and as the community
+                  grows, we plan to bring it out for yearly viewings, and one day perhaps a
+                  permanent gallery of community owned works. Your certificate is yours to
+                  keep, display, or trade. The painting stays whole. So does your stake in it.
                 </p>
               </div>
             )}
