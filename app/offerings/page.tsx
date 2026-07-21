@@ -22,24 +22,12 @@ export default function OfferingsPage() {
 
       {/* Header */}
       <div className="relative z-10 text-center mb-16">
-        <p
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="mb-5 text-[10px] tracking-[0.25em] text-white/28 uppercase"
-        >
-          Illiqua · First Campaign
-        </p>
         <h1
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
           className="text-[42px] font-light italic text-white/85"
         >
-          Our First Campaign
-        </h1>
-        <p
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="mt-4 text-[13px] text-white/40"
-        >
           Join the campaign. Own a piece of the story.
-        </p>
+        </h1>
       </div>
 
       {/* Xaman onboarding banner */}
