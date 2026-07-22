@@ -166,38 +166,56 @@ export async function POST(request: NextRequest) {
     // Wrapped in try/catch — if anything fails after reservation, release the
     // cell so it becomes available again rather than being stuck as 'reserved'.
     try {
-    const artworkRes = await fetch(arweaveUrl(artwork.arweave_master_url));
-    if (!artworkRes.ok) {
-      throw new Error(
-        `Failed to fetch artwork from Arweave: ${artworkRes.status}`
+    const db = getSupabaseAdmin();
+    const { data: preGenerated } = await db
+      .from("certificate_assets")
+      .select("certificate_arweave_id, certificate_arweave_url")
+      .eq("cell_number", cellNumber)
+      .single();
+
+    let certificateArweaveId: string;
+    let certificateUrl: string;
+
+    if (preGenerated) {
+      console.log(`[mint] Using pre-generated certificate for cell ${cellNumber}`);
+      certificateArweaveId = preGenerated.certificate_arweave_id;
+      certificateUrl = preGenerated.certificate_arweave_url;
+    } else {
+      console.log(`[mint] No pre-generated certificate found for cell ${cellNumber}, generating on the fly`);
+
+      const artworkRes = await fetch(arweaveUrl(artwork.arweave_master_url));
+      if (!artworkRes.ok) {
+        throw new Error(
+          `Failed to fetch artwork from Arweave: ${artworkRes.status}`
+        );
+      }
+      const artworkArrayBuffer = await artworkRes.arrayBuffer();
+      const artworkBuffer = Buffer.from(artworkArrayBuffer);
+      const artworkMimeType =
+        artworkRes.headers.get("content-type") ?? "image/svg+xml";
+      const artworkDataUri = `data:${artworkMimeType};base64,${artworkBuffer.toString("base64")}`;
+
+      const certificatePng = await buildCertificateImage(
+        cellNumber,
+        gridX,
+        gridY,
+        artworkDataUri,
+        artwork.total_tokens,
+        artwork.grid_cols,
+        artwork.grid_rows,
+        artwork.name,
+        artwork.artist,
+        artwork.edition_number,
+        artwork.edition_size
       );
+
+      certificateArweaveId = await uploadToArweave(
+        certificatePng,
+        "image/png",
+        { "Asset-Type": "Certificate", "Cell-Number": cellNumber.toString() }
+      );
+      certificateUrl = arweaveUrl(certificateArweaveId);
     }
-    const artworkArrayBuffer = await artworkRes.arrayBuffer();
-    const artworkBuffer = Buffer.from(artworkArrayBuffer);
-    const artworkMimeType =
-      artworkRes.headers.get("content-type") ?? "image/svg+xml";
-    const artworkDataUri = `data:${artworkMimeType};base64,${artworkBuffer.toString("base64")}`;
-
-    const certificatePng = await buildCertificateImage(
-      cellNumber,
-      gridX,
-      gridY,
-      artworkDataUri,
-      artwork.total_tokens,
-      artwork.grid_cols,
-      artwork.grid_rows,
-      artwork.name,
-      artwork.artist,
-      artwork.edition_number,
-      artwork.edition_size
-    );
-
-    const certificateArweaveId = await uploadToArweave(
-      certificatePng,
-      "image/png",
-      { "Asset-Type": "Certificate", "Cell-Number": cellNumber.toString() }
-    );
-    const certificateUrl = arweaveUrl(certificateArweaveId);
 
     // ── Step 5: Build and upload NFT metadata to Arweave ────────────────────
     // IMPORTANT: pass the bare certificateArweaveId here, NOT certificateUrl —
