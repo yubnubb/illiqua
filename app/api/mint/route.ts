@@ -239,7 +239,7 @@ export async function POST(request: NextRequest) {
       metadataUrl,
       mintResult.offerId,
       certificateUrl,
-      1
+      Number(process.env.NEXT_PUBLIC_TOKEN_PRICE_XRP ?? 2)
     );
 
     if (!cellConfirmed) {
