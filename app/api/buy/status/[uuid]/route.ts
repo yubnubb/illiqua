@@ -108,7 +108,7 @@ export async function GET(
     });
 
     const mintRes = await fetch(
-      `${process.env.NEXT_PUBLIC_APP_URL}/api/mint`,
+      `${request.nextUrl.origin}/api/mint`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
