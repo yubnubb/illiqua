@@ -18,7 +18,7 @@ async function getAccount(wallet: string): Promise<{
   email: string | null;
   cells: AccountCell[];
 } | null> {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/account/${wallet}`, {
+  const res = await fetch(`/api/account/${wallet}`, {
     cache: "no-store",
   });
 
