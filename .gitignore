@@ -49,3 +49,7 @@ scripts/resend-offer.ts
 scripts/.env
 scripts/.env.local
 !scripts/.env.example
+
+scripts/generate-certificates-local.ts
+scripts/upload-certificates-to-arweave.ts
+scripts/output/

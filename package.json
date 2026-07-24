@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "generate-certs": "ts-node --project tsconfig.scripts.json -r tsconfig-paths/register scripts/generate-certificates-local.ts",
+    "upload-certs": "ts-node --project tsconfig.scripts.json -r tsconfig-paths/register scripts/upload-certificates-to-arweave.ts"
   },
   "dependencies": {
     "@irys/arweave": "^0.0.5",
