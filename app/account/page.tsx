@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import AccountEmailForm from "@/components/account-email-form";
 import CertificateLink from "@/components/certificate-link";
 import AccountConnect from "@/components/account-connect";
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
 
 type AccountCell = {
   cell_number: number;
@@ -18,14 +19,29 @@ async function getAccount(wallet: string): Promise<{
   email: string | null;
   cells: AccountCell[];
 } | null> {
-  const res = await fetch(`/api/account/${wallet}`, {
-    cache: "no-store",
-  });
+  try {
+    const db = getSupabaseAdmin();
 
-  const data = await res.json();
-  if (!data.success) return null;
+    const { data: holder } = await db
+      .from("holders")
+      .select("email")
+      .eq("wallet_address", wallet)
+      .maybeSingle();
 
-  return { wallet: data.wallet, email: data.email, cells: data.cells };
+    const { data: cells, error } = await db
+      .from("cells")
+      .select("cell_number, grid_x, grid_y, nft_id, certificate_arweave_url, minted_at")
+      .eq("owner_wallet", wallet)
+      .eq("status", "minted")
+      .order("cell_number", { ascending: true });
+
+    if (error) throw error;
+
+    return { wallet, email: holder?.email ?? null, cells: cells ?? [] };
+  } catch (error) {
+    console.error("Account lookup error:", error);
+    return null;
+  }
 }
 
 export default async function AccountPage({
