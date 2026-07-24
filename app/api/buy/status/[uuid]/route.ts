@@ -111,7 +111,7 @@ export async function GET(
       `${request.nextUrl.origin}/api/mint`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "" },
         body: JSON.stringify({
           walletAddress,
           mode,
