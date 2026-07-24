@@ -78,6 +78,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const [emailSubmitting, setEmailSubmitting] = useState(false);
   const [qrPng, setQrPng] = useState<string | null>(null);
   const [deepLink, setDeepLink] = useState<string | null>(null);
+  const [mintSeconds, setMintSeconds] = useState(0);
+  const [mintStage, setMintStage] = useState(0);
   const [result, setResult] = useState<{ cellNumber: number; tokenId: string; offerId: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const cleanupWsRef = useRef<(() => void) | null>(null);
@@ -125,6 +127,27 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
 
     return () => clearTimeout(timer);
   }, [mode, cellInput]);
+
+  useEffect(() => {
+    if (step !== "minting") return;
+    setMintSeconds(0);
+    setMintStage(0);
+
+    const secondsTimer = setInterval(() => {
+      setMintSeconds(s => s + 1);
+    }, 1000);
+
+    const stageTimers = [
+      setTimeout(() => setMintStage(1), 2000),
+      setTimeout(() => setMintStage(2), 8000),
+      setTimeout(() => setMintStage(3), 15000),
+    ];
+
+    return () => {
+      clearInterval(secondsTimer);
+      stageTimers.forEach(t => clearTimeout(t));
+    };
+  }, [step]);
 
   // ── Step: accept the NFT offer once minted ───────────────────────────
   const startAccept = useCallback(async (offerId: string, cellNumber: number, tokenId: string) => {
@@ -529,10 +552,24 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
           )}
 
           {step === "minting" && (
-            <div className="flex flex-col items-center gap-4 mt-4">
+            <div className="flex flex-col items-center gap-6 mt-4 w-full max-w-[400px]">
               <div className="w-6 h-6 border-2 border-white/20 border-t-[#FFD700]/70 rounded-full animate-spin" />
-              <p style={MONO} className="text-[12px] text-white/45 uppercase tracking-[0.1em] max-w-[360px] leading-relaxed">
-                Payment confirmed. Minting your certificate. This takes about 30 seconds.
+              <div className="flex flex-col items-center gap-1 w-full">
+                <p style={MONO} className="text-[12px] text-white/60 uppercase tracking-[0.1em]">
+                  {["Reserving your cell", "Minting on XRP Ledger", "Creating your sell offer", "Almost there..."][mintStage]}
+                </p>
+                <p style={MONO} className="text-[11px] text-white/30">
+                  {mintSeconds}s
+                </p>
+              </div>
+              <div className="w-full h-[2px] bg-white/10 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#FFD700] transition-all duration-1000"
+                  style={{ width: ["5%", "35%", "65%", "85%"][mintStage] }}
+                />
+              </div>
+              <p style={MONO} className="text-[11px] text-white/25 text-center">
+                Your payment is confirmed. Please keep this window open.
               </p>
             </div>
           )}
