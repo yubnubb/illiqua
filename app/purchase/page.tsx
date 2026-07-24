@@ -12,8 +12,8 @@ const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 const STEPS = [
   { label: "Connect Wallet", description: "Connect your Xaman wallet to get started" },
   { label: "Choose Your Cell", description: "Pick next available, random, or your own number" },
-  { label: "Pay 2 XRP", description: "Approve the payment in your Xaman app" },
-  { label: "Accept", description: "Accept your certificate into your wallet" },
+  { label: "Mint", description: "We mint your certificate on the XRP Ledger" },
+  { label: "Accept and Pay", description: "Pay 2 XRP and receive your certificate in Xaman" },
   { label: "Done", description: "Your certificate is delivered" },
 ];
 

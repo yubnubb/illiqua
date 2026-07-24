@@ -16,6 +16,32 @@ import {
 
 type MintMode = "next" | "random" | "pick";
 
+const TWO_MINUTES_MS = 2 * 60 * 1000;
+
+// A "reserved" row blocks its cell number until it's confirmed by a
+// successful mint. If the reservation is older than 2 minutes it means the
+// mint pipeline died mid-flight (Xaman timeout, server error, closed tab) —
+// release it so the cell can be claimed again. Returns true once the cell
+// number is free to reserve (no row at all, or a stale reservation just
+// cleared); false if it's genuinely taken (minted, or reserved recently).
+async function releaseIfStaleReservation(cellNumber: number): Promise<boolean> {
+  const db = getSupabaseAdmin();
+  const { data } = await db
+    .from("cells")
+    .select("status, created_at")
+    .eq("cell_number", cellNumber)
+    .maybeSingle();
+
+  if (!data) return true;
+  if (data.status !== "reserved") return false;
+
+  const reservedAt = new Date(data.created_at).getTime();
+  if (Date.now() - reservedAt < TWO_MINUTES_MS) return false;
+
+  await releaseCell(cellNumber);
+  return true;
+}
+
 async function getRandomAvailableCell(totalTokens: number): Promise<number | null> {
   const db = getSupabaseAdmin();
 
@@ -47,15 +73,8 @@ async function getRandomAvailableCell(totalTokens: number): Promise<number | nul
 async function validateCellAvailable(cellNumber: number, totalTokens: number): Promise<number | null> {
   if (cellNumber < 1 || cellNumber > totalTokens) return null;
 
-  const db = getSupabaseAdmin();
-  const { data } = await db
-    .from("cells")
-    .select("cell_number")
-    .eq("cell_number", cellNumber)
-    .single();
-
-  if (data) return null;
-  return cellNumber;
+  const available = await releaseIfStaleReservation(cellNumber);
+  return available ? cellNumber : null;
 }
 
 export async function POST(request: NextRequest) {
@@ -148,12 +167,27 @@ export async function POST(request: NextRequest) {
     // The unique constraint on cell_number means only one concurrent request
     // can succeed — any race condition is caught here instantly, not after an
     // expensive XRPL transaction has already been submitted.
-    const reservationId = await reserveCell(
+    let reservationId = await reserveCell(
       cellNumber,
       walletAddress,
       artwork.grid_cols ?? 400,
       artwork.grid_rows ?? 250
     );
+
+    if (!reservationId) {
+      // The insert failed because a row already exists for this cell — if
+      // that row is a reservation stuck for more than 2 minutes, clear it
+      // and retry once instead of blocking the buyer indefinitely.
+      const freed = await releaseIfStaleReservation(cellNumber);
+      if (freed) {
+        reservationId = await reserveCell(
+          cellNumber,
+          walletAddress,
+          artwork.grid_cols ?? 400,
+          artwork.grid_rows ?? 250
+        );
+      }
+    }
 
     if (!reservationId) {
       return NextResponse.json(

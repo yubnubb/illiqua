@@ -4,7 +4,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 type Mode = "next" | "random" | "pick";
-type Step = "email" | "select" | "paying" | "minting" | "accepting" | "done" | "error";
+type Step = "email" | "select" | "showcase" | "minting" | "paying" | "done" | "error";
 
 type BuyFlowProps = {
   walletAddress: string;
@@ -19,11 +19,11 @@ function progressIndexForStep(step: Step): number | null {
   switch (step) {
     case "email":
     case "select":
+    case "showcase":
       return 1;
-    case "paying":
     case "minting":
       return 2;
-    case "accepting":
+    case "paying":
       return 3;
     case "done":
       return 4;
@@ -82,6 +82,9 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const [mintStage, setMintStage] = useState(0);
   const [result, setResult] = useState<{ cellNumber: number; tokenId: string; offerId: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [certificateUrl, setCertificateUrl] = useState<string | null>(null);
+  const [certificateFound, setCertificateFound] = useState(false);
+  const [certificateLoading, setCertificateLoading] = useState(false);
   const cleanupWsRef = useRef<(() => void) | null>(null);
 
   const closeSocket = useCallback(() => {
@@ -149,9 +152,42 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     };
   }, [step]);
 
-  // ── Step: accept the NFT offer once minted ───────────────────────────
-  const startAccept = useCallback(async (offerId: string, cellNumber: number, tokenId: string) => {
-    log("ENTER startAccept", { offerId, cellNumber, tokenId });
+  // ── Step: look up the pre-generated certificate for the showcase screen ──
+  // "next"/"random" modes don't have a cell number until the mint route
+  // resolves one server-side, so there's nothing to look up yet — the
+  // showcase screen falls back to its placeholder state for those modes.
+  useEffect(() => {
+    if (step !== "showcase") return;
+
+    if (mode !== "pick" || !cellInput) {
+      setCertificateUrl(null);
+      setCertificateFound(false);
+      setCertificateLoading(false);
+      return;
+    }
+
+    const cellNumber = parseInt(cellInput, 10);
+    setCertificateLoading(true);
+
+    fetch(`/api/cells/certificate?cellNumber=${cellNumber}`)
+      .then((res) => res.json())
+      .then((data) => {
+        log("GET /api/cells/certificate ←", data);
+        setCertificateFound(!!data.found);
+        setCertificateUrl(data.certificateUrl ?? null);
+      })
+      .catch((e) => {
+        log("Certificate lookup failed ✗", e);
+        setCertificateFound(false);
+        setCertificateUrl(null);
+      })
+      .finally(() => setCertificateLoading(false));
+  }, [step, mode, cellInput]);
+
+  // ── Step: accept-and-pay — buyer pays 2 XRP and receives the NFT in the
+  // same Xaman transaction by accepting the sell offer created during mint ──
+  const startPay = useCallback(async (offerId: string, cellNumber: number, tokenId: string) => {
+    log("ENTER startPay", { offerId, cellNumber, tokenId });
 
     if (!offerId) {
       setStep("error");
@@ -159,7 +195,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       return;
     }
 
-    setStep("accepting");
+    setStep("paying");
 
     try {
       const res = await fetch("/api/accept", {
@@ -175,28 +211,27 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
 
       setQrPng(data.qrPng);
       setDeepLink(data.deepLink);
-      log("Accept payload created — opening websocket", { uuid: data.uuid });
+      log("Accept-and-pay payload created — opening websocket", { uuid: data.uuid });
 
-      // Replace polling with websocket for accept step
       cleanupWsRef.current = listenToXamanSocket(
         data.websocketUrl,
         (signed) => {
           if (signed) {
-            log("Certificate accepted ✓", { cellNumber, tokenId });
+            log("Accepted and paid ✓", { cellNumber, tokenId });
             setResult({ cellNumber, tokenId, offerId });
             setStep("done");
           } else {
-            log("Accept rejected by user");
+            log("Accept-and-pay rejected by user");
             setStep("error");
-            setError("Certificate acceptance was rejected in Xaman");
+            setError("Payment was rejected in Xaman");
           }
         }
       );
 
     } catch (e) {
-      log("Accept flow failed ✗", e);
+      log("Accept-and-pay flow failed ✗", e);
       setStep("error");
-      setError(e instanceof Error ? e.message : "Failed to start certificate acceptance");
+      setError(e instanceof Error ? e.message : "Failed to start payment");
     }
   }, []);
 
@@ -236,7 +271,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     setStep("select");
   }, []);
 
-  const startBuy = useCallback(async () => {
+  // ── Step: validate the cell choice, then move to the certificate showcase ──
+  const goToShowcase = useCallback(() => {
     setError(null);
     closeSocket();
 
@@ -250,8 +286,17 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       return;
     }
 
-    log("Starting purchase", { walletAddress, mode, cellInput: cellInput || undefined });
-    setStep("paying");
+    log("Proceeding to certificate showcase", { walletAddress, mode, cellInput: cellInput || undefined });
+    setStep("showcase");
+  }, [mode, cellInput, cellAvailability, walletAddress, closeSocket]);
+
+  // ── Step: mint the NFT server-side, no Xaman interaction yet ─────────────
+  const startMint = useCallback(async () => {
+    setError(null);
+    closeSocket();
+
+    log("Starting mint", { walletAddress, mode, cellInput: cellInput || undefined });
+    setStep("minting");
 
     try {
       const requestBody = {
@@ -259,85 +304,26 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
         mode,
         ...(mode === "pick" && { cellNumber: parseInt(cellInput, 10) }),
       };
-      log("POST /api/buy →", requestBody);
+      log("POST /api/mint →", requestBody);
 
-      const res = await fetch("/api/buy", {
+      const res = await fetch("/api/mint", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(requestBody),
       });
 
       const data = await res.json();
-      log("POST /api/buy ←", data);
+      log("POST /api/mint ←", data);
 
-      if (!data.success) throw new Error(data.error || "Failed to start purchase");
+      if (!data.success) throw new Error(data.error || "Failed to mint");
 
-      setQrPng(data.qrPng);
-      setDeepLink(data.deepLink);
-      log("Payment payload created — opening websocket", { uuid: data.uuid });
-
-      const query = new URLSearchParams({
-        wallet: walletAddress,
-        mode,
-        ...(mode === "pick" && { cellNumber: cellInput }),
-      });
-
-      // Replace polling with websocket for payment detection
-      cleanupWsRef.current = listenToXamanSocket(
-        data.websocketUrl,
-        async (signed) => {
-          if (!signed) {
-            log("Payment rejected by user");
-            setStep("error");
-            setError("Payment was rejected in Xaman");
-            return;
-          }
-
-          // Payment signed — show minting spinner and trigger mint via status route
-          log("Payment signed in Xaman — triggering mint");
-          setStep("minting");
-
-          // Poll the buy status route until mint completes.
-          // This is server-side work (XRPL mint + Arweave upload) that can
-          // take 30-60s — we still need to poll here but this is our own
-          // server, not the Xaman API, so no rate limit risk.
-          const mintPoll = setInterval(async () => {
-            try {
-              const statusUrl = `/api/buy/status/${data.uuid}?${query.toString()}`;
-              const statusRes = await fetch(statusUrl);
-              const statusData = await statusRes.json();
-
-              log("Mint poll ←", statusData);
-
-              if (statusData.minted) {
-                clearInterval(mintPoll);
-                log("Mint complete ✓", statusData);
-                void startAccept(
-                  statusData.nft.offerId,
-                  statusData.cell.cellNumber,
-                  statusData.nft.tokenId
-                );
-              }
-
-              if (statusData.mintError) {
-                clearInterval(mintPoll);
-                log("Mint failed ✗", statusData.mintError);
-                setStep("error");
-                setError(statusData.mintError);
-              }
-            } catch (pollError) {
-              log("Mint poll error (will retry)", pollError);
-            }
-          }, 3000);
-        }
-      );
-
+      void startPay(data.nft.offerId, data.cell.cellNumber, data.nft.tokenId);
     } catch (e) {
-      log("Purchase failed ✗", e);
+      log("Mint failed ✗", e);
       setStep("error");
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e.message : "Minting failed");
     }
-  }, [mode, cellInput, cellAvailability, walletAddress, closeSocket, startAccept]);
+  }, [mode, cellInput, walletAddress, closeSocket, startPay]);
 
   const reset = () => {
     log("Flow reset");
@@ -347,6 +333,9 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     setDeepLink(null);
     setResult(null);
     setError(null);
+    setCertificateUrl(null);
+    setCertificateFound(false);
+    setCertificateLoading(false);
   };
 
   return (
@@ -492,7 +481,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
           </div>
 
           <button
-            onClick={startBuy}
+            onClick={goToShowcase}
             style={MONO}
             className="mt-10 w-full bg-white/90 text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase py-5 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
           >
@@ -509,96 +498,105 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
         </div>
       )}
 
-      {(step === "paying" || step === "minting") && (
+      {step === "showcase" && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
           <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
-            Approve your payment
+            Your certificate
           </h1>
 
-          {step === "paying" && qrPng && (
-            <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto px-4">
-              <div className="flex flex-col gap-2 w-full">
-                {["Open your Xaman app on your phone", "Scan the QR code below", "Approve the payment of 2 XRP"].map((line, i) => (
-                  <p key={line} style={MONO} className="text-[12px] text-white/40 text-left">
-                    {i + 1}. {line}
-                  </p>
-                ))}
-              </div>
-
-              <a
-                href={deepLink ?? "#"}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={MONO}
-                className="w-full max-w-[320px] bg-[#FFD700] text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-4 md:px-8 py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer text-center block font-medium mb-6"
-              >
-                Mobile Users — Tap To Open Xaman
-              </a>
-
-              <img
-                src={qrPng}
-                alt="Xaman QR code"
-                className="w-[240px] h-[240px] min-w-[240px] min-h-[240px] bg-white rounded-[2px] flex-shrink-0"
-              />
-
-              <button
-                onClick={reset}
-                style={MONO}
-                className="text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
-
-          {step === "minting" && (
-            <div className="flex flex-col items-center gap-6 mt-4 w-full max-w-[400px]">
+          {certificateLoading ? (
+            <div className="w-full max-w-[400px] aspect-[3/4] flex items-center justify-center mb-6">
               <div className="w-6 h-6 border-2 border-white/20 border-t-[#FFD700]/70 rounded-full animate-spin" />
-              <div className="flex flex-col items-center gap-1 w-full">
-                <p style={MONO} className="text-[12px] text-white/60 uppercase tracking-[0.1em]">
-                  {["Reserving your cell", "Minting on XRP Ledger", "Creating your sell offer", "Almost there..."][mintStage]}
-                </p>
-                <p style={MONO} className="text-[11px] text-white/30">
-                  {mintSeconds}s
-                </p>
-              </div>
-              <div className="w-full h-[2px] bg-white/10 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#FFD700] transition-all duration-1000"
-                  style={{ width: ["5%", "35%", "65%", "85%"][mintStage] }}
-                />
-              </div>
-              <p style={MONO} className="text-[11px] text-white/25 text-center">
-                Your payment is confirmed. Please keep this window open.
+            </div>
+          ) : certificateFound && certificateUrl ? (
+            <img
+              src={certificateUrl}
+              alt="Your certificate"
+              className="w-full max-w-[400px] border border-[#FFD700]/50 rounded-[2px] mb-6"
+            />
+          ) : (
+            <div className="w-full max-w-[400px] aspect-[3/4] bg-white/[0.02] border border-[#FFD700]/20 rounded-[2px] flex items-center justify-center mb-6">
+              <p style={MONO} className="text-[12px] text-white/30 tracking-[0.1em] uppercase">
+                Certificate generating...
               </p>
             </div>
           )}
+
+          {mode === "pick" && cellInput && (
+            <p style={SERIF} className="italic text-[24px] text-white/85 mb-2">
+              Cell #{parseInt(cellInput, 10).toString().padStart(6, "0")}
+            </p>
+          )}
+
+          <p style={MONO} className="text-[12px] text-white/35 mb-10 leading-relaxed max-w-[400px]">
+            This is your certificate. It will be permanently stored on the XRP
+            Ledger and Arweave.
+          </p>
+
+          <button
+            onClick={startMint}
+            style={MONO}
+            className="w-full bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer"
+          >
+            Mint and Pay 2 XRP
+          </button>
+
+          <button
+            onClick={reset}
+            style={MONO}
+            className="mt-6 text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
+          >
+            Cancel
+          </button>
         </div>
       )}
 
-      {step === "accepting" && qrPng && (
+      {step === "minting" && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
-          <h2 style={SERIF} className="text-[32px] italic text-white/90 text-center mb-2">
-            One last step
-          </h2>
-          <p style={MONO} className="text-[12px] text-white/40 tracking-[0.1em] text-center mb-8">
-            Your NFT is minted and waiting. Tap the button below to accept it into your Xaman wallet.
-          </p>
+          <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
+            Minting your certificate
+          </h1>
+
+          <div className="flex flex-col items-center gap-6 mt-4 w-full max-w-[400px]">
+            <div className="w-6 h-6 border-2 border-white/20 border-t-[#FFD700]/70 rounded-full animate-spin" />
+            <div className="flex flex-col items-center gap-1 w-full">
+              <p style={MONO} className="text-[12px] text-white/60 uppercase tracking-[0.1em]">
+                {["Reserving your cell", "Minting on XRP Ledger", "Creating your sell offer", "Almost there..."][mintStage]}
+              </p>
+              <p style={MONO} className="text-[11px] text-white/30">
+                {mintSeconds}s
+              </p>
+            </div>
+            <div className="w-full h-[2px] bg-white/10 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#FFD700] transition-all duration-1000"
+                style={{ width: ["5%", "35%", "65%", "85%"][mintStage] }}
+              />
+            </div>
+            <p style={MONO} className="text-[11px] text-white/25 text-center">
+              Please keep this window open while we mint your certificate.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {step === "paying" && qrPng && (
+        <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
+          <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
+            Accept and pay 2 XRP
+          </h1>
 
           <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto px-4">
-            <div style={MONO} className="flex flex-col gap-3 w-full">
-              <div className="flex items-start gap-3">
-                <span className="text-[#FFD700]/60 text-[11px] mt-0.5 w-4 shrink-0">1.</span>
-                <span className="text-[11px] text-white/40 leading-relaxed">Tap the gold button below to open Xaman</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="text-[#FFD700]/60 text-[11px] mt-0.5 w-4 shrink-0">2.</span>
-                <span className="text-[11px] text-white/40 leading-relaxed">Review and slide to accept your certificate</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="text-[#FFD700]/60 text-[11px] mt-0.5 w-4 shrink-0">3.</span>
-                <span className="text-[11px] text-white/40 leading-relaxed text-left">Return here, your collection will appear automatically</span>
-              </div>
+            <div className="flex flex-col gap-2 w-full">
+              {[
+                "Open your Xaman app on your phone",
+                "Scan the QR code below",
+                "Review and slide to accept. You will pay 2 XRP and receive your certificate",
+              ].map((line, i) => (
+                <p key={line} style={MONO} className="text-[12px] text-white/40 text-left">
+                  {i + 1}. {line}
+                </p>
+              ))}
             </div>
 
             <a
@@ -616,6 +614,14 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
               alt="Xaman QR code"
               className="w-[240px] h-[240px] min-w-[240px] min-h-[240px] bg-white rounded-[2px] flex-shrink-0"
             />
+
+            <button
+              onClick={reset}
+              style={MONO}
+              className="text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
+            >
+              Cancel
+            </button>
           </div>
         </div>
       )}
@@ -631,6 +637,14 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
 
           <div style={{ ...SERIF, color: "#c8c4b8" }} className="text-[64px] font-light leading-none mb-10">
             #{result.cellNumber.toString().padStart(6, "0")}
+          </div>
+
+          <div className="border border-[#FFD700]/40 bg-[#FFD700]/[0.05] rounded-[2px] px-6 py-4 max-w-[420px] mb-10">
+            <p style={MONO} className="text-[11px] text-white/60 leading-relaxed">
+              Your certificate has arrived in your Xaman wallet. The name and image may
+              take a few minutes to appear. This is completely normal and resolves
+              automatically.
+            </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-4">

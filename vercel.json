@@ -4,5 +4,13 @@
       "path": "/api/cron/keepalive",
       "schedule": "0 9 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "app/api/mint/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/buy/status/[uuid]/route.ts": {
+      "maxDuration": 60
+    }
+  }
 }
