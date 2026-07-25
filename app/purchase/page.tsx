@@ -13,7 +13,7 @@ const STEPS = [
   { label: "Connect Wallet", description: "Connect your Xaman wallet to get started" },
   { label: "Choose Your Cell", description: "Pick next available, random, or your own number" },
   { label: "Mint", description: "We mint your certificate on the XRP Ledger" },
-  { label: "Accept and Pay", description: "Pay 2 XRP and receive your certificate in Xaman" },
+  { label: "Accept and Donate", description: "Donate and receive your certificate in Xaman" },
   { label: "Done", description: "Your certificate is delivered" },
 ];
 
