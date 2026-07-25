@@ -148,6 +148,50 @@ export default function UltrasoundForEveryMotherOfferingPage() {
         </div>
       </section>
 
+      {/* ── THE PEOPLE BEHIND THIS ── */}
+      <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.08]">
+        <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-12">
+          <SectionLabel>The People Behind This</SectionLabel>
+          <div className="flex flex-col gap-6">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-4">
+              {/* Instituto Saude Para Todos care team */}
+              <div className="aspect-[4/3] bg-white/[0.03] border border-white/10 rounded-[4px] flex items-center justify-center">
+                <p style={MONO} className="text-[10px] text-white/20 uppercase tracking-[0.1em]">
+                  Photo coming soon
+                </p>
+              </div>
+
+              {/* Meetings with the local community */}
+              <div className="aspect-[4/3] bg-white/[0.03] border border-white/10 rounded-[4px] flex items-center justify-center">
+                <p style={MONO} className="text-[10px] text-white/20 uppercase tracking-[0.1em]">
+                  Photo coming soon
+                </p>
+              </div>
+
+              {/* Patients waiting for care */}
+              <div className="aspect-[4/3] bg-white/[0.03] border border-white/10 rounded-[4px] flex items-center justify-center">
+                <p style={MONO} className="text-[10px] text-white/20 uppercase tracking-[0.1em]">
+                  Photo coming soon
+                </p>
+              </div>
+
+              {/* Medical consultation in progress */}
+              <div className="aspect-[4/3] bg-white/[0.03] border border-white/10 rounded-[4px] flex items-center justify-center">
+                <p style={MONO} className="text-[10px] text-white/20 uppercase tracking-[0.1em]">
+                  Photo coming soon
+                </p>
+              </div>
+            </div>
+
+            <p style={MONO} className="text-[13px] text-white/50 leading-relaxed max-w-[640px]">
+              Instituto Saude Para Todos is already operating. 140 expectant mothers are
+              served every month in Imperatriz, Maranhao. These photos will show the real
+              faces and real care behind this campaign.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ── WHERE THE MONEY GOES ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.08]">
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-12">
