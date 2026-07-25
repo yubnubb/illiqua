@@ -113,7 +113,7 @@ export default async function AccountPage({
                   className="flex flex-col gap-2 border border-white/10 rounded-[4px] p-5 bg-[#141410]"
                 >
                   <p className="text-white/85 text-[14px]">
-                    Cell #{cell.cell_number.toString().padStart(6, "0")}
+                    Cell #{cell.cell_number.toString().padStart(4, "0")}
                   </p>
                   <p className="text-white/35 text-[10px] tracking-[0.05em] uppercase">
                     Grid position {cell.grid_x}, {cell.grid_y}

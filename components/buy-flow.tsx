@@ -515,9 +515,9 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
                         {cellAvailability === "checking" &&
                           "Checking availability..."}
                         {cellAvailability === "available" &&
-                          `Cell #${parseInt(cellInput, 10).toString().padStart(6, "0")} is available`}
+                          `Cell #${parseInt(cellInput, 10).toString().padStart(4, "0")} is available`}
                         {cellAvailability === "taken" &&
-                          `Cell #${parseInt(cellInput, 10).toString().padStart(6, "0")} is already claimed. Please choose another.`}
+                          `Cell #${parseInt(cellInput, 10).toString().padStart(4, "0")} is already claimed. Please choose another.`}
                         {cellAvailability === "invalid" &&
                           "Please enter a number between 1 and 5,000"}
                       </p>
@@ -644,7 +644,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
           {certificateFound && certificateUrl && previewCellNumber !== null && (
             <div className="flex flex-col items-center mb-2">
               <p style={SERIF} className="italic text-[28px] text-white/80">
-                Cell #{previewCellNumber.toString().padStart(6, "0")}
+                Cell #{previewCellNumber.toString().padStart(4, "0")}
               </p>
               {mode !== "pick" && (
                 <p style={MONO} className="mt-1 text-[10px] text-white/25 text-center">
@@ -755,14 +755,14 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       {step === "done" && result && (
         <div className="flex flex-col items-center text-center">
           <h1 style={SERIF} className="text-[44px] font-light text-white/92 mb-3">
-            You own Cell #{result.cellNumber.toString().padStart(6, "0")}
+            You own Cell #{result.cellNumber.toString().padStart(4, "0")}
           </h1>
           <p style={MONO} className="text-[12px] tracking-[0.2em] text-[#FFD700]/70 uppercase mb-8">
             Delivered to your Xaman wallet
           </p>
 
           <div style={{ ...SERIF, color: "#c8c4b8" }} className="text-[64px] font-light leading-none mb-10">
-            #{result.cellNumber.toString().padStart(6, "0")}
+            #{result.cellNumber.toString().padStart(4, "0")}
           </div>
 
           <div className="border border-[#FFD700]/40 bg-[#FFD700]/[0.05] rounded-[2px] px-6 py-4 max-w-[420px] mb-10">

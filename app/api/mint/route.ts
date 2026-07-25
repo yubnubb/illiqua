@@ -351,7 +351,7 @@ export async function POST(request: NextRequest) {
         arweaveId: certificateArweaveId,
         arweaveUrl: certificateUrl,
       },
-      message: `Cell #${cellNumber.toString().padStart(7, "0")} minted successfully via ${mode} mode`,
+      message: `Cell #${cellNumber.toString().padStart(4, "0")} minted successfully via ${mode} mode`,
     });
 
     } catch (mintError) {

@@ -53,7 +53,7 @@ export async function buildCertificateImage(
   editionSize: number = 500,
   nftTokenId: string = ""
 ): Promise<Buffer> {
-  const paddedNumber = cellNumber.toString().padStart(6, "0");
+  const paddedNumber = cellNumber.toString().padStart(4, "0");
   const ownershipPct = (100 / totalSupply).toFixed(3);
   const issuedDate   = new Date().toISOString().split("T")[0];
   const artistLine   = `${artistName.toUpperCase()} · EDITION ${editionNumber} OF ${editionSize} · SIGNED ORIGINAL`;
