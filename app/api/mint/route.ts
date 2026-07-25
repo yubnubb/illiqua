@@ -81,11 +81,16 @@ export async function POST(request: NextRequest) {
   try {
     // ── Step 1: Parse request ─────────────────────────────────────────────
     const body = await request.json();
-    const { walletAddress, mode = "next", cellNumber: requestedCell } = body as {
+    const { walletAddress, mode = "next", cellNumber: requestedCell, paymentAmount } = body as {
       walletAddress: string;
       mode: MintMode;
       cellNumber?: number;
+      paymentAmount?: number;
     };
+
+    // Buyer's chosen contribution — floored at the 2 XRP minimum regardless
+    // of what the client sends, since this value becomes the sell offer price.
+    const saleAmountXrp = Math.max(2, Number(paymentAmount) || 2);
 
     if (!walletAddress) {
       return NextResponse.json(
@@ -273,7 +278,7 @@ export async function POST(request: NextRequest) {
     const metadataUrl = arweaveUrl(metadataArweaveId);
 
     // ── Step 6: Mint NFT on XRPL ────────────────────────────────────────────
-    const mintResult = await mintCellNFT(metadataUrl, walletAddress, cellNumber);
+    const mintResult = await mintCellNFT(metadataUrl, walletAddress, cellNumber, saleAmountXrp);
 
     if (!mintResult.success) {
       // Mint failed — release the reservation so the cell becomes available again
@@ -291,7 +296,7 @@ export async function POST(request: NextRequest) {
       metadataUrl,
       mintResult.offerId,
       certificateUrl,
-      Number(process.env.NEXT_PUBLIC_TOKEN_PRICE_XRP ?? 2)
+      saleAmountXrp
     );
 
     if (!cellConfirmed) {

@@ -34,6 +34,7 @@ function progressIndexForStep(step: Step): number | null {
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
+const PRESET_AMOUNTS = [2, 4, 6, 10];
 
 function log(label: string, data?: unknown) {
   console.log(`%c[Illiqua] ${label}`, "color:#FFD700;font-weight:bold", data ?? "");
@@ -85,6 +86,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const [certificateUrl, setCertificateUrl] = useState<string | null>(null);
   const [certificateFound, setCertificateFound] = useState(false);
   const [certificateLoading, setCertificateLoading] = useState(false);
+  const [paymentAmount, setPaymentAmount] = useState<number>(2);
+  const [customAmount, setCustomAmount] = useState("");
   const cleanupWsRef = useRef<(() => void) | null>(null);
 
   const closeSocket = useCallback(() => {
@@ -271,6 +274,13 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     setStep("select");
   }, []);
 
+  const selectPreset = useCallback((value: number) => {
+    setCustomAmount("");
+    setPaymentAmount(value);
+  }, []);
+
+  const customAmountInvalid = customAmount !== "" && parseFloat(customAmount) < 2;
+
   // ── Step: validate the cell choice, then move to the certificate showcase ──
   const goToShowcase = useCallback(() => {
     setError(null);
@@ -286,9 +296,14 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       return;
     }
 
-    log("Proceeding to certificate showcase", { walletAddress, mode, cellInput: cellInput || undefined });
+    if (!paymentAmount || paymentAmount < 2) {
+      setError("Minimum contribution is 2 XRP");
+      return;
+    }
+
+    log("Proceeding to certificate showcase", { walletAddress, mode, cellInput: cellInput || undefined, paymentAmount });
     setStep("showcase");
-  }, [mode, cellInput, cellAvailability, walletAddress, closeSocket]);
+  }, [mode, cellInput, cellAvailability, walletAddress, closeSocket, paymentAmount]);
 
   // ── Step: mint the NFT server-side, no Xaman interaction yet ─────────────
   const startMint = useCallback(async () => {
@@ -302,6 +317,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       const requestBody = {
         walletAddress,
         mode,
+        paymentAmount,
         ...(mode === "pick" && { cellNumber: parseInt(cellInput, 10) }),
       };
       log("POST /api/mint →", requestBody);
@@ -323,7 +339,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       setStep("error");
       setError(e instanceof Error ? e.message : "Minting failed");
     }
-  }, [mode, cellInput, walletAddress, closeSocket, startPay]);
+  }, [mode, cellInput, walletAddress, paymentAmount, closeSocket, startPay]);
 
   const reset = () => {
     log("Flow reset");
@@ -336,6 +352,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     setCertificateUrl(null);
     setCertificateFound(false);
     setCertificateLoading(false);
+    setPaymentAmount(2);
+    setCustomAmount("");
   };
 
   return (
@@ -467,6 +485,60 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             <p className="text-red-400/80 text-[12px] mt-6 text-center">{error}</p>
           )}
 
+          <div className="mt-8 w-full">
+            <p style={MONO} className="text-[10px] tracking-[0.2em] uppercase text-white/30 mb-4">
+              Choose your contribution
+            </p>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {PRESET_AMOUNTS.map((amount) => {
+                const isSelected = customAmount === "" && paymentAmount === amount;
+                return (
+                  <button
+                    key={amount}
+                    type="button"
+                    onClick={() => selectPreset(amount)}
+                    style={MONO}
+                    className={
+                      isSelected
+                        ? "border border-[#FFD700]/60 bg-[#FFD700]/[0.06] rounded-[2px] text-[11px] tracking-[0.1em] uppercase text-[#FFD700]/90 py-3"
+                        : "border border-white/15 rounded-[2px] text-[11px] tracking-[0.1em] uppercase text-white/40 py-3 hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
+                    }
+                  >
+                    {amount} XRP
+                  </button>
+                );
+              })}
+            </div>
+
+            <p style={MONO} className="mt-4 text-[10px] text-white/25">
+              Or enter a custom amount (minimum 2 XRP)
+            </p>
+
+            <input
+              type="number"
+              min={2}
+              step={1}
+              value={customAmount}
+              onChange={(e) => {
+                const val = e.target.value;
+                setCustomAmount(val);
+                const num = parseFloat(val);
+                if (val !== "" && !Number.isNaN(num)) {
+                  setPaymentAmount(num);
+                }
+              }}
+              placeholder="Custom XRP amount"
+              className="mt-2 w-full bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[13px] text-white/80 placeholder-white/25 outline-none focus:border-white/40 transition-colors"
+            />
+
+            {customAmountInvalid && (
+              <p style={MONO} className="mt-2 text-red-400/80 text-[11px]">
+                Minimum contribution is 2 XRP
+              </p>
+            )}
+          </div>
+
           <div className="border-l-2 border-[#FFD700]/50 pl-4 mt-8 w-full">
             <p style={MONO} className="text-[12px] leading-relaxed text-white/55">
               When you buy a certificate, the artwork is kept safe, cared for, and
@@ -538,7 +610,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             style={MONO}
             className="w-full bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer"
           >
-            Mint and Pay 2 XRP
+            Mint and Pay {paymentAmount} XRP
           </button>
 
           <button
@@ -583,7 +655,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       {step === "paying" && qrPng && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
           <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
-            Accept and pay 2 XRP
+            Accept and pay {paymentAmount} XRP
           </h1>
 
           <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto px-4">
@@ -591,7 +663,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
               {[
                 "Open your Xaman app on your phone",
                 "Scan the QR code below",
-                "Review and slide to accept. You will pay 2 XRP and receive your certificate",
+                `Review and slide to accept. You will pay ${paymentAmount} XRP and receive your certificate`,
               ].map((line, i) => (
                 <p key={line} style={MONO} className="text-[12px] text-white/40 text-left">
                   {i + 1}. {line}

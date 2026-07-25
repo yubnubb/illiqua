@@ -3,8 +3,6 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createPaymentPayload } from "@/lib/illiqua/xaman";
 
-const PRICE_XRP = Number(process.env.NEXT_PUBLIC_TOKEN_PRICE_XRP ?? 2);
-
 export async function POST(request: NextRequest) {
   try {
     const issuerAddress = process.env.XRPL_ISSUER_ADDRESS;
@@ -16,7 +14,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { walletAddress, mode, cellNumber } = await request.json();
+    const { walletAddress, mode, cellNumber, paymentAmount = 2 } = await request.json();
 
     if (!walletAddress) {
       return NextResponse.json(
@@ -25,6 +23,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Floor at the 2 XRP minimum regardless of what the client sends.
+    const amountXrp = Math.max(2, Number(paymentAmount) || 2);
+
     const memo =
       mode === "pick" && cellNumber
         ? `Illiqua: Cell #${cellNumber}`
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     const payload = await createPaymentPayload(
       issuerAddress,
-      PRICE_XRP,
+      amountXrp,
       memo
     );
 

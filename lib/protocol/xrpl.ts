@@ -47,7 +47,8 @@ export function getIssuerWallet(): Wallet {
 export async function mintCellNFT(
   metadataIpfsUrl: string,
   destinationWallet: string,
-  cellNumber: number
+  cellNumber: number,
+  saleAmountXrp?: number
 ): Promise<MintResult> {
   const client = await getClient();
 
@@ -118,13 +119,18 @@ export async function mintCellNFT(
     });
 
     // Now create a sell offer for 1 XRP to the buyer
+    const saleAmountDrops = saleAmountXrp
+      ? String(Math.round(saleAmountXrp * 1_000_000))
+      : PRICE_XRP_DROPS;
+
     let offerResult: { txHash: string; offerId: string };
     try {
       offerResult = await createSellOffer(
         client,
         issuer,
         nftTokenId,
-        destinationWallet
+        destinationWallet,
+        saleAmountDrops
       );
     } catch (offerError) {
       // CRITICAL: NFT minted successfully but offer creation failed.
@@ -171,14 +177,15 @@ async function createSellOffer(
   client: Client,
   issuer: Wallet,
   nftTokenId: string,
-  destinationWallet: string
+  destinationWallet: string,
+  amountDrops: string = PRICE_XRP_DROPS
 ): Promise<{ txHash: string; offerId: string }> {
   const offerTx: NFTokenCreateOffer = {
     TransactionType: "NFTokenCreateOffer",
     SourceTag: parseInt(process.env.XRPL_SOURCE_TAG ?? "0"),
     Account: issuer.address,
     NFTokenID: nftTokenId,
-    Amount: PRICE_XRP_DROPS, // drops, from NEXT_PUBLIC_TOKEN_PRICE_XRP env var (defaults to 2 XRP)
+    Amount: amountDrops, // drops — buyer's chosen contribution, defaults to NEXT_PUBLIC_TOKEN_PRICE_XRP
     Flags: 1, // tfSellNFToken
     Destination: destinationWallet,
   };
