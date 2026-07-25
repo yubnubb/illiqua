@@ -8,7 +8,7 @@ const OFFERINGS = [
     name: "Ominous Ripples",
     artist: "Shepard Fairey",
     edition: "373 of 500",
-    cells: "100,000",
+    cells: "5,000",
     price: "2 XRP",
     status: "active",
     image: "/artwork/Ominous_Ripples_373.png",

@@ -114,7 +114,7 @@ export default function PurchasePage() {
                   style={MONO}
                   className="mt-6 text-[13px] tracking-[0.08em] text-white/35 uppercase leading-relaxed max-w-[440px]"
                 >
-                  A signed Shepard Fairey original. 100,000 certificates. One XRP Ledger.
+                  A signed Shepard Fairey original. 5,000 certificates. One XRP Ledger.
                 </p>
 
                 <div className="mt-12 flex flex-col gap-4 w-full max-w-[420px] text-left">

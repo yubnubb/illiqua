@@ -278,9 +278,9 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
             {[
-              { num: "100,000", label: "Certificates" },
+              { num: "5,000", label: "Certificates" },
               { num: "2 XRP", label: "Per certificate" },
-              { num: "400×250", label: "Grid" },
+              { num: "100×50", label: "Grid" },
             ].map((stat) => (
               <div key={stat.label} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-6">
                 <div className="text-[22px] text-white/75 tracking-[-0.02em] mb-1">{stat.num}</div>

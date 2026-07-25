@@ -114,7 +114,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     }
 
     const num = parseInt(cellInput, 10);
-    if (!num || num < 1 || num > 100000) {
+    if (!num || num < 1 || num > 5000) {
       setCellAvailability("invalid");
       return;
     }
@@ -331,8 +331,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     setError(null);
     closeSocket();
 
-    if (mode === "pick" && (!cellInput || parseInt(cellInput, 10) < 1 || parseInt(cellInput, 10) > 100000)) {
-      setError("Enter a cell number between 1 and 100,000");
+    if (mode === "pick" && (!cellInput || parseInt(cellInput, 10) < 1 || parseInt(cellInput, 10) > 5000)) {
+      setError("Enter a cell number between 1 and 5,000");
       return;
     }
 
@@ -450,7 +450,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             Choose your cell
           </h1>
           <p style={MONO} className="text-[12px] tracking-[0.05em] text-white/35 text-center max-w-[480px] mb-12 leading-relaxed">
-            Each cell is a unique position in the artwork grid. 400 columns, 250 rows, 100,000 cells total.
+            Each cell is a unique position in the artwork grid. 100 columns, 50 rows, 5,000 cells total.
           </p>
 
           <p style={MONO} className="text-[11px] tracking-[0.05em] text-white/25 text-center mb-8">
@@ -467,8 +467,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
           <div className="flex flex-col gap-4 w-full">
             {([
               { id: "next" as Mode, title: "Next Available", desc: "We assign you the next cell in sequence. Simple and easy." },
-              { id: "random" as Mode, title: "Surprise Me", desc: "We pick a random cell anywhere in the 100,000 cell grid." },
-              { id: "pick" as Mode, title: "Choose a Number", desc: "Enter any number between 1 and 100,000 to pick your exact cell." },
+              { id: "random" as Mode, title: "Surprise Me", desc: "We pick a random cell anywhere in the 5,000 cell grid." },
+              { id: "pick" as Mode, title: "Choose a Number", desc: "Enter any number between 1 and 5,000 to pick your exact cell." },
             ]).map((m) => (
               <div
                 key={m.id}
@@ -491,11 +491,11 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
                     <input
                       type="number"
                       min={1}
-                      max={100000}
+                      max={5000}
                       value={cellInput}
                       onChange={(e) => setCellInput(e.target.value)}
                       onClick={(e) => e.stopPropagation()}
-                      placeholder="Cell number (1 – 100,000)"
+                      placeholder="Cell number (1 - 5,000)"
                       className="mt-4 w-full bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[13px] text-white/80 placeholder-white/25 outline-none focus:border-[#FFD700]/40 transition-colors"
                     />
 
@@ -517,7 +517,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
                         {cellAvailability === "taken" &&
                           `Cell #${parseInt(cellInput, 10).toString().padStart(6, "0")} is already claimed. Please choose another.`}
                         {cellAvailability === "invalid" &&
-                          "Please enter a number between 1 and 100,000"}
+                          "Please enter a number between 1 and 5,000"}
                       </p>
                     )}
                   </>
