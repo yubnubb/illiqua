@@ -118,42 +118,60 @@ export async function POST(request: NextRequest) {
     // ── Step 3: Resolve cell number based on mode ─────────────────────────
     let cellNumber: number | null = null;
 
-    switch (mode) {
-      case "next":
-        cellNumber = await getNextCellNumber();
-        break;
+    // If a specific cell was previewed for next/random mode, use it
+    // directly rather than picking a new one — this ensures the user
+    // gets the cell they saw in the showcase preview.
+    // Fall back to normal mode resolution if validation fails.
+    if ((mode === "next" || mode === "random") && requestedCell) {
+      const validated = await validateCellAvailable(
+        requestedCell,
+        artwork.total_tokens
+      );
+      if (validated) {
+        cellNumber = validated;
+      }
+      // If cell was taken between preview and mint, fall through
+      // to the switch statement to pick a fresh one
+    }
 
-      case "random":
-        cellNumber = await getRandomAvailableCell(artwork.total_tokens);
-        if (!cellNumber) {
-          return NextResponse.json(
-            { error: "No available cells found" },
-            { status: 410 }
-          );
-        }
-        break;
+    if (!cellNumber) {
+      switch (mode) {
+        case "next":
+          cellNumber = await getNextCellNumber();
+          break;
 
-      case "pick":
-        if (!requestedCell) {
+        case "random":
+          cellNumber = await getRandomAvailableCell(artwork.total_tokens);
+          if (!cellNumber) {
+            return NextResponse.json(
+              { error: "No available cells found" },
+              { status: 410 }
+            );
+          }
+          break;
+
+        case "pick":
+          if (!requestedCell) {
+            return NextResponse.json(
+              { error: "cellNumber is required for pick mode" },
+              { status: 400 }
+            );
+          }
+          cellNumber = await validateCellAvailable(requestedCell, artwork.total_tokens);
+          if (!cellNumber) {
+            return NextResponse.json(
+              { error: `Cell #${requestedCell} is already claimed or invalid` },
+              { status: 409 }
+            );
+          }
+          break;
+
+        default:
           return NextResponse.json(
-            { error: "cellNumber is required for pick mode" },
+            { error: "Invalid mode. Use next, random, or pick" },
             { status: 400 }
           );
-        }
-        cellNumber = await validateCellAvailable(requestedCell, artwork.total_tokens);
-        if (!cellNumber) {
-          return NextResponse.json(
-            { error: `Cell #${requestedCell} is already claimed or invalid` },
-            { status: 409 }
-          );
-        }
-        break;
-
-      default:
-        return NextResponse.json(
-          { error: "Invalid mode. Use next, random, or pick" },
-          { status: 400 }
-        );
+      }
     }
 
     if (!cellNumber) {

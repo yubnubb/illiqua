@@ -364,6 +364,8 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
         mode,
         paymentAmount,
         ...(mode === "pick" && { cellNumber: parseInt(cellInput, 10) }),
+        ...(mode === "random" && previewCellNumber && { cellNumber: previewCellNumber }),
+        ...(mode === "next" && previewCellNumber && { cellNumber: previewCellNumber }),
       };
       log("POST /api/mint →", requestBody);
 
@@ -384,7 +386,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       setStep("error");
       setError(e instanceof Error ? e.message : "Minting failed");
     }
-  }, [mode, cellInput, walletAddress, paymentAmount, closeSocket, startPay]);
+  }, [mode, cellInput, walletAddress, paymentAmount, previewCellNumber, closeSocket, startPay]);
 
   const reset = () => {
     log("Flow reset");
