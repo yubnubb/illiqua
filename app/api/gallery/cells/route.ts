@@ -44,8 +44,8 @@ export async function GET(request: NextRequest) {
       walletCells,
       totalSold: cells?.length ?? 0,
       artworkUrl: artwork?.arweave_master_url
-        ? '/artwork/placeholder.png'
-        : "/artwork/placeholder.png",
+        ? arweaveUrl(artwork.arweave_master_url)
+        : null,
       gridSize: artwork?.grid_size ?? 400,
       gridCols: artwork?.grid_cols ?? 400,
       gridRows: artwork?.grid_rows ?? 250,
