@@ -11,6 +11,9 @@
     },
     "app/api/buy/status/[uuid]/route.ts": {
       "maxDuration": 60
+    },
+    "app/api/certificate/preview/route.ts": {
+      "maxDuration": 60
     }
   }
 }

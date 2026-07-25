@@ -86,6 +86,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const [certificateUrl, setCertificateUrl] = useState<string | null>(null);
   const [certificateFound, setCertificateFound] = useState(false);
   const [certificateLoading, setCertificateLoading] = useState(false);
+  const [previewCellNumber, setPreviewCellNumber] = useState<number | null>(null);
   const [paymentAmount, setPaymentAmount] = useState<number>(2);
   const [customAmount, setCustomAmount] = useState("");
   const cleanupWsRef = useRef<(() => void) | null>(null);
@@ -155,36 +156,80 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     };
   }, [step]);
 
-  // ── Step: look up the pre-generated certificate for the showcase screen ──
-  // "next"/"random" modes don't have a cell number until the mint route
-  // resolves one server-side, so there's nothing to look up yet — the
-  // showcase screen falls back to its placeholder state for those modes.
+  // ── Step: get a certificate to show on the showcase screen ───────────────
+  // Pick mode checks certificate_assets first (already on Arweave, fast).
+  // If nothing pre-generated exists there, or for next/random modes (which
+  // don't have a confirmed cell number until the mint route resolves one),
+  // fall back to generating a live on-demand preview.
   useEffect(() => {
     if (step !== "showcase") return;
 
-    if (mode !== "pick" || !cellInput) {
-      setCertificateUrl(null);
-      setCertificateFound(false);
-      setCertificateLoading(false);
-      return;
-    }
-
-    const cellNumber = parseInt(cellInput, 10);
+    let cancelled = false;
     setCertificateLoading(true);
+    setCertificateUrl(null);
+    setCertificateFound(false);
+    setPreviewCellNumber(null);
 
-    fetch(`/api/cells/certificate?cellNumber=${cellNumber}`)
-      .then((res) => res.json())
-      .then((data) => {
-        log("GET /api/cells/certificate ←", data);
-        setCertificateFound(!!data.found);
-        setCertificateUrl(data.certificateUrl ?? null);
-      })
-      .catch((e) => {
-        log("Certificate lookup failed ✗", e);
+    const pickedCellNumber = mode === "pick" && cellInput ? parseInt(cellInput, 10) : null;
+
+    const fetchPreview = async () => {
+      try {
+        const params = new URLSearchParams({ mode });
+        if (pickedCellNumber) params.set("cellNumber", pickedCellNumber.toString());
+
+        const res = await fetch(`/api/certificate/preview?${params.toString()}`);
+        const data = await res.json();
+        log("GET /api/certificate/preview ←", data);
+
+        if (cancelled) return;
+
+        if (data.found) {
+          setCertificateUrl(data.certificateDataUri);
+          setCertificateFound(true);
+          setPreviewCellNumber(data.cellNumber ?? null);
+        } else {
+          setCertificateFound(false);
+          setCertificateUrl(null);
+        }
+      } catch (e) {
+        if (cancelled) return;
+        log("Certificate preview failed ✗", e);
         setCertificateFound(false);
         setCertificateUrl(null);
-      })
-      .finally(() => setCertificateLoading(false));
+      } finally {
+        if (!cancelled) setCertificateLoading(false);
+      }
+    };
+
+    if (pickedCellNumber) {
+      fetch(`/api/cells/certificate?cellNumber=${pickedCellNumber}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (cancelled) return;
+          log("GET /api/cells/certificate ←", data);
+
+          if (data.found && data.certificateUrl) {
+            setCertificateUrl(data.certificateUrl);
+            setCertificateFound(true);
+            setPreviewCellNumber(pickedCellNumber);
+            setCertificateLoading(false);
+            return;
+          }
+
+          void fetchPreview();
+        })
+        .catch((e) => {
+          if (cancelled) return;
+          log("Certificate lookup failed ✗", e);
+          void fetchPreview();
+        });
+    } else {
+      void fetchPreview();
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [step, mode, cellInput]);
 
   // ── Step: accept-and-pay — buyer pays 2 XRP and receives the NFT in the
@@ -594,10 +639,17 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             </div>
           )}
 
-          {mode === "pick" && cellInput && (
-            <p style={SERIF} className="italic text-[24px] text-white/85 mb-2">
-              Cell #{parseInt(cellInput, 10).toString().padStart(6, "0")}
-            </p>
+          {certificateFound && certificateUrl && previewCellNumber !== null && (
+            <div className="flex flex-col items-center mb-2">
+              <p style={SERIF} className="italic text-[28px] text-white/80">
+                Cell #{previewCellNumber.toString().padStart(6, "0")}
+              </p>
+              {mode !== "pick" && (
+                <p style={MONO} className="mt-1 text-[10px] text-white/25 text-center">
+                  Your exact cell number is confirmed when you mint.
+                </p>
+              )}
+            </div>
           )}
 
           <p style={MONO} className="text-[12px] text-white/35 mb-10 leading-relaxed max-w-[400px]">
