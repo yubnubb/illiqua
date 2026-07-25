@@ -119,11 +119,11 @@ export default function OfferingsPage() {
                     View Gallery Reveal
                   </a>
                   <Link
-                    href="/offerings/water"
+                    href="/offerings/ultrasound-for-every-mother"
                     style={{ fontFamily: "'DM Mono', monospace" }}
                     className="border border-white/15 text-white/40 text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
                   >
-                    How This Supports Water.org
+                    How This Supports This Campaign
                   </Link>
                 </div>
               </div>
