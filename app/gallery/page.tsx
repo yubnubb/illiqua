@@ -33,6 +33,7 @@ export default function GalleryPage() {
   const [walletCells, setWalletCells] = useState<Cell[]>([]);
   const [loading, setLoading] = useState(true);
   const [peeking, setPeeking] = useState(false);
+  const peekingRef = useRef(false);
   const animFrameRef = useRef<number>(0);
   const pulseRef = useRef(0);
 
@@ -155,7 +156,7 @@ export default function GalleryPage() {
           ARTWORK_HEIGHT
         );
 
-        if (!peeking) {
+        if (!peekingRef.current) {
           // ── Layer 2: Gold mask on offscreen canvas ──────────────────────
           // Build the mask separately so destination-out only punches through
           // the gold layer, never through the artwork beneath it.
@@ -298,11 +299,11 @@ export default function GalleryPage() {
 
           <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
             <button
-              onMouseDown={() => setPeeking(true)}
-              onMouseUp={() => setPeeking(false)}
-              onMouseLeave={() => setPeeking(false)}
-              onTouchStart={() => setPeeking(true)}
-              onTouchEnd={() => setPeeking(false)}
+              onMouseDown={() => { peekingRef.current = true; setPeeking(true); }}
+              onMouseUp={() => { peekingRef.current = false; setPeeking(false); }}
+              onMouseLeave={() => { peekingRef.current = false; setPeeking(false); }}
+              onTouchStart={() => { peekingRef.current = true; setPeeking(true); }}
+              onTouchEnd={() => { peekingRef.current = false; setPeeking(false); }}
               style={{ fontFamily: "'DM Mono', monospace" }}
               className={
                 peeking
