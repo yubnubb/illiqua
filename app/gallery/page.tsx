@@ -32,6 +32,7 @@ export default function GalleryPage() {
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [walletCells, setWalletCells] = useState<Cell[]>([]);
   const [loading, setLoading] = useState(true);
+  const [peeking, setPeeking] = useState(false);
   const animFrameRef = useRef<number>(0);
   const pulseRef = useRef(0);
 
@@ -154,48 +155,50 @@ export default function GalleryPage() {
           ARTWORK_HEIGHT
         );
 
-        // ── Layer 2: Gold mask on offscreen canvas ──────────────────────
-        // Build the mask separately so destination-out only punches through
-        // the gold layer, never through the artwork beneath it.
-        const offscreen = document.createElement("canvas");
-        offscreen.width = SCREEN_WIDTH;
-        offscreen.height = SCREEN_HEIGHT;
-        const offCtx = offscreen.getContext("2d")!;
+        if (!peeking) {
+          // ── Layer 2: Gold mask on offscreen canvas ──────────────────────
+          // Build the mask separately so destination-out only punches through
+          // the gold layer, never through the artwork beneath it.
+          const offscreen = document.createElement("canvas");
+          offscreen.width = SCREEN_WIDTH;
+          offscreen.height = SCREEN_HEIGHT;
+          const offCtx = offscreen.getContext("2d")!;
 
-        // Fill gold mask
-        offCtx.fillStyle = "#FFD700";
-        offCtx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
+          // Fill gold mask
+          offCtx.fillStyle = "#FFD700";
+          offCtx.fillRect(OFFSET_X, OFFSET_Y, ARTWORK_WIDTH, ARTWORK_HEIGHT);
 
-        // Punch holes for sold cells — only affects the offscreen gold layer
-        offCtx.globalCompositeOperation = "destination-out";
-        cells.forEach((cell) => {
-          const x = OFFSET_X + cell.grid_x * cellW;
-          const y = OFFSET_Y + cell.grid_y * cellH;
-          offCtx.fillStyle = "rgba(0,0,0,1)";
-          offCtx.fillRect(x - 0.5, y - 0.5, cellW + 1, cellH + 1);
-        });
-        offCtx.globalCompositeOperation = "source-over";
+          // Punch holes for sold cells — only affects the offscreen gold layer
+          offCtx.globalCompositeOperation = "destination-out";
+          cells.forEach((cell) => {
+            const x = OFFSET_X + cell.grid_x * cellW;
+            const y = OFFSET_Y + cell.grid_y * cellH;
+            offCtx.fillStyle = "rgba(0,0,0,1)";
+            offCtx.fillRect(x - 0.5, y - 0.5, cellW + 1, cellH + 1);
+          });
+          offCtx.globalCompositeOperation = "source-over";
 
-        // ── Layer 3: Grey mesh grid on offscreen canvas ─────────────────
-        offCtx.strokeStyle = "rgba(0,0,0,0.18)";
-        offCtx.lineWidth = 0.5;
-        for (let col = 0; col <= gridCols; col++) {
-          const x = OFFSET_X + col * cellW;
-          offCtx.beginPath();
-          offCtx.moveTo(x, OFFSET_Y);
-          offCtx.lineTo(x, OFFSET_Y + ARTWORK_HEIGHT);
-          offCtx.stroke();
+          // ── Layer 3: Grey mesh grid on offscreen canvas ─────────────────
+          offCtx.strokeStyle = "rgba(0,0,0,0.18)";
+          offCtx.lineWidth = 0.5;
+          for (let col = 0; col <= gridCols; col++) {
+            const x = OFFSET_X + col * cellW;
+            offCtx.beginPath();
+            offCtx.moveTo(x, OFFSET_Y);
+            offCtx.lineTo(x, OFFSET_Y + ARTWORK_HEIGHT);
+            offCtx.stroke();
+          }
+          for (let row = 0; row <= gridRows; row++) {
+            const y = OFFSET_Y + row * cellH;
+            offCtx.beginPath();
+            offCtx.moveTo(OFFSET_X, y);
+            offCtx.lineTo(OFFSET_X + ARTWORK_WIDTH, y);
+            offCtx.stroke();
+          }
+
+          // Composite the gold mask + mesh onto the main canvas
+          ctx.drawImage(offscreen, 0, 0);
         }
-        for (let row = 0; row <= gridRows; row++) {
-          const y = OFFSET_Y + row * cellH;
-          offCtx.beginPath();
-          offCtx.moveTo(OFFSET_X, y);
-          offCtx.lineTo(OFFSET_X + ARTWORK_WIDTH, y);
-          offCtx.stroke();
-        }
-
-        // Composite the gold mask + mesh onto the main canvas
-        ctx.drawImage(offscreen, 0, 0);
 
       } else {
         // Artwork not loaded yet — show flat gold so the screen isn't blank
@@ -265,7 +268,7 @@ export default function GalleryPage() {
 
     animFrameRef.current = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animFrameRef.current);
-  }, [cells, walletCells, mode, walletAddress, totalSold, totalSupply, gridCols, gridRows, artworkLoaded]);
+  }, [cells, walletCells, mode, walletAddress, totalSold, totalSupply, gridCols, gridRows, artworkLoaded, peeking]);
 
   return (
     <div className="relative bg-[#0a0a08] w-screen h-screen flex items-center justify-center overflow-hidden">
@@ -285,12 +288,41 @@ export default function GalleryPage() {
           Patina Protocol · Loading
         </div>
       ) : (
-        <canvas
-          ref={canvasRef}
-          width={SCREEN_WIDTH}
-          height={SCREEN_HEIGHT}
-          className="max-w-full max-h-full"
-        />
+        <>
+          <canvas
+            ref={canvasRef}
+            width={SCREEN_WIDTH}
+            height={SCREEN_HEIGHT}
+            className="max-w-full max-h-full"
+          />
+
+          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
+            <button
+              onMouseDown={() => setPeeking(true)}
+              onMouseUp={() => setPeeking(false)}
+              onMouseLeave={() => setPeeking(false)}
+              onTouchStart={() => setPeeking(true)}
+              onTouchEnd={() => setPeeking(false)}
+              style={{ fontFamily: "'DM Mono', monospace" }}
+              className={
+                peeking
+                  ? "border border-[#FFD700] text-[#FFD700] text-[10px] tracking-[0.15em] uppercase px-6 py-2.5 rounded-[2px] select-none"
+                  : "border border-[#FFD700]/40 text-[#FFD700]/70 text-[10px] tracking-[0.15em] uppercase px-6 py-2.5 rounded-[2px] hover:border-[#FFD700]/70 hover:text-[#FFD700] transition-colors cursor-pointer select-none"
+              }
+            >
+              {peeking ? "Revealing..." : "Hold to Reveal"}
+            </button>
+
+            {peeking && (
+              <p
+                style={{ fontFamily: "'DM Mono', monospace" }}
+                className="text-[9px] text-white/20 tracking-[0.1em] uppercase"
+              >
+                Release to restore mask
+              </p>
+            )}
+          </div>
+        </>
       )}
     </div>
   );
