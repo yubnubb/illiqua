@@ -103,7 +103,7 @@ export function buildCellMetadata(
       `This NFT represents one cell of a ${gridCols}x${gridRows} grid overlay on the artwork, ` +
       "tokenized via the Patina Protocol on the XRP Ledger by Illiqua.",
     image: arweaveUrl(artworkArweaveId),
-    external_url: `https://illiqua.art/cell/${cellNumber}`,
+    external_url: arweaveUrl(artworkArweaveId),
     attributes: [
       { trait_type: "Artist",       value: artistName },
       { trait_type: "Artwork",      value: artworkName },
