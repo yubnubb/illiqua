@@ -297,7 +297,7 @@ export default function GalleryPage() {
             className="max-w-full max-h-full"
           />
 
-          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
+          <div className="fixed left-4 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-2">
             <button
               onMouseDown={() => { peekingRef.current = true; setPeeking(true); }}
               onMouseUp={() => { peekingRef.current = false; setPeeking(false); }}
