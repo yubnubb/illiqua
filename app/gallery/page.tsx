@@ -5,9 +5,9 @@ import { useEffect, useRef, useState, useCallback } from "react";
 const SCREEN_WIDTH = 1920;
 const SCREEN_HEIGHT = 1080;
 const ARTWORK_WIDTH = 1440;
-const ARTWORK_HEIGHT = 960;
+const ARTWORK_HEIGHT = 948;
 const OFFSET_X = (SCREEN_WIDTH - ARTWORK_WIDTH) / 2;
-const OFFSET_Y = (SCREEN_HEIGHT - ARTWORK_HEIGHT) / 2;
+const OFFSET_Y = Math.round((SCREEN_HEIGHT - ARTWORK_HEIGHT) / 2);
 
 type Cell = {
   cell_number: number;

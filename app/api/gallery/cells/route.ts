@@ -43,9 +43,7 @@ export async function GET(request: NextRequest) {
       cells: cells ?? [],
       walletCells,
       totalSold: cells?.length ?? 0,
-      artworkUrl: artwork?.arweave_master_url
-        ? arweaveUrl(artwork.arweave_master_url)
-        : null,
+      artworkUrl: '/artwork/Ominous_Ripples_373.png',
       gridSize: artwork?.grid_size ?? 400,
       gridCols: artwork?.grid_cols ?? 400,
       gridRows: artwork?.grid_rows ?? 250,
