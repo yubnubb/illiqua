@@ -364,7 +364,7 @@ export default function UltrasoundForEveryMotherPage() {
 
       {/* ── Dual CTA ── */}
       <section className="px-6 md:px-8 py-16 border-t border-white/10 max-w-[1100px] mx-auto">
-        <div className="flex flex-col md:flex-row gap-4 md:gap-6 max-w-[640px]">
+        <div className="flex flex-col md:flex-row gap-4 md:gap-6 max-w-[640px] mx-auto">
           <Link
             href="/purchase"
             style={MONO}
