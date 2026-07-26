@@ -15,11 +15,11 @@ export default function MarketplacePage() {
 
       {/* ── HERO ── */}
       <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-10 py-20 min-h-[70vh]">
-        <p style={MONO} className="text-[13px] tracking-[0.3em] text-[#FFD700]/70 uppercase mb-10">
+        <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/70 uppercase mb-10">
           Illiqua · Marketplace
         </p>
 
-        <h1 style={SERIF} className="text-[44px] md:text-[64px] italic font-light leading-[1.1] text-[#f5f0e8] max-w-[800px]">
+        <h1 style={SERIF} className="text-[48px] md:text-[64px] italic font-light leading-[1.1] text-[#f5f0e8] max-w-[800px]">
           Marketplace
         </h1>
 

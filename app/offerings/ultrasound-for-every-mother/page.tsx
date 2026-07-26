@@ -97,7 +97,7 @@ export default function UltrasoundForEveryMotherPage() {
 
         <div
           style={MONO}
-          className="relative text-[10px] tracking-[0.3em] text-[#FFD700]/70 uppercase mb-5"
+          className="relative text-[14px] tracking-[0.25em] text-[#FFD700]/70 uppercase mb-5"
         >
           Illiqua · First Campaign
         </div>
@@ -116,7 +116,7 @@ export default function UltrasoundForEveryMotherPage() {
 
         <p
           style={MONO}
-          className="relative text-[14px] md:text-[15px] text-white/70 leading-relaxed max-w-[640px] mb-4"
+          className="relative text-[15px] text-white/70 leading-relaxed max-w-[640px] mb-4"
         >
           This is the first campaign Illiqua is running under the Patina
           Protocol, and the first place we are hoping to prove that fractional
@@ -124,7 +124,7 @@ export default function UltrasoundForEveryMotherPage() {
         </p>
         <p
           style={MONO}
-          className="relative text-[13px] text-white/35 leading-relaxed max-w-[640px]"
+          className="relative text-[15px] text-white/35 leading-relaxed max-w-[640px]"
         >
           If you are visiting from Instituto Saude Para Todos: welcome.
           Everything below is written for you as much as for a collector.
@@ -136,19 +136,19 @@ export default function UltrasoundForEveryMotherPage() {
         <div className="grid md:grid-cols-[220px_1fr] gap-8 md:gap-16">
           <div
             style={MONO}
-            className="text-[10px] tracking-[0.2em] text-[#FFD700] uppercase"
+            className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase"
           >
             Why This Campaign
           </div>
           <div className="max-w-[640px]">
-            <p style={MONO} className="text-[14px] text-white/70 leading-relaxed mb-5">
+            <p style={MONO} className="text-[15px] text-white/70 leading-relaxed mb-5">
               In Imperatriz, Maranhao, pregnant women in the Tocantina region
               travel 60 kilometers for a prenatal ultrasound. They spend an
               entire day away from home, wait for hours, and return exhausted.
               Many give up prenatal care entirely because of the fatigue and
               the cost of travel.
             </p>
-            <p style={MONO} className="text-[14px] text-white/70 leading-relaxed mb-5">
+            <p style={MONO} className="text-[15px] text-white/70 leading-relaxed mb-5">
               Instituto Saude Para Todos already operates in the neighborhood,
               serving 140 expectant mothers every month with medical
               appointments, physical therapy, and medication, all sustained by
@@ -159,7 +159,7 @@ export default function UltrasoundForEveryMotherPage() {
             </p>
             <p
               style={MONO}
-              className="text-[13px] text-[#FFD700]/70 leading-relaxed"
+              className="text-[15px] text-[#FFD700]/70 leading-relaxed"
             >
               We are in active conversation with Instituto Saude Para Todos
               about being the charity partner for this campaign. Nothing is
@@ -175,7 +175,7 @@ export default function UltrasoundForEveryMotherPage() {
         <div className="grid md:grid-cols-[220px_1fr] gap-8 md:gap-16">
           <div
             style={MONO}
-            className="text-[10px] tracking-[0.2em] text-[#FFD700] uppercase"
+            className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase"
           >
             The People Behind This
           </div>
@@ -194,7 +194,7 @@ export default function UltrasoundForEveryMotherPage() {
                   </div>
                   <p
                     style={MONO}
-                    className="text-[10px] text-white/35 tracking-[0.05em] leading-relaxed"
+                    className="text-[11px] text-white/35 tracking-[0.05em] leading-relaxed"
                   >
                     {photo.caption}
                   </p>
@@ -203,7 +203,7 @@ export default function UltrasoundForEveryMotherPage() {
             </div>
             <p
               style={MONO}
-              className="text-[13px] text-white/50 leading-relaxed max-w-[640px]"
+              className="text-[14px] text-white/50 leading-relaxed max-w-[640px]"
             >
               Instituto Saude Para Todos is already operating. 140 expectant
               mothers are served every month in Imperatriz, Maranhao.
@@ -217,12 +217,12 @@ export default function UltrasoundForEveryMotherPage() {
         <div className="grid md:grid-cols-[220px_1fr] gap-8 md:gap-16">
           <div
             style={MONO}
-            className="text-[10px] tracking-[0.2em] text-[#FFD700] uppercase"
+            className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase"
           >
             Why This Artwork
           </div>
           <div className="max-w-[640px]">
-            <p style={MONO} className="text-[14px] text-white/70 leading-relaxed mb-5">
+            <p style={MONO} className="text-[15px] text-white/70 leading-relaxed mb-5">
               Ominous Ripples is a signed original print by Shepard Fairey,
               edition 373 of 500. Fairey has spent his career making art in
               service of social causes, from political consciousness to
@@ -230,7 +230,7 @@ export default function UltrasoundForEveryMotherPage() {
               healthcare crowdfund feels like a natural continuation of that
               tradition.
             </p>
-            <p style={MONO} className="text-[14px] text-white/70 leading-relaxed">
+            <p style={MONO} className="text-[15px] text-white/70 leading-relaxed">
               The artwork itself is a set of concentric rings spreading outward
               from a single point. That is also how this gallery reveals: one
               purchase lifts one cell of gold mask, and the piece opens outward
@@ -247,7 +247,7 @@ export default function UltrasoundForEveryMotherPage() {
         <div className="grid md:grid-cols-[220px_1fr] gap-8 md:gap-16">
           <div
             style={MONO}
-            className="text-[10px] tracking-[0.2em] text-[#FFD700] uppercase"
+            className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase"
           >
             Where The Money Goes
           </div>
@@ -267,13 +267,13 @@ export default function UltrasoundForEveryMotherPage() {
                   <div>
                     <div
                       style={MONO}
-                      className="text-[12px] tracking-[0.05em] text-white/85 mb-1"
+                      className="text-[14px] tracking-[0.05em] text-white/85 mb-1"
                     >
                       {row.label}
                     </div>
                     <p
                       style={MONO}
-                      className="text-[12px] text-white/40 leading-relaxed"
+                      className="text-[14px] text-white/40 leading-relaxed"
                     >
                       {row.detail}
                     </p>
@@ -281,7 +281,7 @@ export default function UltrasoundForEveryMotherPage() {
                 </div>
               ))}
             </div>
-            <p style={MONO} className="text-[13px] text-white/40 leading-relaxed">
+            <p style={MONO} className="text-[15px] text-white/40 leading-relaxed">
               The campaign goal is R$ 24,000 for the ultrasound machine and
               initial operating costs. At current XRP rates, 5,000 certificates
               at 2 XRP each gets close to that number, with any excess going
@@ -298,14 +298,14 @@ export default function UltrasoundForEveryMotherPage() {
         <div className="grid md:grid-cols-[220px_1fr] gap-8 md:gap-16">
           <div
             style={MONO}
-            className="text-[10px] tracking-[0.2em] text-[#FFD700] uppercase"
+            className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase"
           >
             Already Live
           </div>
           <div className="max-w-[640px]">
             <p
               style={MONO}
-              className="text-[14px] text-white/70 leading-relaxed mb-6"
+              className="text-[15px] text-white/70 leading-relaxed mb-6"
             >
               This is not a mockup. The full pipeline, wallet connection,
               payment, minting, certificate generation, and permanent Arweave
@@ -315,7 +315,7 @@ export default function UltrasoundForEveryMotherPage() {
             <Link
               href="/gallery"
               style={MONO}
-              className="inline-block border border-white/15 text-white/60 text-[11px] tracking-[0.15em] uppercase px-6 py-3 rounded-[2px] hover:border-white/35 hover:text-white/90 transition-colors"
+              className="inline-block border border-white/15 text-white/60 text-[15px] tracking-[0.2em] uppercase px-6 py-3 rounded-[2px] hover:border-white/35 hover:text-white/90 transition-colors"
             >
               Watch The Live Reveal
             </Link>
@@ -328,13 +328,13 @@ export default function UltrasoundForEveryMotherPage() {
         <div className="bg-[#FFD700]/[0.04] border border-[#FFD700]/25 rounded-[4px] p-8 md:p-10 max-w-[820px] mx-auto">
           <div
             style={MONO}
-            className="text-[10px] tracking-[0.2em] text-[#FFD700]/70 uppercase mb-5"
+            className="text-[14px] tracking-[0.25em] text-[#FFD700]/70 uppercase mb-5"
           >
             If You Are Evaluating This As A Partner
           </div>
           <p
             style={MONO}
-            className="text-[14px] text-white/70 leading-relaxed mb-5"
+            className="text-[15px] text-white/70 leading-relaxed mb-5"
           >
             The short version: a signed Shepard Fairey original is already
             placed with Illiqua. It is fractionalized into 5,000 certificates
@@ -347,7 +347,7 @@ export default function UltrasoundForEveryMotherPage() {
           </p>
           <p
             style={MONO}
-            className="text-[14px] text-white/70 leading-relaxed mb-6"
+            className="text-[15px] text-white/70 leading-relaxed mb-6"
           >
             We would welcome the chance to talk this through, answer questions,
             or share the technical documentation in more depth.
@@ -355,7 +355,7 @@ export default function UltrasoundForEveryMotherPage() {
           <a
             href="mailto:admin@illiqua.art?subject=Instituto%20Saude%20Para%20Todos%20Partnership%20Inquiry"
             style={MONO}
-            className="inline-block bg-[#FFD700] text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors"
+            className="inline-block bg-[#FFD700] text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors"
           >
             Talk To Us
           </a>
@@ -368,14 +368,14 @@ export default function UltrasoundForEveryMotherPage() {
           <Link
             href="/purchase"
             style={MONO}
-            className="flex-1 text-center bg-white/90 text-[#0a0a08] text-[12px] tracking-[0.2em] uppercase px-8 py-4 rounded-[2px] hover:bg-white transition-colors"
+            className="flex-1 text-center bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-8 py-4 rounded-[2px] hover:bg-white transition-colors"
           >
             Own A Cell · 2 XRP
           </Link>
           <a
             href="mailto:admin@illiqua.art"
             style={MONO}
-            className="flex-1 text-center border border-white/15 text-white/50 text-[12px] tracking-[0.2em] uppercase px-8 py-4 rounded-[2px] hover:border-white/35 hover:text-white/80 transition-colors"
+            className="flex-1 text-center border border-white/15 text-white/50 text-[15px] tracking-[0.2em] uppercase px-8 py-4 rounded-[2px] hover:border-white/35 hover:text-white/80 transition-colors"
           >
             Partner With Us
           </a>

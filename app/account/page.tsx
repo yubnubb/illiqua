@@ -71,7 +71,7 @@ export default async function AccountPage({
         style={monoStyle}
         className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-4 md:px-10 text-center"
       >
-        <p className="text-red-400/80 text-[12px] tracking-[0.1em] uppercase">
+        <p className="text-red-400/80 text-[14px] tracking-[0.1em] uppercase">
           Could not load account for this wallet
         </p>
       </main>
@@ -89,7 +89,7 @@ export default async function AccountPage({
       <div className="max-w-[900px] mx-auto flex flex-col gap-8">
         <h1
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="text-[34px] font-light text-white/90"
+          className="text-[48px] md:text-[64px] font-light text-white/90"
         >
           Your account
         </h1>
@@ -97,7 +97,7 @@ export default async function AccountPage({
         {!account.email && <AccountEmailForm walletAddress={account.wallet} />}
 
         <div>
-          <p className="text-white/35 text-[10px] tracking-[0.15em] uppercase mb-4">
+          <p className="text-white/35 text-[11px] tracking-[0.15em] uppercase mb-4">
             Cells owned ({account.cells.length})
           </p>
 
@@ -115,11 +115,11 @@ export default async function AccountPage({
                   <p className="text-white/85 text-[14px]">
                     Cell #{cell.cell_number.toString().padStart(4, "0")}
                   </p>
-                  <p className="text-white/35 text-[10px] tracking-[0.05em] uppercase">
+                  <p className="text-white/35 text-[11px] tracking-[0.05em] uppercase">
                     Grid position {cell.grid_x}, {cell.grid_y}
                   </p>
                   {cell.nft_id && (
-                    <p className="text-white/25 text-[9px] break-all">
+                    <p className="text-white/25 text-[11px] break-all">
                       NFT {cell.nft_id}
                     </p>
                   )}
@@ -130,7 +130,7 @@ export default async function AccountPage({
                     />
                   )}
                   {cell.minted_at && (
-                    <p className="text-white/20 text-[9px] tracking-[0.05em] uppercase mt-1">
+                    <p className="text-white/20 text-[11px] tracking-[0.05em] uppercase mt-1">
                       Minted {new Date(cell.minted_at).toLocaleDateString()}
                     </p>
                   )}

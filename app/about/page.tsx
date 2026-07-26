@@ -29,7 +29,7 @@ const WHAT_WE_DO = [
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase">
+    <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase">
       {children}
     </p>
   );
@@ -41,11 +41,11 @@ export default function AboutPage() {
 
       {/* ── HERO ── */}
       <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-10 py-20">
-        <p style={MONO} className="text-[13px] tracking-[0.3em] text-[#FFD700]/70 uppercase mb-10">
+        <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/70 uppercase mb-10">
           Illiqua · What We Are
         </p>
 
-        <h1 style={SERIF} className="text-[44px] md:text-[64px] italic font-light leading-[1.1] text-[#f5f0e8] max-w-[800px]">
+        <h1 style={SERIF} className="text-[48px] md:text-[64px] italic font-light leading-[1.1] text-[#f5f0e8] max-w-[800px]">
           Charitable crowdfunding, reimagined around art.
         </h1>
 
@@ -86,10 +86,10 @@ export default function AboutPage() {
                 <div style={SERIF} className="text-[40px] italic font-light text-[#FFD700] leading-none mb-3">
                   {item.percent}
                 </div>
-                <div style={MONO} className="text-[12px] tracking-[0.1em] text-white/60 uppercase mb-2">
+                <div style={MONO} className="text-[14px] tracking-[0.1em] text-white/60 uppercase mb-2">
                   {item.label}
                 </div>
-                <p style={MONO} className="text-[12px] leading-relaxed text-white/30">
+                <p style={MONO} className="text-[14px] leading-relaxed text-white/30">
                   {item.desc}
                 </p>
               </div>
@@ -104,7 +104,7 @@ export default function AboutPage() {
           <SectionLabel>What We Do</SectionLabel>
           <div className="flex flex-col gap-4" style={MONO}>
             {WHAT_WE_DO.map((line) => (
-              <div key={line} className="flex items-start gap-3 text-[14px] text-white/45 leading-relaxed">
+              <div key={line} className="flex items-start gap-3 text-[15px] text-white/45 leading-relaxed">
                 <span className="text-[#FFD700]/60 mt-0.5">•</span>
                 <span>{line}</span>
               </div>
@@ -138,7 +138,7 @@ export default function AboutPage() {
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-12">
           <SectionLabel>About Ownership</SectionLabel>
           <div className="flex flex-col gap-5">
-            <h2 style={SERIF} className="text-[26px] md:text-[30px] italic font-light text-[#f5f0e8]">
+            <h2 style={SERIF} className="text-[38px] md:text-[48px] italic font-light text-[#f5f0e8]">
               The painting stays on the wall.
             </h2>
             <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
@@ -160,7 +160,7 @@ export default function AboutPage() {
             </p>
 
             <div className="border border-[#FFD700]/30 bg-[#FFD700]/5 rounded-[4px] px-6 py-5 mt-2">
-              <p style={MONO} className="text-[14px] leading-relaxed text-white/60">
+              <p style={MONO} className="text-[15px] leading-relaxed text-white/60">
                 Think of it less like buying a slice of a pie, and more like having your name
                 permanently written into the story of something that matters, while the thing
                 itself stays whole.

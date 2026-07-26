@@ -24,7 +24,7 @@ export default function OfferingsPage() {
       <div className="relative z-10 text-center mb-16">
         <h1
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          className="text-[42px] font-light italic text-white/85"
+          className="text-[48px] md:text-[64px] font-light italic text-white/85"
         >
           Join the campaign. Own a piece of the story.
         </h1>
@@ -36,13 +36,13 @@ export default function OfferingsPage() {
           <div>
             <div
               style={{ fontFamily: "'Cormorant Garamond', serif" }}
-              className="text-[26px] md:text-[30px] italic text-white/90 mb-2"
+              className="text-[38px] md:text-[48px] italic text-white/90 mb-2"
             >
               New to crypto? Get a Xaman wallet
             </div>
             <p
               style={{ fontFamily: "'DM Mono', monospace" }}
-              className="text-[12px] tracking-[0.05em] text-white/40"
+              className="text-[14px] tracking-[0.05em] text-white/40 leading-relaxed"
             >
               A beginner&apos;s setup guide, from downloading the app to funding your first wallet.
             </p>
@@ -50,7 +50,7 @@ export default function OfferingsPage() {
           <Link
             href="/getting-started"
             style={{ fontFamily: "'DM Mono', monospace" }}
-            className="bg-[#FFD700] text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-8 py-3.5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer whitespace-nowrap text-center"
+            className="bg-[#FFD700] text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-8 py-3.5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer whitespace-nowrap text-center"
           >
             Start Here
           </Link>
@@ -89,14 +89,14 @@ export default function OfferingsPage() {
                   <div className="flex items-center gap-6">
                     <div style={{ fontFamily: "'DM Mono', monospace" }}>
                       <div className="text-[20px] text-white/70">{art.cells}</div>
-                      <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
+                      <div className="text-[11px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
                         Certificates
                       </div>
                     </div>
                     <div className="w-px h-8 bg-white/8" />
                     <div style={{ fontFamily: "'DM Mono', monospace" }}>
                       <div className="text-[20px] text-white/70">{art.price}</div>
-                      <div className="text-[9px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
+                      <div className="text-[11px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
                         Per certificate
                       </div>
                     </div>
@@ -107,21 +107,21 @@ export default function OfferingsPage() {
                   <a
                     href="/purchase"
                     style={{ fontFamily: "'DM Mono', monospace" }}
-                    className="bg-white/90 text-[#0a0a08] text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap text-center"
+                    className="bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap text-center"
                   >
                     Purchase a Cell
                   </a>
                   <a
                     href="/gallery"
                     style={{ fontFamily: "'DM Mono', monospace" }}
-                    className="border border-white/15 text-white/40 text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
+                    className="border border-white/15 text-white/40 text-[15px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
                   >
                     View Gallery Reveal
                   </a>
                   <Link
                     href="/offerings/ultrasound-for-every-mother"
                     style={{ fontFamily: "'DM Mono', monospace" }}
-                    className="border border-white/15 text-white/40 text-[11px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
+                    className="border border-white/15 text-white/40 text-[15px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
                   >
                     How This Supports This Campaign
                   </Link>
@@ -133,7 +133,7 @@ export default function OfferingsPage() {
               <div className="border-l-2 border-[#FFD700]/50 pl-4">
                 <p
                   style={{ fontFamily: "'DM Mono', monospace" }}
-                  className="text-[12px] leading-relaxed text-white/55"
+                  className="text-[14px] leading-relaxed text-white/55"
                 >
                   When you buy a certificate, the artwork is kept safe, cared for, and
                   permanent. You are not buying a fragment of the canvas. You are buying
@@ -154,7 +154,7 @@ export default function OfferingsPage() {
       <div className="relative z-10 max-w-[760px] mx-auto w-full text-center pb-10">
         <p
           style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[10px] tracking-[0.15em] text-white/15 uppercase"
+          className="text-[11px] tracking-[0.15em] text-white/15 uppercase"
         >
           More works added as new editions are tokenized
         </p>

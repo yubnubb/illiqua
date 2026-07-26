@@ -58,10 +58,10 @@ export default function PurchasePage() {
         {/* Mobile — simple progress indicator only */}
         {currentStep >= 0 && currentStep < STEPS.length && (
           <div className="flex md:hidden items-center justify-between">
-            <span style={MONO} className="text-[10px] tracking-[0.15em] text-[#FFD700] uppercase">
+            <span style={MONO} className="text-[11px] tracking-[0.15em] text-[#FFD700] uppercase">
               Step {currentStep + 1} of {STEPS.length}
             </span>
-            <span style={MONO} className="text-[10px] tracking-[0.1em] text-white/40 uppercase">
+            <span style={MONO} className="text-[11px] tracking-[0.1em] text-white/40 uppercase">
               {STEPS[currentStep].label}
             </span>
           </div>
@@ -80,11 +80,11 @@ export default function PurchasePage() {
                   : "border-transparent text-white/15"
               }`}
             >
-              <div style={MONO} className="text-[13px] tracking-[0.15em] uppercase mb-2">
+              <div style={MONO} className="text-[14px] tracking-[0.15em] uppercase mb-2">
                 {i < currentStep && <span className="text-[#FFD700]/70 mr-1.5">✓</span>}
                 Step {i + 1}
               </div>
-              <div style={SERIF} className="text-[28px] italic">
+              <div style={SERIF} className="text-[38px] md:text-[48px] italic">
                 {step.label}
               </div>
               <div style={MONO} className="text-[11px] mt-2 opacity-70">
@@ -103,7 +103,7 @@ export default function PurchasePage() {
               <div className="flex flex-col items-center w-full max-w-[520px] mx-auto text-center">
                 <h1
                   style={SERIF}
-                  className="text-[38px] md:text-[58px] font-light leading-[1.05] tracking-[-0.01em] text-white/92 text-center"
+                  className="text-[48px] md:text-[64px] font-light leading-[1.05] tracking-[-0.01em] text-white/92 text-center"
                 >
                   Own a piece of
                   <br />
@@ -112,7 +112,7 @@ export default function PurchasePage() {
 
                 <p
                   style={MONO}
-                  className="mt-6 text-[13px] tracking-[0.08em] text-white/35 uppercase leading-relaxed max-w-[440px]"
+                  className="mt-6 text-[14px] tracking-[0.08em] text-white/35 uppercase leading-relaxed max-w-[440px]"
                 >
                   A signed Shepard Fairey original. 5,000 certificates. One XRP Ledger.
                 </p>
@@ -123,7 +123,7 @@ export default function PurchasePage() {
                     "Choose which cell of the artwork you want to own",
                     "Pay 2 XRP and receive your certificate instantly",
                   ].map((line) => (
-                    <div key={line} style={MONO} className="flex items-start gap-3 text-[13px] text-white/45 leading-relaxed">
+                    <div key={line} style={MONO} className="flex items-start gap-3 text-[15px] text-white/45 leading-relaxed">
                       <span className="text-[#FFD700]/60 mt-0.5">•</span>
                       {line}
                     </div>
@@ -133,12 +133,12 @@ export default function PurchasePage() {
                 <button
                   onClick={handleConnectClick}
                   style={MONO}
-                  className="mt-14 w-full sm:w-auto bg-white/90 text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase px-8 md:px-14 py-5 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+                  className="mt-14 w-full sm:w-auto bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-8 md:px-14 py-5 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
                 >
                   Connect Wallet
                 </button>
 
-                <p style={MONO} className="mt-5 text-[10px] tracking-[0.1em] text-white/20 max-w-[360px]">
+                <p style={MONO} className="mt-5 text-[11px] tracking-[0.1em] text-white/20 max-w-[360px]">
                   You will need the Xaman app on your phone. It is free to download.
                 </p>
 
@@ -148,7 +148,7 @@ export default function PurchasePage() {
                 <a
                   href="/gallery"
                   style={MONO}
-                  className="mt-8 text-[10px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
+                  className="mt-8 text-[11px] tracking-[0.15em] text-white/25 uppercase hover:text-white/50 transition-colors"
                 >
                   Or view the live gallery →
                 </a>

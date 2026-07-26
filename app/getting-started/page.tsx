@@ -96,7 +96,7 @@ function VideoLinkCard({
         <div style={MONO} className="text-[15px] tracking-[0.1em] text-white/70 uppercase">
           {label}
         </div>
-        <div style={MONO} className="text-[13px] tracking-[0.1em] text-white/30 uppercase mt-1">
+        <div style={MONO} className="text-[14px] tracking-[0.1em] text-white/30 uppercase mt-1">
           {sublabel}
         </div>
       </div>
@@ -113,7 +113,7 @@ export default function GettingStartedPage() {
 
       {/* ── HERO ── */}
       <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-10 py-20">
-        <p style={MONO} className="text-[13px] tracking-[0.3em] text-[#FFD700]/70 uppercase mb-10">
+        <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/70 uppercase mb-10">
           Illiqua · Getting Started
         </p>
 
@@ -130,7 +130,7 @@ export default function GettingStartedPage() {
       {/* ── WHAT IS XAMAN ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto">
-          <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase mb-6 text-center">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase mb-6 text-center">
             What Is Xaman
           </p>
           <p style={MONO} className="text-[17px] leading-relaxed text-white/40 text-center mb-10">
@@ -150,7 +150,7 @@ export default function GettingStartedPage() {
       {/* ── SET UP YOUR WALLET ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto">
-          <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase mb-10 text-center">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase mb-10 text-center">
             Set Up Your Wallet
           </p>
 
@@ -171,7 +171,7 @@ export default function GettingStartedPage() {
       {/* ── FUND YOUR WALLET ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto">
-          <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase mb-10 text-center">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase mb-10 text-center">
             Fund Your Wallet
           </p>
 
@@ -210,7 +210,7 @@ export default function GettingStartedPage() {
       {/* ── YOU'RE READY ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto text-center">
-          <p style={MONO} className="text-[13px] tracking-[0.25em] text-[#FFD700] uppercase mb-6">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700] uppercase mb-6">
             You&apos;re Ready
           </p>
           <p style={MONO} className="text-[17px] leading-relaxed text-white/40 mb-10 max-w-[480px] mx-auto">
@@ -222,14 +222,14 @@ export default function GettingStartedPage() {
             <a
               href="/purchase"
               style={MONO}
-              className="bg-white/90 text-[#0a0a08] text-[13px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
+              className="bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:bg-white transition-colors cursor-pointer"
             >
               Go To Purchase
             </a>
             <a
               href="/offerings"
               style={MONO}
-              className="border border-white/15 text-white/40 text-[13px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
+              className="border border-white/15 text-white/40 text-[15px] tracking-[0.2em] uppercase px-10 py-4 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer"
             >
               Back To Offerings
             </a>
