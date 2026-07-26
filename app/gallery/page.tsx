@@ -36,6 +36,7 @@ export default function GalleryPage() {
   const peekingRef = useRef(false);
   const animFrameRef = useRef<number>(0);
   const pulseRef = useRef(0);
+  const mousePosRef = useRef<{ x: number; y: number } | null>(null);
 
   // Fetch all owned cells + artwork info
   const fetchCells = useCallback(async (wallet?: string) => {
@@ -264,6 +265,71 @@ export default function GalleryPage() {
         );
       }
 
+      if (mousePosRef.current && artworkLoaded) {
+        const mx = mousePosRef.current.x;
+        const my = mousePosRef.current.y;
+
+        // Check if mouse is within the artwork bounds
+        if (
+          mx >= OFFSET_X &&
+          mx <= OFFSET_X + ARTWORK_WIDTH &&
+          my >= OFFSET_Y &&
+          my <= OFFSET_Y + ARTWORK_HEIGHT
+        ) {
+          // Calculate which cell the mouse is over
+          const hoveredGridX = Math.floor((mx - OFFSET_X) / cellW);
+          const hoveredGridY = Math.floor((my - OFFSET_Y) / cellH);
+          const hoveredCellNumber = hoveredGridY * gridCols + hoveredGridX + 1;
+
+          // Clamp to valid range
+          if (
+            hoveredGridX >= 0 && hoveredGridX < gridCols &&
+            hoveredGridY >= 0 && hoveredGridY < gridRows &&
+            hoveredCellNumber >= 1 && hoveredCellNumber <= totalSupply
+          ) {
+            const cellX = OFFSET_X + hoveredGridX * cellW;
+            const cellY = OFFSET_Y + hoveredGridY * cellH;
+
+            // Draw gold highlight rectangle around the hovered cell
+            ctx.save();
+            ctx.strokeStyle = "rgba(255, 215, 0, 0.9)";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(cellX, cellY, cellW, cellH);
+            ctx.restore();
+
+            // Draw tooltip showing cell number
+            const label = `Cell #${hoveredCellNumber.toString().padStart(4, "0")}`;
+            const padding = 8;
+            const fontSize = 11;
+            ctx.font = `${fontSize}px monospace`;
+            const textWidth = ctx.measureText(label).width;
+            const tooltipW = textWidth + padding * 2;
+            const tooltipH = fontSize + padding * 2;
+
+            // Position tooltip near cursor, keep within canvas bounds
+            let tooltipX = mx + 12;
+            let tooltipY = my - tooltipH - 6;
+            if (tooltipX + tooltipW > SCREEN_WIDTH - 10) tooltipX = mx - tooltipW - 12;
+            if (tooltipY < 10) tooltipY = my + 12;
+
+            // Tooltip background
+            ctx.save();
+            ctx.fillStyle = "rgba(10, 10, 8, 0.92)";
+            ctx.fillRect(tooltipX, tooltipY, tooltipW, tooltipH);
+            ctx.strokeStyle = "rgba(255, 215, 0, 0.4)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(tooltipX, tooltipY, tooltipW, tooltipH);
+
+            // Tooltip text
+            ctx.fillStyle = "rgba(255, 215, 0, 0.9)";
+            ctx.font = `${fontSize}px monospace`;
+            ctx.textAlign = "left";
+            ctx.fillText(label, tooltipX + padding, tooltipY + padding + fontSize - 2);
+            ctx.restore();
+          }
+        }
+      }
+
       animFrameRef.current = requestAnimationFrame(draw);
     };
 
@@ -295,6 +361,18 @@ export default function GalleryPage() {
             width={SCREEN_WIDTH}
             height={SCREEN_HEIGHT}
             className="max-w-full max-h-full"
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const scaleX = SCREEN_WIDTH / rect.width;
+              const scaleY = SCREEN_HEIGHT / rect.height;
+              mousePosRef.current = {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY,
+              };
+            }}
+            onMouseLeave={() => {
+              mousePosRef.current = null;
+            }}
           />
 
           <div className="fixed left-4 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-2">
