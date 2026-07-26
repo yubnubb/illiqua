@@ -36,7 +36,7 @@ export default function OfferingsPage() {
           <div>
             <div
               style={{ fontFamily: "'Cormorant Garamond', serif" }}
-              className="text-[38px] md:text-[48px] italic text-white/90 mb-2"
+              className="text-[24px] md:text-[28px] italic text-white/90 mb-2"
             >
               New to crypto? Get a Xaman wallet
             </div>
@@ -82,21 +82,21 @@ export default function OfferingsPage() {
                   </div>
                   <div
                     style={{ fontFamily: "'DM Mono', monospace" }}
-                    className="text-[11px] tracking-[0.1em] text-white/35 uppercase mb-4"
+                    className="text-[13px] tracking-[0.08em] text-white/35 uppercase mb-4"
                   >
                     {art.artist} · Edition {art.edition}
                   </div>
                   <div className="flex items-center gap-6">
                     <div style={{ fontFamily: "'DM Mono', monospace" }}>
                       <div className="text-[20px] text-white/70">{art.cells}</div>
-                      <div className="text-[11px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
+                      <div className="text-[12px] tracking-[0.1em] text-white/22 uppercase mt-0.5">
                         Certificates
                       </div>
                     </div>
                     <div className="w-px h-8 bg-white/8" />
                     <div style={{ fontFamily: "'DM Mono', monospace" }}>
                       <div className="text-[20px] text-white/70">{art.price}</div>
-                      <div className="text-[11px] tracking-[0.15em] text-white/22 uppercase mt-0.5">
+                      <div className="text-[12px] tracking-[0.1em] text-white/22 uppercase mt-0.5">
                         Per certificate
                       </div>
                     </div>
@@ -107,21 +107,21 @@ export default function OfferingsPage() {
                   <a
                     href="/purchase"
                     style={{ fontFamily: "'DM Mono', monospace" }}
-                    className="bg-white/90 text-[#0a0a08] text-[15px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap text-center"
+                    className="bg-white/90 text-[#0a0a08] text-[12px] tracking-[0.15em] uppercase px-5 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer text-center"
                   >
                     Purchase a Cell
                   </a>
                   <a
                     href="/gallery"
                     style={{ fontFamily: "'DM Mono', monospace" }}
-                    className="border border-white/15 text-white/40 text-[15px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
+                    className="border border-white/15 text-white/40 text-[12px] tracking-[0.15em] uppercase px-5 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer text-center"
                   >
                     View Gallery Reveal
                   </a>
                   <Link
                     href="/offerings/ultrasound-for-every-mother"
                     style={{ fontFamily: "'DM Mono', monospace" }}
-                    className="border border-white/15 text-white/40 text-[15px] tracking-[0.2em] uppercase px-7 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer whitespace-nowrap text-center"
+                    className="border border-white/15 text-white/40 text-[12px] tracking-[0.15em] uppercase px-5 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer text-center"
                   >
                     How This Supports This Campaign
                   </Link>
@@ -130,7 +130,7 @@ export default function OfferingsPage() {
             </div>
 
             {art.slug === "ominous-ripples" && (
-              <div className="border-l-2 border-[#FFD700]/50 pl-4">
+              <div className="border-l-2 border-[#FFD700]/50 pl-4 max-w-[760px]">
                 <p
                   style={{ fontFamily: "'DM Mono', monospace" }}
                   className="text-[14px] leading-relaxed text-white/55"
