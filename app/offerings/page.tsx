@@ -67,7 +67,7 @@ export default function OfferingsPage() {
                   <img
                     src={art.image}
                     alt={`${art.name} by ${art.artist}`}
-                    className="w-full h-full object-contain cursor-zoom-in hover:opacity-90 transition-opacity"
+                    className="w-full h-full object-contain cursor-zoom-in hover:opacity-90 transition-opacity blur-md scale-105"
                   />
                 </a>
               </div>

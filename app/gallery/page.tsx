@@ -149,6 +149,7 @@ export default function GalleryPage() {
       //    underneath only where cells have been claimed.
       if (artworkLoaded && artworkImgRef.current) {
         // ── Layer 1: Draw artwork as base ──────────────────────────────
+        ctx.filter = "blur(12px)";
         ctx.drawImage(
           artworkImgRef.current,
           OFFSET_X,
@@ -156,6 +157,7 @@ export default function GalleryPage() {
           ARTWORK_WIDTH,
           ARTWORK_HEIGHT
         );
+        ctx.filter = "none";
 
         if (!peekingRef.current) {
           // ── Layer 2: Gold mask on offscreen canvas ──────────────────────
