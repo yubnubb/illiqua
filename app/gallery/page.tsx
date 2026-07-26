@@ -219,7 +219,7 @@ export default function GalleryPage() {
           ctx.shadowColor = "rgba(255,255,255,0.9)";
           ctx.shadowBlur = 10;
           ctx.strokeStyle = `rgba(255,255,255,${pulse})`;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 2.5;
           ctx.strokeRect(x, y, cellW, cellH);
           ctx.restore();
         });
@@ -292,15 +292,15 @@ export default function GalleryPage() {
 
             // Draw gold highlight rectangle around the hovered cell
             ctx.save();
-            ctx.strokeStyle = "rgba(255, 215, 0, 0.9)";
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+            ctx.lineWidth = 2.5;
             ctx.strokeRect(cellX, cellY, cellW, cellH);
             ctx.restore();
 
             // Draw tooltip showing cell number
             const label = `Cell #${hoveredCellNumber.toString().padStart(4, "0")}`;
             const padding = 8;
-            const fontSize = 11;
+            const fontSize = 18;
             ctx.font = `${fontSize}px monospace`;
             const textWidth = ctx.measureText(label).width;
             const tooltipW = textWidth + padding * 2;
@@ -316,12 +316,12 @@ export default function GalleryPage() {
             ctx.save();
             ctx.fillStyle = "rgba(10, 10, 8, 0.92)";
             ctx.fillRect(tooltipX, tooltipY, tooltipW, tooltipH);
-            ctx.strokeStyle = "rgba(255, 215, 0, 0.4)";
+            ctx.strokeStyle = "#FFD700";
             ctx.lineWidth = 1;
             ctx.strokeRect(tooltipX, tooltipY, tooltipW, tooltipH);
 
             // Tooltip text
-            ctx.fillStyle = "rgba(255, 215, 0, 0.9)";
+            ctx.fillStyle = "#FFD700";
             ctx.font = `${fontSize}px monospace`;
             ctx.textAlign = "left";
             ctx.fillText(label, tooltipX + padding, tooltipY + padding + fontSize - 2);
