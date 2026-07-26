@@ -1,24 +1,38 @@
-"use client";
-
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
 import WaitlistForm from "@/components/waitlist-form";
+
+export const revalidate = 60;
 
 const MONO  = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 
-export default function LandingPage() {
+export default async function HomePage() {
+  const db = getSupabaseAdmin();
+
+  const { data: cells } = await db
+    .from("cells")
+    .select("cell_number, owner_wallet, price_paid_xrp, created_at")
+    .eq("status", "minted")
+    .order("created_at", { ascending: false });
+
+  const { data: artwork } = await db
+    .from("artwork")
+    .select("total_tokens")
+    .eq("slug", "ominous-ripples")
+    .single();
+
+  const totalMinted = cells?.length ?? 0;
+  const totalSupply = artwork?.total_tokens ?? 5000;
+  const cellsRemaining = totalSupply - totalMinted;
+  const uniqueHolders = new Set(cells?.map((c) => c.owner_wallet)).size;
+  const totalXrp = cells?.reduce(
+    (sum, c) => sum + parseFloat(c.price_paid_xrp ?? "2"),
+    0
+  ) ?? 0;
+  const recentActivity = (cells ?? []).slice(0, 5);
+
   return (
     <main className="relative w-full flex flex-col bg-[#0a0a08] overflow-x-hidden">
-
-      {/* ── WAITLIST ── */}
-      <section className="relative z-20 flex flex-col items-center justify-center py-8 border-b border-[#FFD700]/20 bg-[#FFD700]/5">
-        <p
-          style={{ fontFamily: "'DM Mono', monospace" }}
-          className="text-[11px] tracking-[0.25em] text-[#FFD700]/80 uppercase mb-4"
-        >
-          Join the waitlist — be first to own a piece of art history
-        </p>
-        <WaitlistForm />
-      </section>
 
       {/* ── HERO ── */}
       <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-10 py-16">
@@ -78,6 +92,53 @@ export default function LandingPage() {
               Live on XRP Ledger Mainnet
             </span>
           </div>
+        </div>
+      </section>
+
+      {/* ── RECENT ACTIVITY ── */}
+      <section className="relative z-10 px-6 md:px-10 py-12 border-t border-white/[0.06]">
+        <div className="max-w-[900px] mx-auto">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <span style={MONO} className="text-[10px] tracking-[0.25em] text-white/30 uppercase">
+              Recent Activity
+            </span>
+          </div>
+          {recentActivity.length === 0 ? (
+            <p style={MONO} className="text-[12px] text-white/20 tracking-[0.1em] uppercase">
+              Be the first to claim a cell.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {recentActivity.map((cell) => {
+                const minutesAgo = Math.floor(
+                  (Date.now() - new Date(cell.created_at + "Z").getTime()) / 60000
+                );
+                const timeLabel =
+                  minutesAgo < 1
+                    ? "just now"
+                    : minutesAgo < 60
+                    ? `${minutesAgo}m ago`
+                    : minutesAgo < 1440
+                    ? `${Math.floor(minutesAgo / 60)}h ago`
+                    : `${Math.floor(minutesAgo / 1440)}d ago`;
+                return (
+                  <div
+                    key={cell.cell_number}
+                    style={MONO}
+                    className="flex items-center justify-between border-b border-white/[0.04] pb-2"
+                  >
+                    <span className="text-[12px] text-white/40 tracking-[0.1em]">
+                      Cell #{cell.cell_number.toString().padStart(4, "0")} claimed
+                    </span>
+                    <span className="text-[11px] text-white/20 tracking-[0.1em]">
+                      {timeLabel}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -276,11 +337,12 @@ export default function LandingPage() {
             Shepard Fairey · Edition 373 of 500 · Signed original
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
             {[
-              { num: "5,000", label: "Certificates" },
-              { num: "2 XRP", label: "Per certificate" },
-              { num: "100×50", label: "Grid" },
+              { num: totalMinted.toLocaleString(), label: "Cells Claimed" },
+              { num: cellsRemaining.toLocaleString(), label: "Cells Remaining" },
+              { num: uniqueHolders.toLocaleString(), label: "Unique Holders" },
+              { num: `${totalXrp.toLocaleString()} XRP`, label: "Total Raised" },
             ].map((stat) => (
               <div key={stat.label} style={MONO} className="bg-white/[0.02] border border-white/8 rounded-[4px] p-6">
                 <div className="text-[22px] text-white/75 tracking-[-0.02em] mb-1">{stat.num}</div>
@@ -311,6 +373,17 @@ export default function LandingPage() {
           Ominous Ripples · Shepard Fairey, 2025
         </div>
       </footer>
+
+      {/* ── WAITLIST ── */}
+      <section className="relative z-20 flex flex-col items-center justify-center py-8 border-b border-[#FFD700]/20 bg-[#FFD700]/5">
+        <p
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[11px] tracking-[0.25em] text-[#FFD700]/80 uppercase mb-4"
+        >
+          Join the waitlist — be first to own a piece of art history
+        </p>
+        <WaitlistForm />
+      </section>
 
     </main>
   );
