@@ -123,7 +123,7 @@ export default function OfferingsPage() {
                     style={{ fontFamily: "'DM Mono', monospace" }}
                     className="border border-white/15 text-white/40 text-[12px] tracking-[0.15em] uppercase px-5 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer text-center"
                   >
-                    How This Supports This Campaign
+                    Campaign Details
                   </Link>
                 </div>
               </div>
