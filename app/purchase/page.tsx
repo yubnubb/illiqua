@@ -53,7 +53,7 @@ export default function PurchasePage() {
       )}
 
       {/* Left column - step journey */}
-      <div className="w-full md:w-[40%] md:min-h-screen border-b md:border-b-0 md:border-r border-[#FFD700]/20 flex flex-col md:justify-center gap-4 p-4 md:p-10">
+      <div className="w-full md:w-[40%] md:h-screen md:sticky md:top-0 border-b md:border-b-0 md:border-r border-[#FFD700]/20 flex flex-col md:justify-center gap-4 p-4 md:p-10">
 
         {/* Mobile — simple progress indicator only */}
         {currentStep >= 0 && currentStep < STEPS.length && (
@@ -96,7 +96,7 @@ export default function PurchasePage() {
       </div>
 
       {/* Right column - current step content */}
-      <div className="w-full md:w-[60%] min-h-screen flex flex-col items-center justify-center p-6 md:p-16">
+      <div className="w-full md:w-[60%] md:h-screen md:overflow-y-auto flex flex-col items-center justify-center p-6 md:p-16">
         {!wallet ? (
           <>
             {!isConnecting && (
