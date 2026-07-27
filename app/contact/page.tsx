@@ -53,7 +53,7 @@ export default function ContactPage() {
           </p>
 
           {status === "success" ? (
-            <div className="flex flex-col items-center gap-3 py-10">
+            <div className="flex flex-col items-center gap-3 py-32">
               <p style={SERIF} className="text-[28px] italic text-[#f5f0e8]">
                 Message sent.
               </p>
