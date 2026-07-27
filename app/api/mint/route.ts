@@ -16,6 +16,12 @@ import {
 
 type MintMode = "next" | "random" | "pick";
 
+const isTestnet = process.env.NEXT_PUBLIC_XRPL_NETWORK?.includes("altnet")
+  || process.env.XRPL_NETWORK?.includes("altnet");
+
+const displayName = (name: string) => isTestnet ? "Test Certificate" : name;
+const displayArtist = (artist: string) => isTestnet ? "John / Jane Doe" : artist;
+
 const TWO_MINUTES_MS = 2 * 60 * 1000;
 
 // A "reserved" row blocks its cell number until it's confirmed by a
@@ -260,8 +266,8 @@ export async function POST(request: NextRequest) {
         artwork.total_tokens,
         artwork.grid_cols,
         artwork.grid_rows,
-        artwork.name,
-        artwork.artist,
+        displayName(artwork.name),
+        displayArtist(artwork.artist),
         artwork.edition_number,
         artwork.edition_size
       );
@@ -283,8 +289,8 @@ export async function POST(request: NextRequest) {
       gridX,
       gridY,
       certificateArweaveId,
-      artwork.name,
-      artwork.artist,
+      displayName(artwork.name),
+      displayArtist(artwork.artist),
       artwork.edition_number,
       artwork.edition_size,
       artwork.total_tokens,

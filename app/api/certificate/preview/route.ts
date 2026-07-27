@@ -3,6 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, getArtwork } from "@/lib/illiqua/supabase";
 import { buildCertificateImage } from "@/lib/protocol/certificate";
 
+const isTestnet = process.env.NEXT_PUBLIC_XRPL_NETWORK?.includes("altnet")
+  || process.env.XRPL_NETWORK?.includes("altnet");
+
+const displayName = (name: string) => isTestnet ? "Test Certificate" : name;
+const displayArtist = (artist: string) => isTestnet ? "John / Jane Doe" : artist;
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
@@ -59,8 +65,8 @@ export async function GET(request: NextRequest) {
       artwork.total_tokens,
       artwork.grid_cols,
       artwork.grid_rows,
-      artwork.name,
-      artwork.artist,
+      displayName(artwork.name),
+      displayArtist(artwork.artist),
       artwork.edition_number,
       artwork.edition_size
     );
