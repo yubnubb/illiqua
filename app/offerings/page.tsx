@@ -4,11 +4,12 @@ import Link from "next/link";
 const MONO = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 
+const isTestnet = process.env.NEXT_PUBLIC_XRPL_NETWORK?.includes("altnet");
 const OFFERINGS = [
   {
     slug: "ominous-ripples",
-    name: "Ominous Ripples",
-    artist: "Shepard Fairey",
+    name: isTestnet ? "Test Certificate" : "Ominous Ripples",
+    artist: isTestnet ? "John / Jane Doe" : "Shepard Fairey",
     edition: "373 of 500",
     cells: "5,000",
     price: "2 XRP",
