@@ -1,12 +1,15 @@
-"use client";
-import { useState } from "react";
 import Link from "next/link";
-import BetaGate from "@/components/beta-gate";
+import OfferingsBetaGate from "@/components/offerings-beta-gate";
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 
-const isTestnet = process.env.NEXT_PUBLIC_XRPL_NETWORK?.includes("altnet");
+export const metadata = {
+  title: "Our First Campaign — Illiqua",
+  description: "Join the campaign. Own a piece of the story.",
+};
+
+const isTestnet = process.env.XRPL_NETWORK?.includes("altnet");
 const OFFERINGS = [
   {
     slug: "ominous-ripples",
@@ -22,21 +25,9 @@ const OFFERINGS = [
 ];
 
 export default function OfferingsPage() {
-  const [betaUnlocked, setBetaUnlocked] = useState(false);
-  const [showBetaGate, setShowBetaGate] = useState(true);
-
   return (
-    <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-4 md:px-10 py-9">
-
-      {/* Beta gate modal — shown as overlay when needed */}
-      {showBetaGate && !betaUnlocked && (
-        <BetaGate
-          onUnlock={() => {
-            setBetaUnlocked(true);
-            setShowBetaGate(false);
-          }}
-        />
-      )}
+    <OfferingsBetaGate>
+      <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-4 md:px-10 py-9">
 
       {/* Header */}
       <div className="relative z-10 text-center mb-16">
@@ -180,5 +171,6 @@ export default function OfferingsPage() {
       </div>
 
     </main>
+    </OfferingsBetaGate>
   );
 }
