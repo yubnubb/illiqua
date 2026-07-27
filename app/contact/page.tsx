@@ -72,7 +72,7 @@ export default function ContactPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Jan Stobernack"
+                  placeholder="Your full name"
                   className="bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[14px] text-white/80 placeholder-white/25 outline-none focus:border-white/40 transition-colors w-full"
                 />
               </div>
