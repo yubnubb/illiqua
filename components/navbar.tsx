@@ -14,6 +14,7 @@ const LINKS = [
 const TRAILING_LINKS = [
   { href: "/getting-started", label: "New to Digital Assets?" },
   { href: "/account", label: "My Collection" },
+  { href: "/contact", label: "Contact" },
 ];
 
 const GALLERY_ITEMS = [
