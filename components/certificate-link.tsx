@@ -50,19 +50,21 @@ export default function CertificateLink({
       </button>
 
       {showPendingNotice && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-[340px] bg-white/[0.03] border border-[#FFD700]/30 rounded-[4px] p-5">
-          <p style={MONO} className="text-[11px] leading-relaxed text-white/60">
-            Your certificate is being permanently stored on Arweave. This takes a few minutes to
-            complete. Please try again shortly, this message will disappear once your certificate
-            is ready.
-          </p>
-          <button
-            onClick={() => setShowPendingNotice(false)}
-            style={MONO}
-            className="mt-4 text-[10px] tracking-[0.15em] text-white/40 uppercase hover:text-white/70 transition-colors cursor-pointer"
-          >
-            Dismiss
-          </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-6">
+          <div className="max-w-[480px] w-full bg-[#0a0a08] border border-[#FFD700]/40 rounded-[4px] p-10 flex flex-col items-center gap-6 text-center">
+            <p style={MONO} className="text-[16px] leading-relaxed text-white/70">
+              Your certificate is being permanently stored on Arweave. This takes a few minutes to
+              complete. Please try again shortly, this message will disappear once your certificate
+              is ready.
+            </p>
+            <button
+              onClick={() => setShowPendingNotice(false)}
+              style={MONO}
+              className="text-[12px] tracking-[0.2em] text-white/40 uppercase hover:text-white/70 transition-colors cursor-pointer border border-white/15 px-8 py-3 rounded-[2px] hover:border-white/35"
+            >
+              Dismiss
+            </button>
+          </div>
         </div>
       )}
     </>
