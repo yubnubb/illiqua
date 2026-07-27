@@ -1,5 +1,7 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
+import BetaGate from "@/components/beta-gate";
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
@@ -20,8 +22,21 @@ const OFFERINGS = [
 ];
 
 export default function OfferingsPage() {
+  const [betaUnlocked, setBetaUnlocked] = useState(false);
+  const [showBetaGate, setShowBetaGate] = useState(true);
+
   return (
     <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-4 md:px-10 py-9">
+
+      {/* Beta gate modal — shown as overlay when needed */}
+      {showBetaGate && !betaUnlocked && (
+        <BetaGate
+          onUnlock={() => {
+            setBetaUnlocked(true);
+            setShowBetaGate(false);
+          }}
+        />
+      )}
 
       {/* Header */}
       <div className="relative z-10 text-center mb-16">
