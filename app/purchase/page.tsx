@@ -84,7 +84,7 @@ export default function PurchasePage() {
                 {i < currentStep && <span className="text-[#FFD700]/70 mr-1.5">✓</span>}
                 Step {i + 1}
               </div>
-              <div style={SERIF} className="text-[22px] italic">
+              <div style={SERIF} className={`italic ${i === currentStep ? "text-[32px]" : "text-[18px]"}`}>
                 {step.label}
               </div>
               <div style={MONO} className="text-[11px] mt-2 opacity-70">
