@@ -8,6 +8,7 @@ const MONO = { fontFamily: "'DM Mono', monospace" };
 const LINKS = [
   { href: "/offerings", label: "Offerings" },
   { href: "/about", label: "About" },
+  { href: "/roadmap", label: "Roadmap" },
 ];
 
 const TRAILING_LINKS = [
