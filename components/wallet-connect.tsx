@@ -177,7 +177,7 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
               href="/getting-started"
               className="text-white/45 underline hover:text-white/70 transition-colors"
             >
-              New to crypto? Get one here
+              New to digital assets? Get one here
             </a>
           </p>
         </>

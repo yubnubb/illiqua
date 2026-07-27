@@ -40,7 +40,7 @@ export default function OfferingsPage() {
               style={SERIF}
               className="text-[24px] md:text-[28px] italic text-white/90 mb-2"
             >
-              New to crypto? Get a Xaman wallet
+              New to digital assets? Get a Xaman wallet
             </div>
             <p
               style={MONO}

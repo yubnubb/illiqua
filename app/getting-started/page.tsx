@@ -118,12 +118,12 @@ export default function GettingStartedPage() {
         </p>
 
         <h1 style={SERIF} className="text-[52px] md:text-[72px] italic font-light leading-[1.05] text-[#f5f0e8]">
-          New to crypto?
+          New to digital assets?
         </h1>
 
         <p style={MONO} className="mt-8 text-[17px] text-white/45 leading-relaxed max-w-[560px]">
           This guide walks you from zero to owning your first certificate, even if you have
-          never touched a crypto wallet before. It takes about ten minutes.
+          never touched a digital asset wallet before. It takes about ten minutes.
         </p>
       </section>
 
@@ -241,7 +241,7 @@ export default function GettingStartedPage() {
       <footer className="relative px-6 md:px-10 py-10 border-t border-white/[0.06]">
         <div className="max-w-[640px] mx-auto text-center">
           <p style={MONO} className="text-[11px] text-white/15 leading-relaxed">
-            Crypto assets are volatile and self custody means you are solely responsible for your
+            Digital assets are volatile and self custody means you are solely responsible for your
             recovery phrase. Illiqua cannot recover a lost wallet on your behalf and does not
             provide financial advice.
           </p>

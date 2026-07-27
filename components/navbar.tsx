@@ -11,7 +11,7 @@ const LINKS = [
 ];
 
 const TRAILING_LINKS = [
-  { href: "/getting-started", label: "New to Crypto?" },
+  { href: "/getting-started", label: "New to Digital Assets?" },
   { href: "/account", label: "My Collection" },
 ];
 

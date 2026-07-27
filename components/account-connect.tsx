@@ -29,7 +29,7 @@ export default function AccountConnect() {
         style={MONO}
         className="mt-8 text-white/30 text-[10px] uppercase tracking-[0.15em] hover:text-white/60 transition-colors"
       >
-        New to crypto? Get a Xaman wallet
+        New to digital assets? Get a Xaman wallet
       </a>
     </div>
   );
