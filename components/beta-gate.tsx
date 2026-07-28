@@ -126,6 +126,9 @@ export default function BetaGate({ onUnlock }: BetaGateProps) {
           {loading ? "Verifying..." : "Request Access"}
         </button>
 
+        <a href="/" style={monoStyle} className="text-white/25 text-[10px] tracking-[0.15em] uppercase text-center hover:text-white/50 transition-colors">
+          ← Back to Home
+        </a>
         {/* Footer */}
         <p
           style={monoStyle}
