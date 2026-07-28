@@ -4,9 +4,9 @@ import { useState, useEffect } from "react";
 
 type BetaGateProps = {
   onUnlock: () => void;
+  onCancel?: () => void;
 };
-
-export default function BetaGate({ onUnlock }: BetaGateProps) {
+export default function BetaGate({ onUnlock, onCancel }: BetaGateProps) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
   const [shake, setShake] = useState(false);
@@ -126,7 +126,7 @@ export default function BetaGate({ onUnlock }: BetaGateProps) {
           {loading ? "Verifying..." : "Request Access"}
         </button>
 
-        <a href="/" style={monoStyle} className="text-white/25 text-[10px] tracking-[0.15em] uppercase text-center hover:text-white/50 transition-colors">
+        <a onClick={onCancel ? (e) => { e.preventDefault(); onCancel(); } : undefined} href={onCancel ? "#" : "/"} style={monoStyle} className="text-white/25 text-[10px] tracking-[0.15em] uppercase text-center hover:text-white/50 transition-colors cursor-pointer">
           ← Back to Home
         </a>
         {/* Footer */}

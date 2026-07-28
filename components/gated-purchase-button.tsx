@@ -11,6 +11,7 @@ export default function GatedPurchaseButton() {
     <>
       {showGate && (
         <BetaGate
+          onCancel={() => setShowGate(false)}
           onUnlock={() => {
             window.location.href = "/purchase";
           }}

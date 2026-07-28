@@ -342,11 +342,11 @@ export default function GalleryPage() {
   return (
     <div className="relative bg-[#0a0a08] w-screen h-screen flex items-center justify-center overflow-hidden">
       <a
-        href="/"
+        href="/offerings"
         style={{ fontFamily: "'DM Mono', monospace" }}
         className="fixed top-6 left-6 z-50 border border-[#FFD700]/40 text-[#FFD700]/70 text-[10px] tracking-[0.2em] uppercase px-5 py-3 rounded-[2px] hover:border-[#FFD700]/80 hover:text-[#FFD700] transition-colors cursor-pointer backdrop-blur-sm bg-black/30"
       >
-        ← Home
+        ← Offerings
       </a>
 
       {loading ? (
