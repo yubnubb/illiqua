@@ -184,9 +184,9 @@ export default function AboutPage() {
 
       {/* ── PITCH DECK LINK ── */}
       <div className="border-t border-white/[0.06] py-10 text-center max-w-[1100px] mx-auto px-6 md:px-8">
-        <p style={MONO} className="text-[11px] tracking-[0.15em] uppercase text-white/25">
+        <p style={MONO} className="text-[11px] tracking-[0.15em] uppercase text-white/50">
           View our Making Waves Hackathon 2026{" "}
-          <a href="/deck" className="text-white/40 hover:text-white/70 transition-colors">
+          <a href="/deck" className="text-white/60 hover:text-white/90 transition-colors">
             pitch deck
           </a>
         </p>
