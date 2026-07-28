@@ -127,7 +127,7 @@ export default function BetaGate({ onUnlock, onCancel }: BetaGateProps) {
         </button>
 
         <a onClick={onCancel ? (e) => { e.preventDefault(); onCancel(); } : undefined} href={onCancel ? "#" : "/"} style={monoStyle} className="text-white/25 text-[10px] tracking-[0.15em] uppercase text-center hover:text-white/50 transition-colors cursor-pointer">
-          ← Back to Home
+          ← Back to Offerings
         </a>
         {/* Footer */}
         <p
