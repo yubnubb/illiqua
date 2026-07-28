@@ -1,5 +1,6 @@
 import Link from "next/link";
-import OfferingsBetaGate from "@/components/offerings-beta-gate";
+import GatedPurchaseButton from "@/components/gated-purchase-button";
+
 
 const MONO = { fontFamily: "'DM Mono', monospace" };
 const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
@@ -26,7 +27,7 @@ const OFFERINGS = [
 
 export default function OfferingsPage() {
   return (
-    <OfferingsBetaGate>
+
       <main className="relative flex min-h-screen w-full flex-col bg-[#0a0a08] px-4 md:px-10 py-9">
 
       {/* Header */}
@@ -114,13 +115,7 @@ export default function OfferingsPage() {
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <a
-                    href="/purchase"
-                    style={MONO}
-                    className="bg-white/90 text-[#0a0a08] text-[12px] tracking-[0.15em] uppercase px-5 py-3.5 rounded-[2px] hover:bg-white transition-colors cursor-pointer text-center"
-                  >
-                    Purchase a Cell
-                  </a>
+                  <GatedPurchaseButton />
                   <a
                     href="/gallery"
                     style={MONO}
@@ -171,6 +166,6 @@ export default function OfferingsPage() {
       </div>
 
     </main>
-    </OfferingsBetaGate>
+
   );
 }
