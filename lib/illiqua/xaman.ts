@@ -1,3 +1,4 @@
+import "server-only";
 import { XummSdk } from "xumm-sdk";
 
 // Lazy client — only initialised at runtime

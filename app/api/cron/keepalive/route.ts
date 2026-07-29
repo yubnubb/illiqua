@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
 
 export const dynamic = "force-dynamic";
 

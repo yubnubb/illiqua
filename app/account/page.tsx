@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import AccountEmailForm from "@/components/account-email-form";
 import CertificateLink from "@/components/certificate-link";
 import AccountConnect from "@/components/account-connect";
-import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
 
 type AccountCell = {
   cell_number: number;

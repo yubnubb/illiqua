@@ -1,4 +1,4 @@
-import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
 import WaitlistForm from "@/components/waitlist-form";
 
 export const revalidate = 60;

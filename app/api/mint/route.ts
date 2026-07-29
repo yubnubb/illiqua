@@ -12,7 +12,7 @@ import {
   upsertHolder,
   getArtwork,
   getSupabaseAdmin,
-} from "@/lib/illiqua/supabase";
+} from "@/lib/illiqua/supabase-admin";
 
 type MintMode = "next" | "random" | "pick";
 

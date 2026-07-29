@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin, getArtwork } from "@/lib/illiqua/supabase";
+import { getSupabaseAdmin, getArtwork } from "@/lib/illiqua/supabase-admin";
 import { buildCertificateImage } from "@/lib/protocol/certificate";
 
 const isTestnet = process.env.NEXT_PUBLIC_XRPL_NETWORK?.includes("altnet")

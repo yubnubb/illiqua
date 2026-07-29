@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin, getOrphanedPayments } from "@/lib/illiqua/supabase";
+import { getSupabaseAdmin, getOrphanedPayments } from "@/lib/illiqua/supabase-admin";
 import { Client } from "xrpl";
 
 const XRPL_NETWORK = process.env.XRPL_NETWORK ?? "wss://s.altnet.rippletest.net:51233";

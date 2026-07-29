@@ -3,6 +3,7 @@
 //
 // v8 — Pure typographic certificate. Border on inner div. Token ID fills footer space.
 
+import "server-only";
 import { ImageResponse } from "next/og";
 
 const WIDTH  = 1080;

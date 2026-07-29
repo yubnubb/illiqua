@@ -10,7 +10,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/illiqua/supabase";
+import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
 import { Resend } from "resend";
 
 export async function POST(request: NextRequest) {
