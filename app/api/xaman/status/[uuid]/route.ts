@@ -19,10 +19,22 @@ export async function GET(
 
     const status = await getPayloadStatus(uuid);
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       ...status,
     });
+
+    if (status.resolved && status.signed && status.walletAddress) {
+      response.cookies.set("wallet_session", status.walletAddress, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 7,
+        path: "/",
+      });
+    }
+
+    return response;
 
   } catch (error) {
     console.error("Xaman status check error:", error);

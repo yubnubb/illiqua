@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { cookies } from "next/headers";
 import AccountEmailForm from "@/components/account-email-form";
 import CertificateLink from "@/components/certificate-link";
 import AccountConnect from "@/components/account-connect";
@@ -58,6 +59,34 @@ export default async function AccountPage({
         style={monoStyle}
         className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-4 md:px-10"
       >
+        <AccountConnect />
+      </main>
+    );
+  }
+
+  const cookieStore = await cookies();
+  const walletSession = cookieStore.get("wallet_session")?.value;
+
+  if (!walletSession) {
+    return (
+      <main
+        style={monoStyle}
+        className="flex min-h-screen w-full items-center justify-center bg-[#0a0a08] px-4 md:px-10"
+      >
+        <AccountConnect />
+      </main>
+    );
+  }
+
+  if (walletSession !== wallet) {
+    return (
+      <main
+        style={monoStyle}
+        className="flex min-h-screen w-full flex-col items-center justify-center gap-6 bg-[#0a0a08] px-4 md:px-10 text-center"
+      >
+        <p className="text-red-400/80 text-[14px] tracking-[0.1em] uppercase">
+          This account is not connected
+        </p>
         <AccountConnect />
       </main>
     );
