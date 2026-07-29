@@ -367,7 +367,7 @@ export default async function HomePage() {
           Illiqua · <a href="https://patinaprotocol.com" target="_blank" rel="noopener noreferrer" className="text-[#FFD700]/40 hover:text-[#FFD700]/70 transition-colors">Patina Protocol ↗</a>
         </div>
         <div style={MONO} className="text-[13px] tracking-[0.15em] text-white/15 uppercase">
-          Built on XRPL · Arweave · Wyoming LLC
+          Built on XRPL · Arweave
         </div>
         <div style={SERIF} className="text-[16px] italic text-white/15">
           Ominous Ripples · Shepard Fairey, 2025
