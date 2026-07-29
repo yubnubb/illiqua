@@ -60,9 +60,9 @@ async function countSourceTagTransactions(): Promise<{
 
 export async function GET(request: NextRequest) {
   try {
-    // ── Auth: ADMIN_SECRET query param replaces beta cookie ──────────────
-    const secret = request.nextUrl.searchParams.get("secret");
-    if (!process.env.ADMIN_SECRET || secret !== process.env.ADMIN_SECRET) {
+    // ── Auth: admin_access cookie set via /api/admin/login ───────────────
+    const adminAccess = request.cookies.get("admin_access");
+    if (adminAccess?.value !== "granted") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

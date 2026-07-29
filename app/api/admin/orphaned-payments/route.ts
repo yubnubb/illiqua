@@ -5,8 +5,8 @@ import { getOrphanedPayments } from "@/lib/illiqua/supabase-admin";
 
 export async function GET(request: NextRequest) {
   try {
-    const secret = request.nextUrl.searchParams.get("secret");
-    if (!process.env.ADMIN_SECRET || secret !== process.env.ADMIN_SECRET) {
+    const adminAccess = request.cookies.get("admin_access");
+    if (adminAccess?.value !== "granted") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

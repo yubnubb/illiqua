@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, FormEvent } from "react";
 
 type Stats = {
   cellsSold: number;
@@ -64,19 +64,21 @@ export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [orphanedPayments, setOrphanedPayments] = useState<OrphanedPayment[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [loggingIn, setLoggingIn] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string>("");
   const [pulse, setPulse] = useState(false);
 
   const fetchStats = useCallback(async () => {
     try {
-      // Read secret from current URL query param and forward it
-      const secret = new URLSearchParams(window.location.search).get("secret") ?? "";
       const [res, orphanedRes] = await Promise.all([
-        fetch(`/api/admin/stats?secret=${encodeURIComponent(secret)}`),
-        fetch(`/api/admin/orphaned-payments?secret=${encodeURIComponent(secret)}`),
+        fetch("/api/admin/stats"),
+        fetch("/api/admin/orphaned-payments"),
       ]);
-      if (res.status === 401) {
-        setError("Unauthorized — invalid or missing admin secret");
+      if (res.status === 401 || orphanedRes.status === 401) {
+        setNeedsLogin(true);
         return;
       }
       const json = await res.json();
@@ -101,6 +103,80 @@ export default function AdminDashboard() {
     const interval = setInterval(fetchStats, REFRESH_INTERVAL);
     return () => clearInterval(interval);
   }, [fetchStats]);
+
+  const handleLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!password.trim() || loggingIn) return;
+    setLoggingIn(true);
+    setLoginError(null);
+
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: password.trim() }),
+      });
+
+      if (res.ok) {
+        window.location.reload();
+      } else {
+        setLoginError("Invalid password");
+        setPassword("");
+      }
+    } catch {
+      setLoginError("Failed to log in");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  if (needsLogin) {
+    return (
+      <div className="min-h-screen bg-[#0a0a08] flex items-center justify-center px-6" style={MONO}>
+        <form
+          onSubmit={handleLogin}
+          className="w-full max-w-[380px] bg-white/[0.03] border border-white/10 rounded-[4px] p-8 flex flex-col gap-5"
+        >
+          <div>
+            <div className="text-[11px] tracking-[0.3em] text-[#FFD700]/80 uppercase mb-1">
+              Illiqua · Patina Protocol
+            </div>
+            <h1 className="text-[18px] tracking-[0.05em] text-white/90">
+              Admin Login
+            </h1>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="text-[10px] tracking-[0.2em] text-white/30 uppercase">
+              Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+              disabled={loggingIn}
+              className="bg-transparent border border-white/15 rounded-[2px] px-4 py-3 text-[14px] text-white/80 placeholder-white/20 outline-none focus:border-white/40 transition-colors disabled:opacity-50"
+            />
+          </div>
+
+          {loginError && (
+            <p className="text-red-400 text-[11px] tracking-[0.05em]">
+              {loginError}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loggingIn || !password.trim()}
+            className="bg-white/90 text-[#0a0a08] text-[12px] tracking-[0.2em] uppercase py-3 rounded-[2px] hover:bg-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {loggingIn ? "Verifying..." : "Log In"}
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   if (error) {
     return (
