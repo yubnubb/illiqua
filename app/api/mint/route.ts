@@ -188,8 +188,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Calculate grid coordinates
-    const gridX = (cellNumber - 1) % (artwork.grid_cols ?? 400);
-    const gridY = Math.floor((cellNumber - 1) / (artwork.grid_cols ?? 400));
+    const gridX = (cellNumber - 1) % (artwork.grid_cols ?? 100);
+    const gridY = Math.floor((cellNumber - 1) / (artwork.grid_cols ?? 100));
 
     // ── Step 3b: ATOMIC RESERVATION ──────────────────────────────────────────
     // Claim the cell in Supabase BEFORE minting on XRPL.
@@ -199,8 +199,8 @@ export async function POST(request: NextRequest) {
     let reservationId = await reserveCell(
       cellNumber,
       walletAddress,
-      artwork.grid_cols ?? 400,
-      artwork.grid_rows ?? 250
+      artwork.grid_cols ?? 100,
+      artwork.grid_rows ?? 50
     );
 
     if (!reservationId) {
@@ -212,8 +212,8 @@ export async function POST(request: NextRequest) {
         reservationId = await reserveCell(
           cellNumber,
           walletAddress,
-          artwork.grid_cols ?? 400,
-          artwork.grid_rows ?? 250
+          artwork.grid_cols ?? 100,
+          artwork.grid_rows ?? 50
         );
       }
     }

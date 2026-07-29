@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
       getOrphanedPayments(),
     ]);
 
-    const totalTokens = artwork?.total_tokens ?? 100000;
+    const totalTokens = artwork?.total_tokens ?? 5000;
     const percentageSold = ((cellsSold ?? 0) / totalTokens * 100).toFixed(2);
 
     return NextResponse.json({
