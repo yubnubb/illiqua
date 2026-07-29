@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
+import { createHmac } from "crypto";
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,11 +21,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Cookie holds a fixed sentinel, not the raw ADMIN_SECRET — same pattern
-    // as beta_access in app/api/beta/route.ts. httpOnly keeps it unreadable
-    // from client JS regardless of the value stored.
+    // Cookie holds an HMAC of a fixed payload signed with ADMIN_SECRET, not
+    // the raw secret and not a guessable static string — only someone who
+    // knows ADMIN_SECRET can produce a value that verifies on the server.
+    const token = createHmac("sha256", process.env.ADMIN_SECRET)
+      .update("admin")
+      .digest("hex");
+
     const response = NextResponse.json({ success: true });
-    response.cookies.set("admin_access", "granted", {
+    response.cookies.set("admin_access", token, {
       httpOnly: true,
       secure: true,
       sameSite: "lax",
