@@ -4,10 +4,32 @@ import { NextRequest, NextResponse } from "next/server";
 import { resendOfferForOrphanedNFT } from "@/lib/protocol/xrpl";
 import { getOrphanedMints } from "@/lib/protocol/mint-log";
 import { createAcceptOfferPayload } from "@/lib/illiqua/xaman";
+import { createHmac, timingSafeEqual } from "crypto";
+
+// Recomputes the expected admin_access HMAC and compares it to the cookie
+// in constant time — a plain === would leak timing information about how
+// many leading bytes matched.
+function isValidAdminCookie(cookieValue: string | undefined): boolean {
+  if (!cookieValue || !process.env.ADMIN_SECRET) return false;
+
+  const expected = createHmac("sha256", process.env.ADMIN_SECRET)
+    .update("admin")
+    .digest("hex");
+
+  const expectedBuf = Buffer.from(expected, "hex");
+  const cookieBuf = Buffer.from(cookieValue, "hex");
+
+  if (expectedBuf.length !== cookieBuf.length) return false;
+  return timingSafeEqual(expectedBuf, cookieBuf);
+}
 
 // GET — list all orphaned NFTs awaiting recovery
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    if (!isValidAdminCookie(request.cookies.get("admin_access")?.value)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const orphans = await getOrphanedMints();
     return NextResponse.json({
       success: true,
@@ -26,6 +48,10 @@ export async function GET() {
 // Xaman accept payload for it so the buyer has an immediate QR/deep link.
 export async function POST(request: NextRequest) {
   try {
+    if (!isValidAdminCookie(request.cookies.get("admin_access")?.value)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { nftTokenId, destinationWallet } = await request.json();
 
     if (!nftTokenId || !destinationWallet) {
