@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   title: "Illiqua — Own a piece of Art History",
   description: isTestnet
     ? "A tokenized artwork certificate on the XRP Ledger."
-    : "A signed Shepard Fairey original, tokenized for charity on the XRP Ledger. One hundred thousand certificates. One print. One ledger.",
+    : "A signed original artwork, tokenized for charity on the XRP Ledger. One hundred thousand certificates. One print. One ledger.",
 };
 
 export default function RootLayout({
