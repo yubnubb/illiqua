@@ -18,7 +18,7 @@ const TRAILING_LINKS = [
 ];
 
 const GALLERY_ITEMS = [
-  { href: "/gallery", label: "Ominous Ripples" },
+  { href: "/gallery", label: "Test Art" },
 ];
 
 function NavLink({
