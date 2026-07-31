@@ -331,10 +331,10 @@ export default async function HomePage() {
             Current offering
           </p>
           <h2 style={SERIF} className="text-[36px] md:text-[52px] italic font-light text-white/85 mb-3">
-            Ominous Ripples
+            Test Certificate
           </h2>
           <p style={MONO} className="text-[13px] md:text-[15px] tracking-[0.1em] text-white/35 uppercase mb-12">
-            Shepard Fairey · Edition 373 of 500 · Signed original
+            John / Jane Doe · Edition 373 of 500 · Signed original
           </p>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
@@ -370,7 +370,7 @@ export default async function HomePage() {
           Built on XRPL · Arweave
         </div>
         <div style={SERIF} className="text-[16px] italic text-white/15">
-          Ominous Ripples · Shepard Fairey, 2025
+          Test Certificate · John / Jane Doe, 2025
         </div>
       </footer>
 
