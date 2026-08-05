@@ -60,14 +60,14 @@ export default async function HomePage() {
           </p>
 
           <h1 style={SERIF} className="text-[42px] md:text-[72px] font-light leading-[1.05] md:leading-[1.0] tracking-[-0.02em] text-white/92 max-w-[800px] mb-8">
-            Own a fraction of<br />
+            Fund a fraction of<br />
             <em className="text-white/38">Art History.</em>
           </h1>
 
           <p style={SERIF} className="text-[16px] md:text-[20px] font-light text-white/35 max-w-[520px] leading-relaxed mb-14">
-            Illiqua turns donated artwork into thousands of fractional NFT certificates,
-            crowdfunding its full value for charities and museums through collectors,
-            artist fans, and donors worldwide.
+            A permanent on-chain receipt for every gift — Illiqua turns donated artwork
+            into thousands of on-chain contribution receipts, crowdfunding its full value
+            for charities and museums through collectors, artist fans, and donors worldwide.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
@@ -164,7 +164,7 @@ export default async function HomePage() {
             {[
               { label: "Display it", sub: "No capital unlocked. Art later sits unseen.", dim: true },
               { label: "Sell it", sub: "Capital unlocked. Art lost forever.", dim: true },
-              { label: "Tokenize it", sub: "Full value crowdfunded. Art lives on.", dim: false, gold: true },
+              { label: "Fund it", sub: "Full value crowdfunded. Art lives on.", dim: false, gold: true },
             ].map((opt) => (
               <div
                 key={opt.label}
@@ -196,7 +196,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
             {[
               { num: "01", title: "The artwork", desc: "A signed original print is donated to a charity or museum. It is held, insured, and authenticated." },
-              { num: "02", title: "The grid", desc: "The print is mapped to a precise grid by the Patina Protocol. Each cell represents a fractional claim." },
+              { num: "02", title: "The grid", desc: "The print is mapped to a precise grid by the Patina Protocol. Each cell represents an individual contribution." },
               { num: "03", title: "The crowdfund", desc: "Cells are sold as NFT certificates to collectors, artist fans, and the charity's donor community." },
               { num: "04", title: "The reveal", desc: "As cells sell, a gold mask lifts in the gallery, revealing the artwork piece by piece in real time." },
             ].map((step) => (
@@ -224,17 +224,17 @@ export default async function HomePage() {
             {[
               {
                 label: "Collectors",
-                desc: "Art collectors who want verifiable fractional ownership of a significant work at an accessible price point.",
-                tag: "Own a piece of art history",
+                desc: "Art collectors who want a verifiable, permanent record of participation in a significant work at an accessible price point.",
+                tag: "Fund a piece of art history",
               },
               {
                 label: "Artist fans",
-                desc: "The artist's own fanbase and community, people who love the work and want a permanent on-chain stake in it.",
+                desc: "The artist's own fanbase and community, people who love the work and want a permanent on-chain record of support for it.",
                 tag: "Support the artists you love",
               },
               {
                 label: "Donors",
-                desc: "The charity's existing donor network, supporters who want their contribution to have lasting meaning on-chain.",
+                desc: "The charity's existing donor network, supporters who want a lasting, visible way to show their support on-chain.",
                 tag: "Give with permanence",
               },
             ].map((aud) => (
@@ -287,13 +287,13 @@ export default async function HomePage() {
               The artwork never leaves the world.
             </h2>
             <p style={MONO} className="text-[15px] leading-relaxed text-white/30 mb-6">
-              Every tokenized work is anchored in a permanent digital gallery, live and publicly viewable.
+              Every funded work is anchored in a permanent digital gallery, live and publicly viewable.
               A gold mask covers the artwork at launch. As each cell is purchased,
               the mask lifts in that exact position, revealing the underlying artwork piece by piece.
             </p>
             <p style={MONO} className="text-[15px] leading-relaxed text-white/30">
-              The gallery remains open indefinitely. Certificate holders can view the collective work they own,
-              trade their stakes on secondary markets, and watch the reveal unfold over time.
+              The gallery remains open indefinitely. Certificate holders can view the collective work they helped fund,
+              trade their receipts on secondary markets, and watch the reveal unfold over time.
               This is not a static NFT collection. It is a living, on-chain crowdfund with a visual heartbeat.
             </p>
           </div>
@@ -382,7 +382,7 @@ export default async function HomePage() {
           style={{ fontFamily: "'DM Mono', monospace" }}
           className="text-[11px] tracking-[0.25em] text-[#FFD700]/80 uppercase mb-4"
         >
-          Join the waitlist — be first to own a piece of art history
+          Join the waitlist — be first to fund a piece of art history
         </p>
         <WaitlistForm />
       </section>
