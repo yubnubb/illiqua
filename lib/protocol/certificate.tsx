@@ -136,7 +136,7 @@ export async function buildCertificateImage(
 
           {/* ── Certificate label ── */}
           <div style={{ display: "flex", marginTop: 72, fontSize: 24, letterSpacing: 8, color: "rgba(255,215,0,0.70)" }}>
-            CERTIFICATE OF FRACTIONAL OWNERSHIP
+            CERTIFICATE OF PARTICIPATION
           </div>
 
           <div style={{
@@ -156,7 +156,7 @@ export async function buildCertificateImage(
           {/* ── Stats ── */}
           <div style={{ display: "flex", flexDirection: "column", width: 760, marginTop: 50, gap: 36 }}>
             {[
-              { label: "OWNERSHIP",    value: `${ownershipPct}%` },
+              { label: "SHARE OF RAISE", value: `${ownershipPct}%` },
               { label: "TOTAL SUPPLY", value: totalSupply.toLocaleString() },
               { label: "ISSUED",       value: issuedDate },
               { label: "LEDGER",       value: "XRP LEDGER" },
@@ -189,7 +189,7 @@ export async function buildCertificateImage(
             width: 740, textAlign: "center", flexWrap: "wrap",
             justifyContent: "center", lineHeight: 1.9,
           }}>
-            This certificate is issued for collector purposes only. It does not constitute an investment, security, or financial instrument of any kind. Illiqua makes no representation or guarantee regarding the future value of this certificate or the underlying artwork.
+            This certificate is a permanent, on-chain record of a charitable contribution made through the Patina Protocol. It does not confer ownership, equity, or any legal interest in the underlying artwork, and does not constitute an investment, security, or financial instrument of any kind. Illiqua makes no representation regarding future value, resale, or transferability.
           </div>
         </div>
       </div>
