@@ -1,6 +1,8 @@
 import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
 import WaitlistForm from "@/components/waitlist-form";
 
+const isTestnet = process.env.XRPL_NETWORK?.includes("altnet");
+
 export const revalidate = 60;
 
 const MONO  = { fontFamily: "'DM Mono', monospace" };
@@ -89,7 +91,7 @@ export default async function HomePage() {
           <div className="mt-16 flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span style={MONO} className="text-[13px] tracking-[0.2em] text-white/20 uppercase">
-              Live on XRP Ledger Mainnet
+              {isTestnet ? "Live on XRP Ledger Testnet" : "Live on XRP Ledger Mainnet"}
             </span>
           </div>
         </div>
