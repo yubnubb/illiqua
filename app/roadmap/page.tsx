@@ -78,7 +78,7 @@ const PHASES: Phase[] = [
       "Build the full pipeline from donated artwork to minted certificate, live on the XRP Ledger mainnet, inside a three month hackathon window.",
     milestones: [
       {
-        text: "Patina Protocol tokenization engine built on XRP Ledger",
+        text: "Patina Protocol participation engine built on XRP Ledger",
         state: "complete",
         tag: { label: "Live", kind: "live" },
       },
@@ -156,14 +156,14 @@ const PHASES: Phase[] = [
     date: "2027 and beyond",
     title: "Patina Protocol as Infrastructure",
     description:
-      "Any institution, gallery, or artist can tokenize any donated work through the Patina Protocol. Illiqua becomes the first project built on it, not the only one.",
+      "Any institution, gallery, or artist can run a fundraising campaign for any donated work through the Patina Protocol. Illiqua becomes the first project built on it, not the only one.",
     milestones: [
       {
-        text: "Patina Protocol available as a standalone tokenization service",
+        text: "Patina Protocol available as a standalone participation engine",
         state: "future",
       },
       {
-        text: "Gallery partnerships: museums and institutions tokenizing their own donations",
+        text: "Gallery partnerships: museums and institutions running campaigns for their own donations",
         state: "future",
       },
       {

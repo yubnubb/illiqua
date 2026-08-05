@@ -22,8 +22,8 @@ const isTestnet = process.env.NEXT_PUBLIC_XRPL_NETWORK?.includes("altnet");
 export const metadata: Metadata = {
   title: "Illiqua — Own a piece of Art History",
   description: isTestnet
-    ? "A tokenized artwork certificate on the XRP Ledger."
-    : "A signed original artwork, tokenized for charity on the XRP Ledger. One hundred thousand certificates. One print. One ledger.",
+    ? "A digital participation certificate on the XRP Ledger."
+    : "A signed original artwork, funded for charity on the XRP Ledger. One hundred thousand certificates. One print. One ledger.",
 };
 
 export default function RootLayout({

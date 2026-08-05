@@ -10,7 +10,7 @@ const MONEY_SPLIT = [
   {
     percent: "20%",
     label: "Illiqua platform fee",
-    desc: "Covers tokenization, legal structuring, wallet infrastructure, gallery space, yearly viewings, and permanent storage for every certificate.",
+    desc: "Covers certificate issuance, legal structuring, wallet infrastructure, gallery space, yearly viewings, and permanent storage for every certificate.",
   },
   {
     percent: "3%",
@@ -21,7 +21,7 @@ const MONEY_SPLIT = [
 
 const WHAT_WE_DO = [
   "Source donated artworks from artists and institutions who want their work to do more than hang quietly on a wall.",
-  "Tokenize each piece through the Patina Protocol, our own artwork-agnostic engine built on the XRP Ledger, generating a unique, permanently stored certificate for every cell sold.",
+  "Fund each piece through the Patina Protocol, our own artwork-agnostic engine built on the XRP Ledger, generating a unique, permanently stored certificate for every cell sold.",
   "Organize gallery space and arrange yearly viewings so certificate holders can see the work they are part of in person.",
   "Maintain the live digital gallery indefinitely, the gold mask lifting cell by cell as each certificate is claimed, visible to anyone, forever.",
   "Handle permanent storage on Arweave so every certificate and its metadata exists independently of Illiqua as a company.",

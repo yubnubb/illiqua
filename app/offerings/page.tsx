@@ -161,7 +161,7 @@ export default function OfferingsPage() {
           style={MONO}
           className="text-[11px] tracking-[0.15em] text-white/15 uppercase"
         >
-          More works added as new editions are tokenized
+          More works added as new editions are funded
         </p>
       </div>
 
