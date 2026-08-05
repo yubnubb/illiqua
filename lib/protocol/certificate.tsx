@@ -7,7 +7,7 @@ import "server-only";
 import { ImageResponse } from "next/og";
 
 const WIDTH  = 1080;
-const HEIGHT = 1540;
+const HEIGHT = 1600;
 const PAD    = 40;
 
 const MONO  = "DM Mono";
