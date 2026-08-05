@@ -51,9 +51,9 @@ export default function RightsPage() {
           <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
             Illiqua does not claim reproduction, display, or copyright rights to any
             artwork featured on this platform. A certificate purchased through Illiqua
-            represents fractional ownership of the physical artwork itself. It does not
-            transfer any right to reproduce, print, publicly display, license, or
-            otherwise use the artwork&apos;s image.
+            documents a charitable contribution toward the physical artwork and does not
+            represent ownership of it. It does not transfer any right to reproduce, print,
+            publicly display, license, or otherwise use the artwork&apos;s image.
           </p>
         </div>
       </section>
@@ -104,7 +104,7 @@ export default function RightsPage() {
           <SectionLabel>Certificate Holders And Their Rights</SectionLabel>
           <div className="flex flex-col gap-4" style={MONO}>
             <p className="text-[15px] leading-relaxed text-white/45">
-              Owning a certificate means owning a fractional share of the underlying
+              Holding a certificate documents your participation in funding the underlying
               physical artwork, tracked transparently on the XRP Ledger. It does not
               include:
             </p>

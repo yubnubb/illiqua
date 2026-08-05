@@ -5,7 +5,7 @@ const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 
 export const metadata: Metadata = {
   title: "Terms of Service - Illiqua",
-  description: "Terms governing your use of Illiqua and its fractional ownership certificates.",
+  description: "Terms governing your use of Illiqua and its participation certificates.",
 };
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -67,10 +67,11 @@ export default function TermsPage() {
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-12">
           <SectionLabel>What Illiqua Is</SectionLabel>
           <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
-            Illiqua lets you purchase a fractional ownership certificate, minted as an NFT
-            on the XRP Ledger, representing a share in a physical artwork held by Illiqua.
-            The artwork itself stays intact and in our custody. Your certificate represents
-            your fractional interest in it.
+            Illiqua lets you purchase a certificate of participation, minted as an NFT on
+            the XRP Ledger, documenting a charitable contribution toward a physical artwork
+            held by Illiqua. The artwork itself stays intact and in our custody. Your
+            certificate documents your contribution — it does not represent a share or
+            ownership interest in the artwork.
           </p>
         </div>
       </section>
@@ -81,12 +82,13 @@ export default function TermsPage() {
           <SectionLabel>What A Certificate Is, And What It Is Not</SectionLabel>
           <div className="flex flex-col gap-3" style={MONO}>
             <Bullet>
-              A certificate represents fractional ownership of the artwork. It does{" "}
+              A certificate documents a charitable contribution and does not represent
+              ownership of the artwork. It does{" "}
               <Lead>not</Lead> transfer copyright, reproduction rights, or any right to
               display, print, or otherwise reproduce the artwork or its image.
             </Bullet>
             <Bullet>
-              Owning a certificate does not entitle you to physical possession of the
+              Holding a certificate does not entitle you to physical possession of the
               artwork.
             </Bullet>
             <Bullet>

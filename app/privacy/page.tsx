@@ -52,9 +52,9 @@ export default function PrivacyPage() {
         </h1>
 
         <p style={SERIF} className="mt-8 text-[19px] md:text-[22px] font-light italic text-[#c8c4b8] leading-relaxed max-w-[640px]">
-          Illiqua helps you own a piece of an artwork, together with everyone else who owns
-          the same piece. This policy explains in plain words what we collect, how it&apos;s
-          used, and the choices you have.
+          Illiqua helps you fund a piece of an artwork, together with everyone else who
+          contributes to the same piece. This policy explains in plain words what we
+          collect, how it&apos;s used, and the choices you have.
         </p>
 
         <p style={MONO} className="mt-8 text-[12px] tracking-[0.05em] text-white/25 italic">

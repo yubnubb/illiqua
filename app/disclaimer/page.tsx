@@ -40,10 +40,10 @@ export default function DisclaimerPage() {
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-12">
           <SectionLabel>Not Financial Or Investment Advice</SectionLabel>
           <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
-            Illiqua is a platform for fractional ownership of physical artwork. Nothing on
-            this site constitutes financial, investment, or legal advice. We do not
-            recommend purchasing a certificate as an investment, and we make no
-            representation about future value.
+            Illiqua is a platform for fractional participation in physical artwork through
+            charitable contribution. Nothing on this site constitutes financial,
+            investment, or legal advice. We do not recommend purchasing a certificate as
+            an investment, and we make no representation about future value.
           </p>
         </div>
       </section>
@@ -55,8 +55,8 @@ export default function DisclaimerPage() {
           <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
             The value of a certificate is not guaranteed. Illiqua does not represent that
             certificates will hold, increase, or be resold at any particular value.
-            Certificates represent fractional ownership of a physical artwork, not a
-            financial return.
+            Certificates represent a record of participation in funding a physical
+            artwork, not ownership and not a financial return.
           </p>
         </div>
       </section>
