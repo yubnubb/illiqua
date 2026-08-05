@@ -9,6 +9,7 @@ const FOOTER_LINKS = [
   { href: "/terms", label: "Terms" },
   { href: "/imprint", label: "Imprint" },
   { href: "/rights", label: "Rights" },
+  { href: "/disclaimer", label: "Disclaimer" },
   { href: "/contact", label: "Contact" },
 ];
 
