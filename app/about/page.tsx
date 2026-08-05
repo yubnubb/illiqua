@@ -136,19 +136,20 @@ export default function AboutPage() {
       {/* ── ABOUT OWNERSHIP ── */}
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.08]">
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-12">
-          <SectionLabel>About Ownership</SectionLabel>
+          <SectionLabel>About Participation</SectionLabel>
           <div className="flex flex-col gap-5">
             <h2 style={SERIF} className="text-[38px] md:text-[48px] italic font-light text-[#f5f0e8]">
               The painting stays on the wall.
             </h2>
             <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
-              A common and completely fair question is: what do I actually own?
+              A common and completely fair question is: what do I actually get?
             </p>
             <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
-              You own a certificate. Not a physical fragment of the artwork, not a share in a
-              company, not a promise of financial return. A certificate is a permanently
-              recorded, individually numbered token on the XRP Ledger that corresponds to one
-              exact grid position on the artwork&apos;s surface.
+              You receive a certificate of participation. Not a physical fragment of the
+              artwork, not a share in a company, not a promise of financial return, and not
+              an ownership stake. A certificate is a permanently recorded, individually
+              numbered token on the XRP Ledger that documents your contribution and
+              corresponds to one exact grid position on the artwork&apos;s surface.
             </p>
             <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
               The artwork itself will never be cut, divided, sold, or distributed. It was
