@@ -268,11 +268,6 @@ export default async function HomePage() {
               <div style={MONO} className="text-[14px] tracking-[0.15em] text-white/25 uppercase">Illiqua platform fee</div>
             </div>
           </div>
-
-          <p style={MONO} className="text-[15px] leading-relaxed text-white/28">
-            Plus a 3% royalty on all secondary market trades, routed automatically
-            to the issuer via native XRP Ledger mechanics. No manual enforcement needed.
-          </p>
         </div>
       </section>
 
@@ -292,8 +287,8 @@ export default async function HomePage() {
               the mask lifts in that exact position, revealing the underlying artwork piece by piece.
             </p>
             <p style={MONO} className="text-[15px] leading-relaxed text-white/30">
-              The gallery remains open indefinitely. Certificate holders can view the collective work they helped fund,
-              trade their receipts on secondary markets, and watch the reveal unfold over time.
+              The gallery remains open indefinitely. Certificate holders can view the collective work they helped fund
+              and watch the reveal unfold over time.
               This is not a static NFT collection. It is a living, on-chain crowdfund with a visual heartbeat.
             </p>
           </div>
