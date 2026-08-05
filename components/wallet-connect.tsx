@@ -47,7 +47,11 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
   const [deepLink, setDeepLink] = useState<string | null>(null);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [timedOut, setTimedOut] = useState(false);
   const cleanupWsRef = useRef<(() => void) | null>(null);
+  const payloadUuidRef = useRef<string | null>(null);
+  const resolvedRef = useRef(false);
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const closeSocket = useCallback(() => {
     if (cleanupWsRef.current) {
@@ -56,13 +60,100 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
     }
   }, []);
 
-  // Close socket on unmount
+  const stopPolling = useCallback(() => {
+    if (pollTimerRef.current) {
+      clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  }, []);
+
+  // Close socket / stop polling on unmount
   useEffect(() => () => closeSocket(), [closeSocket]);
+  useEffect(() => () => stopPolling(), [stopPolling]);
+
+  // Single completion path for the connect step — called from the
+  // WebSocket, the visibilitychange fallback, and the polling fallback, so
+  // none of them can duplicate or race the transition into "connected"/"error".
+  const handleConnectResolution = useCallback((signed: boolean, address: string | null) => {
+    if (resolvedRef.current) return;
+    resolvedRef.current = true;
+
+    stopPolling();
+    closeSocket();
+
+    if (signed && address) {
+      setWalletAddress(address);
+      setStatus("connected");
+      onConnect?.(address);
+    } else if (signed) {
+      setStatus("error");
+      setError("Could not retrieve wallet address");
+    } else {
+      setStatus("error");
+      setError("Sign in request was rejected");
+    }
+  }, [closeSocket, stopPolling, onConnect]);
+
+  // One-off status check reused by both the visibilitychange listener and
+  // the manual "Check Again" button — does nothing if already resolved.
+  const checkConnectStatus = useCallback(async () => {
+    const uuid = payloadUuidRef.current;
+    if (!uuid || resolvedRef.current) return;
+
+    try {
+      const res = await fetch(`/api/xaman/status/${uuid}`);
+      const data = await res.json();
+      if (data.resolved) {
+        handleConnectResolution(data.signed, data.walletAddress ?? null);
+      }
+    } catch (e) {
+      console.log("[Xaman fallback check failed]", e);
+    }
+  }, [handleConnectResolution]);
+
+  // ── Fallback detection for the connect step ───────────────────────────
+  // The WebSocket above is the fast path, but mobile OSes can suspend or
+  // kill it while the tab is backgrounded (user switches to the Xaman app
+  // to approve). These two independent mechanisms exist purely so a
+  // successful sign-in isn't stranded behind a dead socket:
+  //   1. visibilitychange — check immediately when the tab regains focus.
+  //   2. polling every 4s, capped at 5 minutes (createSignInPayload's
+  //      expire: 5, in minutes — polling past that is pointless, Xaman
+  //      will never resolve an expired payload).
+  // Both call the exact same handleConnectResolution as the WebSocket.
+  useEffect(() => {
+    if (status !== "pending") return;
+
+    const POLL_INTERVAL_MS = 4000;
+    const MAX_DURATION_MS = 5 * 60 * 1000;
+    const deadline = Date.now() + MAX_DURATION_MS;
+
+    pollTimerRef.current = setInterval(() => {
+      if (Date.now() >= deadline) {
+        stopPolling();
+        if (!resolvedRef.current) setTimedOut(true);
+        return;
+      }
+      void checkConnectStatus();
+    }, POLL_INTERVAL_MS);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void checkConnectStatus();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [status, checkConnectStatus, stopPolling]);
 
   const startConnect = useCallback(async () => {
     setStatus("loading");
     setError(null);
     closeSocket();
+    resolvedRef.current = false;
+    setTimedOut(false);
 
     try {
       const res = await fetch("/api/xaman/connect");
@@ -74,37 +165,29 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
 
       setQrPng(data.qrPng);
       setDeepLink(data.deepLink);
+      payloadUuidRef.current = data.uuid;
       setStatus("pending");
 
       // Open websocket — Xaman pushes result instantly when user acts
       cleanupWsRef.current = listenToXamanSocket(
-  data.websocketUrl,
-  async (signed, uuid) => {
-    if (signed && uuid) {
-      // Fetch wallet address from status API
-      const statusRes = await fetch(`/api/xaman/status/${uuid}`);
-      const statusData = await statusRes.json();
-      const address = statusData.walletAddress;
-        if (address) {
-          setWalletAddress(address);
-          setStatus("connected");
-          onConnect?.(address);
-        } else {
-          setStatus("error");
-          setError("Could not retrieve wallet address");
+        data.websocketUrl,
+        async (signed, uuid) => {
+          if (signed && uuid) {
+            // Fetch wallet address from status API
+            const statusRes = await fetch(`/api/xaman/status/${uuid}`);
+            const statusData = await statusRes.json();
+            handleConnectResolution(true, statusData.walletAddress ?? null);
+          } else {
+            handleConnectResolution(false, null);
+          }
         }
-      } else {
-        setStatus("error");
-        setError("Sign in request was rejected");
-      }
-    }
-  );
+      );
 
     } catch (e) {
       setStatus("error");
       setError(e instanceof Error ? e.message : "Connection failed");
     }
-  }, [onConnect, closeSocket]);
+  }, [closeSocket, handleConnectResolution]);
 
   const hasTriggered = useRef(false);
 
@@ -120,10 +203,14 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
 
   const reset = () => {
     closeSocket();
+    stopPolling();
+    resolvedRef.current = false;
+    payloadUuidRef.current = null;
     setStatus("idle");
     setQrPng(null);
     setDeepLink(null);
     setError(null);
+    setTimedOut(false);
     onCancel?.();
   };
 
@@ -150,6 +237,21 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
           alt="Xaman sign in QR code"
           className="w-[240px] h-[240px] min-w-[240px] min-h-[240px] bg-white rounded-[2px] flex-shrink-0"
         />
+        {timedOut && (
+          <div className="border border-[#FFD700]/30 bg-[#FFD700]/5 rounded-[4px] px-4 py-3 w-full max-w-[320px] text-center">
+            <p style={{ fontFamily: "'DM Mono', monospace" }} className="text-[11px] text-white/50 leading-relaxed mb-3">
+              This is taking longer than expected. If you already approved in Xaman,
+              check again below.
+            </p>
+            <button
+              onClick={() => void checkConnectStatus()}
+              style={{ fontFamily: "'DM Mono', monospace" }}
+              className="text-[10px] tracking-[0.15em] text-[#FFD700]/80 uppercase hover:text-[#FFD700] transition-colors cursor-pointer"
+            >
+              Check Again
+            </button>
+          </div>
+        )}
         <button
           onClick={reset}
           style={{ fontFamily: "'DM Mono', monospace" }}
@@ -210,6 +312,22 @@ export default function WalletConnect({ onConnect, onCancel, trigger, fullScreen
             alt="Xaman QR code"
             className="w-[240px] h-[240px] min-w-[240px] min-h-[240px] bg-white rounded-[2px] flex-shrink-0"
           />
+
+          {timedOut && (
+            <div className="border border-[#FFD700]/30 bg-[#FFD700]/5 rounded-[4px] px-4 py-3 w-full text-center">
+              <p style={{ fontFamily: "'DM Mono', monospace" }} className="text-[11px] text-white/50 leading-relaxed mb-3">
+                This is taking longer than expected. If you already approved in Xaman,
+                check again below.
+              </p>
+              <button
+                onClick={() => void checkConnectStatus()}
+                style={{ fontFamily: "'DM Mono', monospace" }}
+                className="text-[10px] tracking-[0.15em] text-[#FFD700]/80 uppercase hover:text-[#FFD700] transition-colors cursor-pointer"
+              >
+                Check Again
+              </button>
+            </div>
+          )}
 
           <button
             onClick={reset}

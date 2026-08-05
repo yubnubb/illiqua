@@ -89,7 +89,12 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const [previewCellNumber, setPreviewCellNumber] = useState<number | null>(null);
   const [paymentAmount, setPaymentAmount] = useState<number>(2);
   const [customAmount, setCustomAmount] = useState("");
+  const [payingTimedOut, setPayingTimedOut] = useState(false);
   const cleanupWsRef = useRef<(() => void) | null>(null);
+  const payingContextRef = useRef<{ cellNumber: number; tokenId: string; offerId: string } | null>(null);
+  const payloadUuidRef = useRef<string | null>(null);
+  const resolvedRef = useRef(false);
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const closeSocket = useCallback(() => {
     if (cleanupWsRef.current) {
@@ -99,7 +104,95 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     }
   }, []);
 
+  const stopPolling = useCallback(() => {
+    if (pollTimerRef.current) {
+      clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => () => closeSocket(), [closeSocket]);
+  useEffect(() => () => stopPolling(), [stopPolling]);
+
+  // Single completion path for the accept-and-pay step — called from the
+  // WebSocket, the visibilitychange fallback, and the polling fallback, so
+  // none of them can duplicate or race the transition into "done"/"error".
+  const handleAcceptResolution = useCallback((signed: boolean) => {
+    if (resolvedRef.current) return;
+    resolvedRef.current = true;
+
+    stopPolling();
+    closeSocket();
+
+    const ctx = payingContextRef.current;
+
+    if (signed && ctx) {
+      log("Accepted and paid ✓", ctx);
+      setResult(ctx);
+      setStep("done");
+    } else {
+      log("Accept-and-pay rejected by user");
+      setStep("error");
+      setError("Payment was rejected in Xaman");
+    }
+  }, [closeSocket, stopPolling]);
+
+  // One-off status check reused by both the visibilitychange listener and
+  // the manual "Check Again" button — does nothing if already resolved.
+  const checkAcceptStatus = useCallback(async () => {
+    const uuid = payloadUuidRef.current;
+    if (!uuid || resolvedRef.current) return;
+
+    try {
+      const res = await fetch(`/api/xaman/status/${uuid}`);
+      const data = await res.json();
+      if (data.resolved) {
+        handleAcceptResolution(data.signed);
+      }
+    } catch (e) {
+      log("Fallback status check failed ✗", e);
+    }
+  }, [handleAcceptResolution]);
+
+  // ── Fallback detection for the accept-and-pay step ────────────────────
+  // The WebSocket above is the fast path, but mobile OSes can suspend or
+  // kill it while the tab is backgrounded (user switches to the Xaman app
+  // to approve). These two independent mechanisms exist purely so a
+  // successful on-chain accept isn't stranded behind a dead socket:
+  //   1. visibilitychange — check immediately when the tab regains focus.
+  //   2. polling every 4s, capped at 10 minutes (createAcceptOfferPayload's
+  //      expire: 10, in minutes — polling past that is pointless, Xaman
+  //      will never resolve an expired payload).
+  // Both call the exact same handleAcceptResolution as the WebSocket.
+  useEffect(() => {
+    if (step !== "paying") return;
+
+    const POLL_INTERVAL_MS = 4000;
+    const MAX_DURATION_MS = 10 * 60 * 1000;
+    const deadline = Date.now() + MAX_DURATION_MS;
+
+    pollTimerRef.current = setInterval(() => {
+      if (Date.now() >= deadline) {
+        stopPolling();
+        if (!resolvedRef.current) {
+          log("Accept-and-pay polling timed out");
+          setPayingTimedOut(true);
+        }
+        return;
+      }
+      void checkAcceptStatus();
+    }, POLL_INTERVAL_MS);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void checkAcceptStatus();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [step, checkAcceptStatus, stopPolling]);
 
   useEffect(() => {
     const idx = progressIndexForStep(step);
@@ -243,6 +336,9 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       return;
     }
 
+    payingContextRef.current = { cellNumber, tokenId, offerId };
+    resolvedRef.current = false;
+    setPayingTimedOut(false);
     setStep("paying");
 
     try {
@@ -259,21 +355,12 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
 
       setQrPng(data.qrPng);
       setDeepLink(data.deepLink);
+      payloadUuidRef.current = data.uuid;
       log("Accept-and-pay payload created — opening websocket", { uuid: data.uuid });
 
       cleanupWsRef.current = listenToXamanSocket(
         data.websocketUrl,
-        (signed) => {
-          if (signed) {
-            log("Accepted and paid ✓", { cellNumber, tokenId });
-            setResult({ cellNumber, tokenId, offerId });
-            setStep("done");
-          } else {
-            log("Accept-and-pay rejected by user");
-            setStep("error");
-            setError("Payment was rejected in Xaman");
-          }
-        }
+        (signed) => handleAcceptResolution(signed)
       );
 
     } catch (e) {
@@ -281,7 +368,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       setStep("error");
       setError(e instanceof Error ? e.message : "Failed to start payment");
     }
-  }, []);
+  }, [handleAcceptResolution]);
 
   // ── Step: optional email capture, shown before mode selection ────────
   const submitEmail = useCallback(async () => {
@@ -391,6 +478,10 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const reset = () => {
     log("Flow reset");
     closeSocket();
+    stopPolling();
+    resolvedRef.current = false;
+    payloadUuidRef.current = null;
+    payingContextRef.current = null;
     setStep("select");
     setQrPng(null);
     setDeepLink(null);
@@ -401,6 +492,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     setCertificateLoading(false);
     setPaymentAmount(2);
     setCustomAmount("");
+    setPayingTimedOut(false);
   };
 
   return (
@@ -740,6 +832,22 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
               alt="Xaman QR code"
               className="w-[240px] h-[240px] min-w-[240px] min-h-[240px] bg-white rounded-[2px] flex-shrink-0"
             />
+
+            {payingTimedOut && (
+              <div className="border border-[#FFD700]/30 bg-[#FFD700]/5 rounded-[4px] px-4 py-3 w-full">
+                <p style={MONO} className="text-[11px] text-white/50 leading-relaxed mb-3">
+                  This is taking longer than expected. If you already approved in Xaman,
+                  your certificate may still be on its way — check again below.
+                </p>
+                <button
+                  onClick={() => void checkAcceptStatus()}
+                  style={MONO}
+                  className="text-[10px] tracking-[0.15em] text-[#FFD700]/80 uppercase hover:text-[#FFD700] transition-colors cursor-pointer"
+                >
+                  Check Again
+                </button>
+              </div>
+            )}
 
             <button
               onClick={reset}
