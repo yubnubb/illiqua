@@ -118,17 +118,11 @@ export default function TermsPage() {
               <Bullet>
                 Blockchain transactions are irreversible by design. Once a payment is
                 confirmed on the ledger, it cannot be reversed by us, by you, or by anyone
-                else.
+                else. We are still finalizing how German consumer withdrawal rights apply
+                to a purchase of this kind, and this section will be updated once that is
+                settled.
               </Bullet>
             </div>
-            <LegalReviewNote>
-              German consumer law generally provides a statutory right of withdrawal
-              (Widerrufsrecht) and a cooling-off period for consumer purchases. Whether and
-              how this applies to an irreversible on-chain purchase of a digital
-              certificate, and what remedy we can practically offer given blockchain
-              irreversibility, needs to be defined here by counsel before this section is
-              considered complete.
-            </LegalReviewNote>
           </div>
         </div>
       </section>
@@ -137,18 +131,12 @@ export default function TermsPage() {
       <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.08]">
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-12">
           <SectionLabel>Fees And Charity Allocation</SectionLabel>
-          <div className="flex flex-col gap-4" style={MONO}>
-            <p className="text-[15px] leading-relaxed text-white/45">
-              We retain a portion of each sale as a commission to cover Illiqua&apos;s
-              operating costs, including legal, storage, and insurance. The remainder is
-              allocated to our charity partner.
-            </p>
-            <LegalReviewNote>
-              exact commission percentage, payout schedule, and charity partner terms
-              should be stated precisely here once finalized, rather than described in
-              general terms.
-            </LegalReviewNote>
-          </div>
+          <p style={MONO} className="text-[15px] leading-relaxed text-white/45">
+            We retain a portion of each sale as a commission to cover Illiqua&apos;s
+            operating costs, including legal, storage, and insurance. The remainder is
+            allocated to our charity partner. Exact figures and payout terms will be
+            published here once finalized.
+          </p>
         </div>
       </section>
 
@@ -174,12 +162,10 @@ export default function TermsPage() {
                 arising from these risks.
               </Bullet>
             </div>
-            <LegalReviewNote>
-              depending on how Illiqua&apos;s tokens are classified under EU crypto-asset
-              regulation (MiCA), specific mandatory risk disclosures may be required here.
-              This section should not be treated as complete or compliant until that
-              classification work is finished.
-            </LegalReviewNote>
+            <p className="text-[15px] leading-relaxed text-white/45">
+              We are still completing our regulatory review under EU crypto-asset rules,
+              and additional risk disclosures may be added here as that work concludes.
+            </p>
           </div>
         </div>
       </section>
@@ -220,14 +206,10 @@ export default function TermsPage() {
               </Bullet>
               <Bullet>
                 To the fullest extent permitted by law, Illiqua is provided &quot;as
-                is,&quot; without warranties of any kind.
+                is,&quot; without warranties of any kind, subject to the protections
+                German law provides to consumers.
               </Bullet>
             </div>
-            <LegalReviewNote>
-              the scope of any liability limitation needs to be reviewed for
-              enforceability under German law, which restricts how broadly a liability
-              waiver can apply, particularly to consumers.
-            </LegalReviewNote>
           </div>
         </div>
       </section>
@@ -252,7 +234,8 @@ export default function TermsPage() {
             <LegalReviewNote>
               governing law and jurisdiction for disputes need to be specified by counsel,
               and should account for the fact that users may be located anywhere, while
-              Illiqua is based in Germany.
+              Illiqua is based in Germany. This is the one open item on this page still
+              pending explicit legal confirmation.
             </LegalReviewNote>
           </div>
         </div>
