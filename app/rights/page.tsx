@@ -40,7 +40,7 @@ export default function RightsPage() {
         </h1>
 
         <p style={MONO} className="mt-8 text-[12px] tracking-[0.05em] text-white/25 italic">
-          Effective [date]. This is our first version and is under legal review.
+          Effective August 5, 2026. This is our first version and is under legal review.
         </p>
       </section>
 
