@@ -145,7 +145,6 @@ const PHASES: Phase[] = [
     milestones: [
       { text: "Second artwork funded with a second charity partner", state: "future" },
       { text: "Per-artwork subdomain routing", state: "future" },
-      { text: "Secondary marketplace for certificate trading", state: "future" },
       { text: "Public projects directory listing all active campaigns", state: "future" },
       { text: "Yearly gallery viewing event for certificate holders", state: "future" },
     ],

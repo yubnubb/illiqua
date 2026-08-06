@@ -12,11 +12,6 @@ const MONEY_SPLIT = [
     label: "Illiqua platform fee",
     desc: "Covers certificate issuance, legal structuring, wallet infrastructure, gallery space, yearly viewings, and permanent storage for every certificate.",
   },
-  {
-    percent: "3%",
-    label: "secondary royalty",
-    desc: "Routed automatically on every resale via native XRP Ledger mechanics, indefinitely.",
-  },
 ];
 
 const WHAT_WE_DO = [

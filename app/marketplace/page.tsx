@@ -6,7 +6,7 @@ const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 export const metadata: Metadata = {
   title: "Marketplace — Illiqua",
   description:
-    "Illiqua's secondary marketplace for Patina Protocol certificates — planned for a later phase of the roadmap.",
+    "More features are planned for a later phase of the roadmap.",
 };
 
 export default function MarketplacePage() {
@@ -24,8 +24,7 @@ export default function MarketplacePage() {
         </h1>
 
         <p style={MONO} className="mt-8 text-[15px] text-white/40 leading-relaxed max-w-[560px]">
-          Planned for a later phase of the roadmap. Certificate holders will eventually be
-          able to buy, sell, and trade their cells here directly.
+          Planned for a later phase of the roadmap. Check back soon.
         </p>
       </section>
 
