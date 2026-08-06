@@ -57,7 +57,7 @@ export async function buildCertificateImage(
   const paddedNumber = cellNumber.toString().padStart(4, "0");
   const ownershipPct = (100 / totalSupply).toFixed(3);
   const issuedDate   = new Date().toISOString().split("T")[0];
-  const artistLine   = `${artistName.toUpperCase()} · EDITION ${editionNumber} OF ${editionSize} · SIGNED ORIGINAL`;
+  const artistLine   = `DONATION FOR EDITION ${editionNumber} OF ${editionSize} · SIGNED ORIGINAL`;
 
   const [monoRegular, monoMedium, serifItalic] = await Promise.all([
     loadGoogleFont(MONO, 400),
