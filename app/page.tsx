@@ -258,14 +258,10 @@ export default async function HomePage() {
             Simple. Transparent. Fair.
           </h2>
 
-          <div className="flex flex-col md:flex-row gap-4 mb-12">
-            <div className="flex-1 bg-[#FFD700]/8 border border-[#FFD700]/30 rounded-[4px] p-8">
-              <div style={SERIF} className="text-[44px] md:text-[64px] font-light text-[#FFD700]/80 leading-none mb-3">80%</div>
+          <div className="mb-12">
+            <div className="max-w-[320px] mx-auto bg-[#FFD700]/8 border border-[#FFD700]/30 rounded-[4px] p-8">
+              <div style={SERIF} className="text-[44px] md:text-[64px] font-light text-[#FFD700]/80 leading-none mb-3">90%</div>
               <div style={MONO} className="text-[14px] tracking-[0.15em] text-white/40 uppercase">To the charity or museum</div>
-            </div>
-            <div className="flex-1 bg-white/[0.02] border border-white/8 rounded-[4px] p-8">
-              <div style={SERIF} className="text-[44px] md:text-[64px] font-light text-white/30 leading-none mb-3">20%</div>
-              <div style={MONO} className="text-[14px] tracking-[0.15em] text-white/25 uppercase">Illiqua platform fee</div>
             </div>
           </div>
         </div>

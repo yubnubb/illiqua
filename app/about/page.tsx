@@ -3,14 +3,14 @@ const SERIF = { fontFamily: "'Cormorant Garamond', serif" };
 
 const MONEY_SPLIT = [
   {
-    percent: "80%",
+    percent: "90%",
     label: "to the charity partner",
-    desc: "Direct, per certificate sold. Not a pledge. Routed at the point of sale.",
+    desc: "Not a pledge. Routed at the end of the campaign.",
   },
   {
-    percent: "20%",
+    percent: "10%",
     label: "Illiqua platform fee",
-    desc: "Covers certificate issuance, legal structuring, wallet infrastructure, gallery space, yearly viewings, and permanent storage for every certificate.",
+    desc: "Covers certificate issuance, legal structuring, wallet infrastructure, gallery space, yearly viewings, permanent storage, and ongoing operational costs for every certificate.",
   },
 ];
 
