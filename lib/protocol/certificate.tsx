@@ -57,7 +57,7 @@ export async function buildCertificateImage(
   const paddedNumber = cellNumber.toString().padStart(4, "0");
   const ownershipPct = (100 / totalSupply).toFixed(3);
   const issuedDate   = new Date().toISOString().split("T")[0];
-  const artistLine   = `DONATION FOR EDITION ${editionNumber} OF ${editionSize} · SIGNED ORIGINAL`;
+  const artistLine   = "PART OF A CHARITABLE ART CAMPAIGN";
 
   const [monoRegular, monoMedium, serifItalic] = await Promise.all([
     loadGoogleFont(MONO, 400),
@@ -118,7 +118,7 @@ export async function buildCertificateImage(
             color: "#f5f0e8", lineHeight: 1.05,
             whiteSpace: "nowrap",
           }}>
-            {artworkName}
+            I Donated.
           </div>
 
           <div style={{
