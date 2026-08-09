@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
 import WaitlistForm from "@/components/waitlist-form";
+import FaqAccordion from "@/components/faq-accordion";
 
 const isTestnet = process.env.XRPL_NETWORK?.includes("altnet");
 
@@ -254,16 +255,16 @@ export default async function HomePage() {
           <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
             Revenue model
           </p>
-          <p style={MONO} className="text-[15px] leading-relaxed text-white/40 max-w-[480px] mx-auto">
-            <span className="text-[#FFD700] font-medium">90%</span> of every contribution goes
-            directly to the charity partner.{" "}
-            <a
-              href="/faq#fees"
-              className="text-[#FFD700]/60 hover:text-[#FFD700] transition-colors"
-            >
-              See exactly how funds are used →
-            </a>
-          </p>
+          <div className="text-left">
+            <FaqAccordion ids={["fees", "investment", "artwork"]} />
+          </div>
+          <a
+            href="/faq"
+            style={MONO}
+            className="mt-6 inline-block text-[12px] tracking-[0.15em] text-[#FFD700]/60 hover:text-[#FFD700] transition-colors uppercase"
+          >
+            See all FAQs →
+          </a>
         </div>
       </section>
 
