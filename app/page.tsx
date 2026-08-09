@@ -251,19 +251,19 @@ export default async function HomePage() {
       {/* ── REVENUE MODEL ── */}
       <section className="relative z-10 px-6 md:px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[700px] mx-auto text-center">
-          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-4">
+          <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
             Revenue model
           </p>
-          <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 mb-12">
-            Simple. Transparent. Fair.
-          </h2>
-
-          <div className="mb-12">
-            <div className="max-w-[320px] mx-auto bg-[#FFD700]/8 border border-[#FFD700]/30 rounded-[4px] p-8">
-              <div style={SERIF} className="text-[44px] md:text-[64px] font-light text-[#FFD700]/80 leading-none mb-3">90%</div>
-              <div style={MONO} className="text-[14px] tracking-[0.15em] text-white/40 uppercase">To the charity or museum</div>
-            </div>
-          </div>
+          <p style={MONO} className="text-[15px] leading-relaxed text-white/40 max-w-[480px] mx-auto">
+            <span className="text-[#FFD700] font-medium">90%</span> of every contribution goes
+            directly to the charity partner.{" "}
+            <a
+              href="/about#money-goes"
+              className="text-[#FFD700]/60 hover:text-[#FFD700] transition-colors"
+            >
+              See exactly how funds are used →
+            </a>
+          </p>
         </div>
       </section>
 

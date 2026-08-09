@@ -72,7 +72,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── WHERE THE MONEY GOES ── */}
-      <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.08]">
+      <section id="money-goes" className="relative px-6 md:px-10 py-20 border-t border-white/[0.08]">
         <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 md:gap-12">
           <SectionLabel>Where The Money Goes</SectionLabel>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
