@@ -258,7 +258,7 @@ export default async function HomePage() {
             <span className="text-[#FFD700] font-medium">90%</span> of every contribution goes
             directly to the charity partner.{" "}
             <a
-              href="/about#money-goes"
+              href="/faq#fees"
               className="text-[#FFD700]/60 hover:text-[#FFD700] transition-colors"
             >
               See exactly how funds are used →
