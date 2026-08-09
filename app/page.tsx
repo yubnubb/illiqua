@@ -255,6 +255,9 @@ export default async function HomePage() {
           <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
             Common questions
           </p>
+          <h2 style={SERIF} className="text-[38px] italic font-light text-white/80 leading-[1.1] mb-6">
+            Illiqua FAQ
+          </h2>
           <div className="text-left">
             <FaqAccordion />
           </div>
