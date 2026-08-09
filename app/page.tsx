@@ -249,22 +249,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── REVENUE MODEL ── */}
+      {/* ── FAQ ── */}
       <section className="relative z-10 px-6 md:px-10 py-28 border-t border-white/[0.06]">
         <div className="max-w-[700px] mx-auto text-center">
           <p style={MONO} className="text-[14px] tracking-[0.25em] text-[#FFD700]/60 uppercase mb-6">
-            Revenue model
+            Common questions
           </p>
           <div className="text-left">
-            <FaqAccordion ids={["fees", "investment", "artwork"]} />
+            <FaqAccordion />
           </div>
-          <a
-            href="/faq"
-            style={MONO}
-            className="mt-6 inline-block text-[12px] tracking-[0.15em] text-[#FFD700]/60 hover:text-[#FFD700] transition-colors uppercase"
-          >
-            See all FAQs →
-          </a>
         </div>
       </section>
 

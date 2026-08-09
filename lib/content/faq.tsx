@@ -20,8 +20,18 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: "fees",
     question: "What percentage goes to charity?",
-    answer:
-      "90% of every contribution goes directly to the charity partner. The remaining 10% covers Illiqua's operating costs, certificate issuance, legal structuring, wallet infrastructure, storage, and ongoing platform operations.",
+    answer: (
+      <>
+        90% of every contribution goes directly to the charity partner. The remaining
+        10% covers Illiqua&apos;s operating costs, certificate issuance, legal
+        structuring, wallet infrastructure, storage, and ongoing platform operations.
+        See the full breakdown on our{" "}
+        <a href="/about#money-goes" className="text-[#FFD700]/60 hover:text-[#FFD700] transition-colors">
+          About page
+        </a>
+        .
+      </>
+    ),
   },
   {
     id: "investment",
