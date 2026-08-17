@@ -12,31 +12,8 @@ export async function POST(request: NextRequest) {
   // read-only stats dashboard, so it needs its own, more tightly held
   // secret rather than the shared beta password.
   const adminSecret = request.headers.get("x-admin-secret");
-  const expected = process.env.ADMIN_SECRET;
-
-  if (!adminSecret || adminSecret !== expected) {
-    // TEMPORARY debug output — remove once the mismatch is found. Never
-    // returns the full value of either string, just enough to compare
-    // shape (length + first/last few characters) without actually
-    // leaking the secret in an HTTP response.
-    return NextResponse.json(
-      {
-        error: "Unauthorized",
-        debug: {
-          envVarPresent: expected !== undefined,
-          envVarLength: expected?.length ?? 0,
-          envVarPreview: expected
-            ? `${expected.slice(0, 4)}...${expected.slice(-4)}`
-            : null,
-          headerReceived: adminSecret !== null,
-          headerLength: adminSecret?.length ?? 0,
-          headerPreview: adminSecret
-            ? `${adminSecret.slice(0, 4)}...${adminSecret.slice(-4)}`
-            : null,
-        },
-      },
-      { status: 401 }
-    );
+  if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
