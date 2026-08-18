@@ -289,10 +289,6 @@ export async function POST(request: NextRequest) {
       gridX,
       gridY,
       certificateArweaveId,
-      displayName(artwork.name),
-      displayArtist(artwork.artist),
-      artwork.edition_number,
-      artwork.edition_size,
       artwork.total_tokens,
       artwork.grid_cols,
       artwork.grid_rows

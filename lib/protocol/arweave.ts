@@ -75,49 +75,51 @@ export type NFTAttribute = {
   value: string | number;
 };
 
-// Build NFT metadata for a cell
-// NOTE: pass the bare Arweave transaction ID here, NOT a pre-built URL —
-// this function calls arweaveUrl() internally. Passing an already-built
-// URL causes a double-prefixed "https://arweave.net/https://arweave.net/..."
-// bug in the resulting metadata image field.
+// Build NFT metadata for a cell.
+//
+// No artwork/artist parameters at all — unlike the previous version,
+// which accepted them but never used them (a silent trap: any future
+// caller that forgot to pass a value would fall back to a hardcoded
+// default, "Ominous Ripples"/"Shepard Fairey"/100000, with no error).
+// Every value here is required, with no defaults, so a caller is forced
+// to supply the real numbers for whichever campaign this is — nothing
+// campaign-specific should ever be assumed inside a shared function.
 export function buildCellMetadata(
   cellNumber: number,
   gridX: number,
   gridY: number,
   artworkArweaveId: string,
-  artworkName: string = "Ominous Ripples",
-  artistName: string = "Shepard Fairey",
-  editionNumber: number = 373,
-  editionSize: number = 500,
-  totalSupply: number = 100000,
-  gridCols: number = 400,
-  gridRows: number = 250
+  totalSupply: number,
+  gridCols: number,
+  gridRows: number
 ): NFTMetadata {
   const paddedNumber = cellNumber.toString().padStart(4, "0");
   const purchaseDate = new Date().toISOString().split("T")[0];
+  const ownershipPct = (100 / totalSupply).toFixed(3);
 
   return {
-    name: `${artworkName} — Cell #${paddedNumber}`,
+    // Middot separator, not an em-dash — matches the certificate's own
+    // "PATINA PROTOCOL · XRP LEDGER" styling, and avoids the character-
+    // encoding issue an em-dash caused in the previous version.
+    name: `Illiqua Donation Certificate \u00B7 Cell #${paddedNumber}`,
     description:
-      `A fractional certificate of ownership in ${artworkName}, ` +
-      `a signed original work by ${artistName} (Edition ${editionNumber} of ${editionSize}). ` +
-      `This NFT represents one cell of a ${gridCols}x${gridRows} grid overlay on the artwork, ` +
-      "tokenized via the Patina Protocol on the XRP Ledger by Illiqua.",
+      "A permanent, on-chain record of a charitable contribution made " +
+      "through the Patina Protocol. This certificate does not confer " +
+      "ownership, equity, or any legal interest in any underlying artwork, " +
+      "and does not constitute an investment, security, or financial " +
+      "instrument of any kind.",
     image: arweaveUrl(artworkArweaveId),
     external_url: arweaveUrl(artworkArweaveId),
     attributes: [
-      { trait_type: "Artist",       value: artistName },
-      { trait_type: "Artwork",      value: artworkName },
-      { trait_type: "Edition",      value: `${editionNumber} of ${editionSize}` },
-      { trait_type: "Signed",       value: "Yes" },
-      { trait_type: "Cell Number",  value: cellNumber.toString() },
-      { trait_type: "Grid X",       value: gridX.toString() },
-      { trait_type: "Grid Y",       value: gridY.toString() },
-      { trait_type: "Grid Size",    value: `${gridCols}x${gridRows}` },
+      { trait_type: "Share of Raise", value: `${ownershipPct}%` },
       { trait_type: "Total Supply", value: totalSupply },
-      { trait_type: "Protocol",     value: "Patina Protocol" },
-      { trait_type: "Ledger",       value: "XRP Ledger" },
-      { trait_type: "Purchase Date", value: purchaseDate },
+      { trait_type: "Issued", value: purchaseDate },
+      { trait_type: "Ledger", value: "XRP Ledger" },
+      { trait_type: "Cell Number", value: cellNumber.toString() },
+      { trait_type: "Grid X", value: gridX.toString() },
+      { trait_type: "Grid Y", value: gridY.toString() },
+      { trait_type: "Grid Size", value: `${gridCols}x${gridRows}` },
+      { trait_type: "Protocol", value: "Patina Protocol" },
     ],
   };
 }

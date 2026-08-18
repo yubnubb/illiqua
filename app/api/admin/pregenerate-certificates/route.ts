@@ -114,19 +114,15 @@ export async function POST(request: NextRequest) {
         });
         const certificateUrl = arweaveUrl(certificateArweaveId);
 
-        const metadata = buildCellMetadata(
-          cellNumber,
-          gridX,
-          gridY,
-          certificateArweaveId,
-          displayName(artwork.name),
-          displayArtist(artwork.artist),
-          artwork.edition_number,
-          artwork.edition_size,
-          artwork.total_tokens,
-          gridCols,
-          gridRows
-        );
+       const metadata = buildCellMetadata(
+  cellNumber,
+  gridX,
+  gridY,
+  certificateArweaveId,
+  artwork.total_tokens,
+  gridCols,
+  gridRows
+);
 
         const metadataArweaveId = await uploadMetadataToArweave(metadata);
         const metadataUrl = arweaveUrl(metadataArweaveId);
