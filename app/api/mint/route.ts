@@ -16,64 +16,46 @@ import {
 
 type MintMode = "next" | "random" | "pick";
 
-const isTestnet = process.env.NEXT_PUBLIC_XRPL_NETWORK?.includes("altnet")
-  || process.env.XRPL_NETWORK?.includes("altnet");
-
-const displayName = (name: string) => isTestnet ? "Test Certificate" : name;
-const displayArtist = (artist: string) => isTestnet ? "John / Jane Doe" : artist;
-
 const TWO_MINUTES_MS = 2 * 60 * 1000;
 
-// A "reserved" row blocks its cell number until it's confirmed by a
-// successful mint. If the reservation is older than 2 minutes it means the
-// mint pipeline died mid-flight (Xaman timeout, server error, closed tab) —
-// release it so the cell can be claimed again. Returns true once the cell
-// number is free to reserve (no row at all, or a stale reservation just
-// cleared); false if it's genuinely taken (minted, or reserved recently).
+// Returns true once a cell is free to reserve right now — either it's
+// already 'listed' and untouched, or it was 'reserved' but that
+// reservation went stale (buyer's flow died mid-purchase — Xaman
+// timeout, closed tab) and just got cleared back to 'listed'. Returns
+// false if no row exists at all (the charity hasn't minted this cell
+// yet — the opposite of the old model, where a missing row meant
+// "untouched and free") or the cell is genuinely taken.
 async function releaseIfStaleReservation(cellNumber: number): Promise<boolean> {
   const db = getSupabaseAdmin();
   const { data } = await db
     .from("cells")
-    .select("status, created_at")
+    .select("status, reserved_at")
     .eq("cell_number", cellNumber)
     .maybeSingle();
 
-  if (!data) return true;
+  if (!data) return false;
+
+  if (data.status === "listed") return true;
   if (data.status !== "reserved") return false;
 
-  const reservedAt = new Date(data.created_at).getTime();
+  const reservedAt = data.reserved_at ? new Date(data.reserved_at).getTime() : 0;
   if (Date.now() - reservedAt < TWO_MINUTES_MS) return false;
 
   await releaseCell(cellNumber);
   return true;
 }
 
-async function getRandomAvailableCell(totalTokens: number): Promise<number | null> {
+async function getRandomAvailableCell(): Promise<number | null> {
   const db = getSupabaseAdmin();
-
-  const { count: soldCount } = await db
+  const { data: listedCells } = await db
     .from("cells")
-    .select("*", { count: "exact", head: true });
+    .select("cell_number")
+    .eq("status", "listed");
 
-  const totalSold = soldCount ?? 0;
-  const totalAvailable = totalTokens - totalSold;
+  if (!listedCells || listedCells.length === 0) return null;
 
-  if (totalAvailable <= 0) return null;
-
-  const { data: soldCells } = await db
-    .from("cells")
-    .select("cell_number");
-
-  const soldSet = new Set((soldCells ?? []).map((c: { cell_number: number }) => c.cell_number));
-
-  let attempts = 0;
-  while (attempts < 100) {
-    const candidate = Math.floor(Math.random() * totalTokens) + 1;
-    if (!soldSet.has(candidate)) return candidate;
-    attempts++;
-  }
-
-  return getNextCellNumber();
+  const randomIndex = Math.floor(Math.random() * listedCells.length);
+  return listedCells[randomIndex].cell_number;
 }
 
 async function validateCellAvailable(cellNumber: number, totalTokens: number): Promise<number | null> {
@@ -147,7 +129,7 @@ export async function POST(request: NextRequest) {
           break;
 
         case "random":
-          cellNumber = await getRandomAvailableCell(artwork.total_tokens);
+          cellNumber = await getRandomAvailableCell();
           if (!cellNumber) {
             return NextResponse.json(
               { error: "No available cells found" },
@@ -192,42 +174,39 @@ export async function POST(request: NextRequest) {
     const gridY = Math.floor((cellNumber - 1) / (artwork.grid_cols ?? 100));
 
     // ── Step 3b: ATOMIC RESERVATION ──────────────────────────────────────────
-    // Claim the cell in Supabase BEFORE minting on XRPL.
-    // The unique constraint on cell_number means only one concurrent request
-    // can succeed — any race condition is caught here instantly, not after an
-    // expensive XRPL transaction has already been submitted.
-    let reservationId = await reserveCell(
-      cellNumber,
-      walletAddress,
-      artwork.grid_cols ?? 100,
-      artwork.grid_rows ?? 50
-    );
+    // Claims a 'listed' cell via a conditional UPDATE — the charity's batch
+    // mint already created this row ahead of any buyer. See reserveCell()
+    // in supabase-admin.ts for the full explanation of why this changed
+    // from the old INSERT-based approach to this one.
+    let reservationId = await reserveCell(cellNumber, walletAddress);
 
     if (!reservationId) {
-      // The insert failed because a row already exists for this cell — if
-      // that row is a reservation stuck for more than 2 minutes, clear it
-      // and retry once instead of blocking the buyer indefinitely.
+      // Either genuinely taken, or a stale reservation needs clearing first.
       const freed = await releaseIfStaleReservation(cellNumber);
       if (freed) {
-        reservationId = await reserveCell(
-          cellNumber,
-          walletAddress,
-          artwork.grid_cols ?? 100,
-          artwork.grid_rows ?? 50
-        );
+        reservationId = await reserveCell(cellNumber, walletAddress);
       }
     }
 
     if (!reservationId) {
       return NextResponse.json(
-        { error: `Cell #${cellNumber} was just claimed by another buyer. Please try again.` },
+        { error: `Cell #${cellNumber} was just claimed by another buyer, or hasn't been minted by the charity yet. Please try again.` },
         { status: 409 }
       );
     }
 
-    // ── Step 4-9: Fetch artwork, generate certificate, mint, confirm ─────────
-    // Wrapped in try/catch — if anything fails after reservation, release the
-    // cell so it becomes available again rather than being stuck as 'reserved'.
+    // ── Step 4-9: Fetch certificate, build metadata, mint, confirm ───────────
+    // NOTE: everything below this point still reflects the OLD
+    // mint-on-purchase model — it mints directly to the buyer via
+    // mintCellNFT(). That's no longer architecturally correct now that
+    // the charity mints ahead of time via their own signing app; Illiqua's
+    // real job here becomes brokering an *existing* listing, not minting
+    // a new one. This is intentionally not rewritten yet — that's the
+    // next roadmap step (buyer creates a buy offer, Illiqua broker-accepts
+    // it). Left functional and compiling in the meantime.
+    //
+    // Wrapped in try/catch — if anything fails after reservation, release
+    // the cell (reverts to 'listed', doesn't delete) so it's available again.
     try {
     const db = getSupabaseAdmin();
     const { data: preGenerated } = await db
@@ -246,26 +225,14 @@ export async function POST(request: NextRequest) {
     } else {
       console.log(`[mint] No pre-generated certificate found for cell ${cellNumber}, generating on the fly`);
 
-      const artworkRes = await fetch(arweaveUrl(artwork.arweave_master_url));
-      if (!artworkRes.ok) {
-        throw new Error(
-          `Failed to fetch artwork from Arweave: ${artworkRes.status}`
-        );
-      }
-      const artworkArrayBuffer = await artworkRes.arrayBuffer();
-      const artworkBuffer = Buffer.from(artworkArrayBuffer);
-      const artworkMimeType =
-        artworkRes.headers.get("content-type") ?? "image/svg+xml";
-      const artworkDataUri = `data:${artworkMimeType};base64,${artworkBuffer.toString("base64")}`;
-
-   const certificatePng = await buildCertificateImage(
-      cellNumber,
-      gridX,
-      gridY,
-      artwork.total_tokens,
-      artwork.grid_cols,
-      artwork.grid_rows
-    );
+      const certificatePng = await buildCertificateImage(
+        cellNumber,
+        gridX,
+        gridY,
+        artwork.total_tokens,
+        artwork.grid_cols,
+        artwork.grid_rows
+      );
 
       certificateArweaveId = await uploadToArweave(
         certificatePng,

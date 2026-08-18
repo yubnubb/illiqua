@@ -9,110 +9,79 @@ export function getSupabaseAdmin() {
   );
 }
 
+
+
 // ── Cell reservation (race condition prevention) ──────────────────────────────
-// Atomically claims a cell number BEFORE minting on XRPL.
-// The unique constraint on cell_number means only one request can succeed —
-// any concurrent request for the same cell will get a conflict error immediately.
-// Returns the reserved cell's id on success, null if already taken.
+// Claims a LISTED cell for a buyer. Under the old model this worked by
+// INSERTing a new row and relying on the unique constraint on cell_number
+// to catch collisions — that only worked because a cell's row didn't
+// exist until a buyer showed up. Now the charity's batch mint creates
+// every row in 'listed' status ahead of any buyer, so the atomicity has
+// to come from a conditional UPDATE instead. Postgres still guarantees
+// only one concurrent request wins — via row-level locking on the UPDATE
+// — same protection, different mechanism.
 export async function reserveCell(
   cellNumber: number,
-  walletAddress: string,
-  gridCols: number,
-  gridRows: number
+  walletAddress: string
 ): Promise<string | null> {
   const db = getSupabaseAdmin();
-  const gridX = (cellNumber - 1) % gridCols;
-  const gridY = Math.floor((cellNumber - 1) / gridCols);
 
   const { data, error } = await db
     .from("cells")
-    .insert({
-      cell_number: cellNumber,
-      grid_x: gridX,
-      grid_y: gridY,
-      owner_wallet: walletAddress,
+    .update({
       status: "reserved",
+      owner_wallet: walletAddress,
+      reserved_at: new Date().toISOString(),
     })
+    .eq("cell_number", cellNumber)
+    .eq("status", "listed")
     .select("id")
-    .single();
+    .maybeSingle();
 
   if (error) {
-    // Unique constraint violation = cell already taken
     console.error(`reserveCell failed for cell ${cellNumber}:`, error.message);
     return null;
   }
 
-  return data?.id ?? null;
+  // No row matched — either this cell doesn't exist yet (the charity
+  // hasn't minted it) or it's already reserved/sold by someone else.
+  if (!data) return null;
+
+  return data.id;
 }
 
-// Confirms a previously reserved cell with NFT details after successful mint
-export async function confirmCell(
-  cellNumber: number,
-  nftId: string,
-  arweaveUrl: string,
-  offerId: string,
-  certificateArweaveUrl: string,
-  pricePaidXrp: number = 1
-): Promise<boolean> {
-  const db = getSupabaseAdmin();
-  const { error } = await db
-    .from("cells")
-    .update({
-      nft_id: nftId,
-      arweave_url: arweaveUrl,
-      offer_id: offerId,
-      certificate_arweave_url: certificateArweaveUrl,
-      price_paid_xrp: pricePaidXrp,
-      status: "minted",
-      minted_at: new Date().toISOString(),
-    })
-    .eq("cell_number", cellNumber)
-    .eq("status", "reserved");
-
-  if (error) {
-    console.error(`confirmCell failed for cell ${cellNumber}:`, error.message);
-    return false;
-  }
-  return true;
-}
-
-// Releases a reservation if minting failed — makes cell available again
+// Reverts a reservation back to 'listed' — NOT a delete. The cell number
+// still corresponds to a real, permanently minted NFT sitting in the
+// charity's wallet with a live sell offer on-chain. Deleting the row
+// would just make Illiqua's database forget about real state that still
+// exists and is still for sale.
 export async function releaseCell(cellNumber: number): Promise<void> {
   const db = getSupabaseAdmin();
   await db
     .from("cells")
-    .delete()
+    .update({ status: "listed", owner_wallet: null, reserved_at: null })
     .eq("cell_number", cellNumber)
     .eq("status", "reserved");
-  console.log(`Released reservation for cell ${cellNumber}`);
+  console.log(`Released reservation for cell ${cellNumber}, reverted to listed`);
 }
 
 // ── Cell number resolution ────────────────────────────────────────────────────
-
-// Get next available cell number — reads limit from artwork record
+// Finds the lowest available cell directly via query. No longer loops
+// through every possible number in application code — 'listed' cells
+// already exist as real rows, so this is a direct, efficient lookup
+// instead of scanning 1..totalTokens checking for absence.
 export async function getNextCellNumber(): Promise<number | null> {
   const db = getSupabaseAdmin();
-  const artwork = await getArtwork();
-  if (!artwork) return null;
-
-  const totalTokens = artwork.total_tokens;
-
-  // Find the lowest cell number not already in the cells table
-  // (including reserved cells — don't give out cells being minted right now)
-  const { data: takenCells } = await db
+  const { data, error } = await db
     .from("cells")
     .select("cell_number")
-    .order("cell_number", { ascending: true });
+    .eq("status", "listed")
+    .order("cell_number", { ascending: true })
+    .limit(1)
+    .maybeSingle();
 
-  const takenSet = new Set(
-    (takenCells ?? []).map((c: { cell_number: number }) => c.cell_number)
-  );
-
-  for (let i = 1; i <= totalTokens; i++) {
-    if (!takenSet.has(i)) return i;
-  }
-
-  return null; // All cells claimed
+  if (error || !data) return null;
+  return data.cell_number;
 }
 
 // Helper — get all cells owned by a wallet
@@ -267,4 +236,35 @@ export async function getArtwork(): Promise<Artwork | null> {
 
   if (error) return null;
   return data as Artwork;
+}
+
+// Confirms a previously reserved cell with NFT details after successful mint
+export async function confirmCell(
+  cellNumber: number,
+  nftId: string,
+  arweaveUrl: string,
+  offerId: string,
+  certificateArweaveUrl: string,
+  pricePaidXrp: number = 1
+): Promise<boolean> {
+  const db = getSupabaseAdmin();
+  const { error } = await db
+    .from("cells")
+    .update({
+      nft_id: nftId,
+      arweave_url: arweaveUrl,
+      offer_id: offerId,
+      certificate_arweave_url: certificateArweaveUrl,
+      price_paid_xrp: pricePaidXrp,
+      status: "minted",
+      minted_at: new Date().toISOString(),
+    })
+    .eq("cell_number", cellNumber)
+    .eq("status", "reserved");
+
+  if (error) {
+    console.error(`confirmCell failed for cell ${cellNumber}:`, error.message);
+    return false;
+  }
+  return true;
 }
