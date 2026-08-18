@@ -1,7 +1,12 @@
 // Generates a unique, fully self-contained certificate image for each minted cell
 // using Next.js's built-in ImageResponse (next/og), backed by Satori + resvg.
 //
-// v8 — Pure typographic certificate. Border on inner div. Token ID fills footer space.
+// v9 — Removed unused parameters (artworkName, artistName, editionNumber,
+// editionSize, nftTokenId, artworkDataUri). None were referenced in the
+// render — the certificate's content is fixed and anonymized by design.
+// nftTokenId specifically can never be filled in here regardless: this
+// function runs before minting, since its output feeds the mint's URI
+// field, so the token ID doesn't exist yet at this point in the pipeline.
 
 import "server-only";
 import { ImageResponse } from "next/og";
@@ -44,15 +49,9 @@ export async function buildCertificateImage(
   cellNumber: number,
   gridX: number,
   gridY: number,
-  _artworkDataUri?: string,
-  totalSupply: number = 100000,
-  gridSize: number = 400,
-  gridRows: number = 250,
-  artworkName: string = "Ominous Ripples",
-  artistName: string = "Shepard Fairey",
-  editionNumber: number = 373,
-  editionSize: number = 500,
-  nftTokenId: string = ""
+  totalSupply: number,
+  gridCols: number,
+  gridRows: number
 ): Promise<Buffer> {
   const paddedNumber = cellNumber.toString().padStart(4, "0");
   const ownershipPct = (100 / totalSupply).toFixed(3);
@@ -111,7 +110,7 @@ export async function buildCertificateImage(
 
           <div style={{ display: "flex", width: 180, height: 1, backgroundColor: "rgba(255,255,255,0.10)", marginTop: 40 }} />
 
-          {/* ── Artwork title ── */}
+          {/* ── Title ── */}
           <div style={{
             display: "flex", marginTop: 28, fontSize: 112,
             fontStyle: "italic", fontFamily: SERIF,
@@ -147,7 +146,7 @@ export async function buildCertificateImage(
           </div>
 
           <div style={{ display: "flex", marginTop: 18, fontSize: 24, letterSpacing: 6, color: "rgba(255,215,0,0.58)" }}>
-            GRID POSITION {gridX}, {gridY} OF {gridSize} × {gridRows}
+            GRID POSITION {gridX}, {gridY} OF {gridCols} × {gridRows}
           </div>
 
           {/* ── Wide rule ── */}
