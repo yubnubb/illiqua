@@ -32,7 +32,11 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { startCell, endCell } = body as { startCell?: number; endCell?: number };
+    const { startCell, endCell, batchLabel } = body as {
+      startCell?: number;
+      endCell?: number;
+      batchLabel?: string;
+    };
 
     if (!startCell || !endCell || startCell > endCell) {
       return NextResponse.json(
@@ -129,9 +133,12 @@ export async function POST(request: NextRequest) {
 
         const { error: insertError } = await db.from("certificate_assets").insert({
           cell_number: cellNumber,
+          grid_x: gridX,
+          grid_y: gridY,
           certificate_arweave_id: certificateArweaveId,
           certificate_arweave_url: certificateUrl,
           metadata_arweave_url: metadataUrl,
+          batch_label: batchLabel ?? null,
         });
 
         if (insertError) {
