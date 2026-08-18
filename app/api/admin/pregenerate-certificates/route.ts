@@ -95,17 +95,12 @@ export async function POST(request: NextRequest) {
         const gridY = Math.floor((cellNumber - 1) / gridCols);
 
         const certificatePng = await buildCertificateImage(
-          cellNumber,
-          gridX,
-          gridY,
-          undefined, // no artwork image — anonymized design
-          artwork.total_tokens,
-          gridCols,
-          gridRows,
-          displayName(artwork.name),
-          displayArtist(artwork.artist),
-          artwork.edition_number,
-          artwork.edition_size
+            cellNumber,
+            gridX,
+            gridY,
+            artwork.total_tokens,
+            gridCols,
+            gridRows
         );
 
         const certificateArweaveId = await uploadToArweave(certificatePng, "image/png", {
@@ -115,14 +110,14 @@ export async function POST(request: NextRequest) {
         const certificateUrl = arweaveUrl(certificateArweaveId);
 
        const metadata = buildCellMetadata(
-  cellNumber,
-  gridX,
-  gridY,
-  certificateArweaveId,
-  artwork.total_tokens,
-  gridCols,
-  gridRows
-);
+        cellNumber,
+        gridX,
+        gridY,
+        certificateArweaveId,
+        artwork.total_tokens,
+        gridCols,
+        gridRows
+        );
 
         const metadataArweaveId = await uploadMetadataToArweave(metadata);
         const metadataUrl = arweaveUrl(metadataArweaveId);
