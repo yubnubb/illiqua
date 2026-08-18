@@ -258,19 +258,14 @@ export async function POST(request: NextRequest) {
         artworkRes.headers.get("content-type") ?? "image/svg+xml";
       const artworkDataUri = `data:${artworkMimeType};base64,${artworkBuffer.toString("base64")}`;
 
-      const certificatePng = await buildCertificateImage(
-        cellNumber,
-        gridX,
-        gridY,
-        artworkDataUri,
-        artwork.total_tokens,
-        artwork.grid_cols,
-        artwork.grid_rows,
-        displayName(artwork.name),
-        displayArtist(artwork.artist),
-        artwork.edition_number,
-        artwork.edition_size
-      );
+   const certificatePng = await buildCertificateImage(
+      cellNumber,
+      gridX,
+      gridY,
+      artwork.total_tokens,
+      artwork.grid_cols,
+      artwork.grid_rows
+    );
 
       certificateArweaveId = await uploadToArweave(
         certificatePng,
