@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
 
     const { data: artwork, error: artworkError } = await db
       .from("artwork")
-      .select("grid_cols")
+      .select("grid_cols, charity_wallet_address")
       .eq("slug", "ominous-ripples")
       .single();
 
@@ -117,14 +117,22 @@ export async function POST(request: NextRequest) {
           continue;
         }
 
-        await db.from("mint_logs").insert({
+        // Not "best-effort, ignore failures" anymore — a silently
+        // swallowed error here is exactly what caused this insert to
+        // fail invisibly on every prior call.
+        const { error: logError } = await db.from("mint_logs").insert({
           stage: "charity_mint_reported",
+          destination_wallet: artwork.charity_wallet_address ?? "unknown",
           cell_number: cellNumber,
           mint_tx_hash: mintTxHash ?? null,
           nft_token_id: nftId,
           offer_tx_hash: offerTxHash ?? null,
           offer_id: sellOfferId,
         });
+
+        if (logError) {
+          console.error(`mint_logs insert failed for cell ${cellNumber}:`, logError.message);
+        }
 
         outcomes.push({ cellNumber, status: "recorded" });
       } catch (itemError) {
