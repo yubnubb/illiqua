@@ -11,12 +11,27 @@ type ReportedCell = {
   offerTxHash?: string;
 };
 
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, x-manifest-token",
+};
+
+function corsJson(body: unknown, init?: ResponseInit) {
+  return NextResponse.json(body, {
+    ...init,
+    headers: { ...CORS_HEADERS, ...(init?.headers ?? {}) },
+  });
+}
+
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+}
+
 export async function POST(request: NextRequest) {
-  // Same credential the charity app already holds to read the manifest —
-  // one authorized party, one token, covering both endpoints it calls.
   const token = request.headers.get("x-manifest-token");
   if (!token || token !== process.env.MANIFEST_ACCESS_TOKEN) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return corsJson({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -24,10 +39,7 @@ export async function POST(request: NextRequest) {
     const { results } = body as { results?: ReportedCell[] };
 
     if (!Array.isArray(results) || results.length === 0) {
-      return NextResponse.json(
-        { error: "results must be a non-empty array" },
-        { status: 400 }
-      );
+      return corsJson({ error: "results must be a non-empty array" }, { status: 400 });
     }
 
     const db = getSupabaseAdmin();
@@ -39,7 +51,7 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (artworkError || !artwork) {
-      return NextResponse.json({ error: "Artwork record not found" }, { status: 404 });
+      return corsJson({ error: "Artwork record not found" }, { status: 404 });
     }
 
     const gridCols = artwork.grid_cols ?? 100;
@@ -59,9 +71,6 @@ export async function POST(request: NextRequest) {
           continue;
         }
 
-        // Idempotent — a cell might already be 'listed' from an earlier
-        // report, or further along (reserved/sold) if a buyer has already
-        // claimed it. Never overwrite either case.
         const { data: existing } = await db
           .from("cells")
           .select("cell_number")
@@ -108,9 +117,6 @@ export async function POST(request: NextRequest) {
           continue;
         }
 
-        // Audit trail — best-effort. If this write fails, the cell is
-        // still correctly recorded as listed above; this just means the
-        // raw tx hashes won't be logged for this one cell.
         await db.from("mint_logs").insert({
           stage: "charity_mint_reported",
           cell_number: cellNumber,
@@ -130,7 +136,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({
+    return corsJson({
       outcomes,
       summary: {
         recorded: outcomes.filter((o) => o.status === "recorded").length,
@@ -140,7 +146,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("report-results error:", error);
-    return NextResponse.json(
+    return corsJson(
       { error: error instanceof Error ? error.message : "Failed to record results" },
       { status: 500 }
     );

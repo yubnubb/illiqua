@@ -3,24 +3,38 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
 
-// Same taxon/transfer-fee values used in lib/protocol/xrpl.ts's
-// mintCellNFT. Duplicated here since those constants aren't currently
-// exported from that file — worth extracting to a shared constants
-// module if this ever drifts out of sync.
 const ILLIQUA_TAXON = 1337;
 const TRANSFER_FEE = 3000;
+
+// Wide open on purpose — this endpoint is gated by MANIFEST_ACCESS_TOKEN,
+// which is the real security boundary. CORS is only about which browser
+// contexts are allowed to read the response, and a wildcard here avoids
+// needing to track the charity-signer app's exact origin, which differs
+// between dev (http://localhost:1420) and a built app (tauri://localhost).
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, x-manifest-token",
+};
+
+function corsJson(body: unknown, init?: ResponseInit) {
+  return NextResponse.json(body, {
+    ...init,
+    headers: { ...CORS_HEADERS, ...(init?.headers ?? {}) },
+  });
+}
+
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+}
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
-  // Deliberately its own token, separate from ADMIN_SECRET — this route
-  // only ever exposes public data (Arweave URLs, once populated), but
-  // it's still gated to keep the full cell set from being scraped ahead
-  // of launch.
   const token = request.headers.get("x-manifest-token");
   if (!token || token !== process.env.MANIFEST_ACCESS_TOKEN) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return corsJson({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { slug } = await params;
@@ -35,11 +49,11 @@ export async function GET(
       .single();
 
     if (artworkError || !artwork) {
-      return NextResponse.json({ error: "Campaign not found" }, { status: 404 });
+      return corsJson({ error: "Campaign not found" }, { status: 404 });
     }
 
     if (!artwork.charity_wallet_address) {
-      return NextResponse.json(
+      return corsJson(
         { error: "This campaign has no authorized charity wallet yet" },
         { status: 400 }
       );
@@ -51,13 +65,10 @@ export async function GET(
       .order("cell_number", { ascending: true });
 
     if (cellsError) {
-      return NextResponse.json(
-        { error: "Failed to load cell manifest" },
-        { status: 500 }
-      );
+      return corsJson({ error: "Failed to load cell manifest" }, { status: 500 });
     }
 
-    return NextResponse.json({
+    return corsJson({
       issuer: process.env.XRPL_ISSUER_ADDRESS,
       brokerDestination: process.env.XRPL_ISSUER_ADDRESS,
       taxon: ILLIQUA_TAXON,
@@ -70,7 +81,7 @@ export async function GET(
     });
   } catch (error) {
     console.error("manifest error:", error);
-    return NextResponse.json(
+    return corsJson(
       { error: error instanceof Error ? error.message : "Failed to build manifest" },
       { status: 500 }
     );
