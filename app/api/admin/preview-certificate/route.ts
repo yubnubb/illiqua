@@ -27,15 +27,9 @@ export async function GET(request: NextRequest) {
       cellNumber,
       gridX,
       gridY,
-      undefined,
       artwork.total_tokens,
       artwork.grid_cols,
-      artwork.grid_rows,
-      artwork.name,
-      artwork.artist,
-      artwork.edition_number,
-      artwork.edition_size,
-      tokenId
+      artwork.grid_rows
     );
 
     return new NextResponse(new Uint8Array(certificatePng), {

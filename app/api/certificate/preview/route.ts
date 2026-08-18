@@ -61,14 +61,9 @@ export async function GET(request: NextRequest) {
       cellNumber,
       gridX,
       gridY,
-      undefined,
       artwork.total_tokens,
       artwork.grid_cols,
-      artwork.grid_rows,
-      displayName(artwork.name),
-      displayArtist(artwork.artist),
-      artwork.edition_number,
-      artwork.edition_size
+      artwork.grid_rows
     );
 
     const base64 = pngBuffer.toString("base64");
