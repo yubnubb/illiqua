@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 import { NextRequest, NextResponse } from "next/server";
 import { getBuyOfferPayloadStatus } from "@/lib/illiqua/xaman";
@@ -43,7 +44,19 @@ export async function GET(
       // status === "failed" — fall through and let it retry below
     }
 
-    const status = await getBuyOfferPayloadStatus(uuid);
+    // There's a real, brief lag between the websocket push notification
+    // (what triggered this call in the first place) and Xaman's own REST
+    // API reflecting that same "signed" state. Retry a few times rather
+    // than failing on the very first check — a momentary gap here isn't
+    // a real failure, it's just Xaman's two APIs not being instantly
+    // consistent with each other.
+    let status = await getBuyOfferPayloadStatus(uuid);
+    let attempts = 0;
+    while (!status.resolved && attempts < 5) {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      status = await getBuyOfferPayloadStatus(uuid);
+      attempts++;
+    }
 
     if (!status.resolved) {
       return NextResponse.json({ success: true, signed: false, settled: false });
