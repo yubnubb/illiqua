@@ -53,3 +53,6 @@ scripts/.env.local
 scripts/generate-certificates-local.ts
 scripts/upload-certificates-to-arweave.ts
 scripts/output/
+
+#
+verify-authorized-minter.mjs
