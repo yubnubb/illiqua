@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { getClient, getIssuerWallet } from "@/lib/protocol/xrpl";
-import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
+import { getSupabaseAdmin, releaseCell } from "@/lib/illiqua/supabase-admin";
 
 const BROKER_FEE_BPS = 1000; // 10%, in basis points
 
@@ -102,6 +102,9 @@ export async function POST(request: NextRequest) {
       const txResult = meta?.["TransactionResult"] as string | undefined;
 
       if (txResult !== "tesSUCCESS") {
+        // Don't leave the cell stranded in 'reserved' — same pattern as
+        // every other failure path in this codebase.
+        await releaseCell(cellNumber);
         return NextResponse.json(
           { error: `Broker-accept failed on-chain: ${txResult ?? "unknown"}` },
           { status: 500 }
