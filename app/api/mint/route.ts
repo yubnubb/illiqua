@@ -1,15 +1,10 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { mintCellNFT } from "@/lib/protocol/xrpl";
-import { buildCertificateImage } from "@/lib/protocol/certificate";
-import { uploadMetadataToArweave, uploadToArweave, buildCellMetadata, arweaveUrl } from "@/lib/protocol/arweave";
 import {
   getNextCellNumber,
   reserveCell,
-  confirmCell,
   releaseCell,
-  upsertHolder,
   getArtwork,
   getSupabaseAdmin,
 } from "@/lib/illiqua/supabase-admin";
@@ -18,20 +13,18 @@ type MintMode = "next" | "random" | "pick";
 
 const TWO_MINUTES_MS = 2 * 60 * 1000;
 
-// Returns true once a cell is free to reserve right now — either it's
-// already 'listed' and untouched, or it was 'reserved' but that
-// reservation went stale (buyer's flow died mid-purchase — Xaman
-// timeout, closed tab) and just got cleared back to 'listed'. Returns
-// false if no row exists at all (the charity hasn't minted this cell
-// yet — the opposite of the old model, where a missing row meant
-// "untouched and free") or the cell is genuinely taken.
 async function releaseIfStaleReservation(cellNumber: number): Promise<boolean> {
   const db = getSupabaseAdmin();
-  const { data } = await db
+  const { data, error } = await db
     .from("cells")
     .select("status, reserved_at")
     .eq("cell_number", cellNumber)
     .maybeSingle();
+
+  if (error) {
+    console.error(`releaseIfStaleReservation query failed for cell ${cellNumber}:`, error.message);
+    return false;
+  }
 
   if (!data) return false;
 
@@ -76,29 +69,21 @@ export async function POST(request: NextRequest) {
       paymentAmount?: number;
     };
 
-    // Buyer's chosen contribution — floored at the 2 XRP minimum regardless
-    // of what the client sends, since this value becomes the sell offer price.
     const saleAmountXrp = Math.max(2, Number(paymentAmount) || 2);
 
     if (!walletAddress) {
-      return NextResponse.json(
-        { error: "walletAddress is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "walletAddress is required" }, { status: 400 });
     }
 
     // ── Step 2: Get artwork record ────────────────────────────────────────
     const artwork = await getArtwork();
     if (!artwork) {
-      return NextResponse.json(
-        { error: "Artwork record not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Artwork record not found" }, { status: 404 });
     }
 
-    if (!artwork.arweave_master_url) {
+    if (!artwork.charity_wallet_address) {
       return NextResponse.json(
-        { error: "Artwork not yet uploaded to Arweave" },
+        { error: "This campaign has no authorized charity wallet yet" },
         { status: 400 }
       );
     }
@@ -106,20 +91,11 @@ export async function POST(request: NextRequest) {
     // ── Step 3: Resolve cell number based on mode ─────────────────────────
     let cellNumber: number | null = null;
 
-    // If a specific cell was previewed for next/random mode, use it
-    // directly rather than picking a new one — this ensures the user
-    // gets the cell they saw in the showcase preview.
-    // Fall back to normal mode resolution if validation fails.
     if ((mode === "next" || mode === "random") && requestedCell) {
-      const validated = await validateCellAvailable(
-        requestedCell,
-        artwork.total_tokens
-      );
+      const validated = await validateCellAvailable(requestedCell, artwork.total_tokens);
       if (validated) {
         cellNumber = validated;
       }
-      // If cell was taken between preview and mint, fall through
-      // to the switch statement to pick a fresh one
     }
 
     if (!cellNumber) {
@@ -131,19 +107,13 @@ export async function POST(request: NextRequest) {
         case "random":
           cellNumber = await getRandomAvailableCell();
           if (!cellNumber) {
-            return NextResponse.json(
-              { error: "No available cells found" },
-              { status: 410 }
-            );
+            return NextResponse.json({ error: "No available cells found" }, { status: 410 });
           }
           break;
 
         case "pick":
           if (!requestedCell) {
-            return NextResponse.json(
-              { error: "cellNumber is required for pick mode" },
-              { status: 400 }
-            );
+            return NextResponse.json({ error: "cellNumber is required for pick mode" }, { status: 400 });
           }
           cellNumber = await validateCellAvailable(requestedCell, artwork.total_tokens);
           if (!cellNumber) {
@@ -155,33 +125,21 @@ export async function POST(request: NextRequest) {
           break;
 
         default:
-          return NextResponse.json(
-            { error: "Invalid mode. Use next, random, or pick" },
-            { status: 400 }
-          );
+          return NextResponse.json({ error: "Invalid mode. Use next, random, or pick" }, { status: 400 });
       }
     }
 
     if (!cellNumber) {
-      return NextResponse.json(
-        { error: "No available cells found or all cells claimed" },
-        { status: 410 }
-      );
+      return NextResponse.json({ error: "No available cells found or all cells claimed" }, { status: 410 });
     }
 
-    // Calculate grid coordinates
     const gridX = (cellNumber - 1) % (artwork.grid_cols ?? 100);
     const gridY = Math.floor((cellNumber - 1) / (artwork.grid_cols ?? 100));
 
-    // ── Step 3b: ATOMIC RESERVATION ──────────────────────────────────────────
-    // Claims a 'listed' cell via a conditional UPDATE — the charity's batch
-    // mint already created this row ahead of any buyer. See reserveCell()
-    // in supabase-admin.ts for the full explanation of why this changed
-    // from the old INSERT-based approach to this one.
+    // ── Step 3b: ATOMIC RESERVATION ──────────────────────────────────────
     let reservationId = await reserveCell(cellNumber, walletAddress);
 
     if (!reservationId) {
-      // Either genuinely taken, or a stale reservation needs clearing first.
       const freed = await releaseIfStaleReservation(cellNumber);
       if (freed) {
         reservationId = await reserveCell(cellNumber, walletAddress);
@@ -195,135 +153,53 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── Step 4-9: Fetch certificate, build metadata, mint, confirm ───────────
-    // NOTE: everything below this point still reflects the OLD
-    // mint-on-purchase model — it mints directly to the buyer via
-    // mintCellNFT(). That's no longer architecturally correct now that
-    // the charity mints ahead of time via their own signing app; Illiqua's
-    // real job here becomes brokering an *existing* listing, not minting
-    // a new one. This is intentionally not rewritten yet — that's the
-    // next roadmap step (buyer creates a buy offer, Illiqua broker-accepts
-    // it). Left functional and compiling in the meantime.
-    //
-    // Wrapped in try/catch — if anything fails after reservation, release
-    // the cell (reverts to 'listed', doesn't delete) so it's available again.
+    // ── Step 4: Look up the NFT the charity already minted for this cell ──
+    // Nothing gets minted here anymore. The charity minted and listed this
+    // cell ahead of time, via their own signing app — this just confirms
+    // that happened and returns what's needed to build a buy offer.
     try {
-    const db = getSupabaseAdmin();
-    const { data: preGenerated } = await db
-      .from("certificate_assets")
-      .select("certificate_arweave_id, certificate_arweave_url")
-      .eq("cell_number", cellNumber)
-      .single();
+      const db = getSupabaseAdmin();
+      const { data: cellRow, error: cellRowError } = await db
+        .from("cells")
+        .select("nft_id, charity_sell_offer_id")
+        .eq("cell_number", cellNumber)
+        .single();
 
-    let certificateArweaveId: string;
-    let certificateUrl: string;
+      if (cellRowError || !cellRow?.nft_id) {
+        await releaseCell(cellNumber);
+        return NextResponse.json(
+          { error: `Cell #${cellNumber} hasn't been minted by the charity yet` },
+          { status: 500 }
+        );
+      }
 
-    if (preGenerated) {
-      console.log(`[mint] Using pre-generated certificate for cell ${cellNumber}`);
-      certificateArweaveId = preGenerated.certificate_arweave_id;
-      certificateUrl = preGenerated.certificate_arweave_url;
-    } else {
-      console.log(`[mint] No pre-generated certificate found for cell ${cellNumber}, generating on the fly`);
+      if (!cellRow.charity_sell_offer_id) {
+        await releaseCell(cellNumber);
+        return NextResponse.json(
+          { error: `Cell #${cellNumber} has no charity sell offer on record` },
+          { status: 500 }
+        );
+      }
 
-      const certificatePng = await buildCertificateImage(
-        cellNumber,
-        gridX,
-        gridY,
-        artwork.total_tokens,
-        artwork.grid_cols,
-        artwork.grid_rows
-      );
-
-      certificateArweaveId = await uploadToArweave(
-        certificatePng,
-        "image/png",
-        { "Asset-Type": "Certificate", "Cell-Number": cellNumber.toString() }
-      );
-      certificateUrl = arweaveUrl(certificateArweaveId);
-    }
-
-    // ── Step 5: Build and upload NFT metadata to Arweave ────────────────────
-    // IMPORTANT: pass the bare certificateArweaveId here, NOT certificateUrl —
-    // buildCellMetadata() calls arweaveUrl() internally. Passing the already-
-    // built URL causes a double-prefixed broken image link in the metadata.
-    const metadata = buildCellMetadata(
-      cellNumber,
-      gridX,
-      gridY,
-      certificateArweaveId,
-      artwork.total_tokens,
-      artwork.grid_cols,
-      artwork.grid_rows
-    );
-
-    const metadataArweaveId = await uploadMetadataToArweave(metadata);
-    const metadataUrl = arweaveUrl(metadataArweaveId);
-
-    // ── Step 6: Mint NFT on XRPL ────────────────────────────────────────────
-    const mintResult = await mintCellNFT(metadataUrl, walletAddress, cellNumber, saleAmountXrp);
-
-    if (!mintResult.success) {
-      // Mint failed — release the reservation so the cell becomes available again
-      await releaseCell(cellNumber);
-      return NextResponse.json(
-        { error: "NFT mint failed" },
-        { status: 500 }
-      );
-    }
-
-    // ── Step 7: Confirm cell reservation with NFT details ───────────────────
-    const cellConfirmed = await confirmCell(
-      cellNumber,
-      mintResult.nftTokenId,
-      metadataUrl,
-      mintResult.offerId,
-      certificateUrl,
-      saleAmountXrp
-    );
-
-    if (!cellConfirmed) {
-      console.error("CRITICAL: NFT minted but cell confirmation failed", {
-        cellNumber,
-        walletAddress,
-        nftTokenId: mintResult.nftTokenId,
+      return NextResponse.json({
+        success: true,
+        cell: {
+          cellNumber,
+          gridX,
+          gridY,
+        },
+        nft: {
+          tokenId: cellRow.nft_id,
+          ownerAddress: artwork.charity_wallet_address,
+        },
+        amountXrp: saleAmountXrp,
       });
-    }
 
-    // ── Step 8: Update holder record ────────────────────────────────────────
-    await upsertHolder(walletAddress);
-
-    // ── Step 9: Return success ──────────────────────────────────────────────
-    return NextResponse.json({
-      success: true,
-      mode,
-      cell: {
-        cellNumber,
-        gridX,
-        gridY,
-      },
-      nft: {
-        tokenId: mintResult.nftTokenId,
-        mintTxHash: mintResult.mintTxHash,
-        offerTxHash: mintResult.offerTxHash,
-        offerId: mintResult.offerId,
-      },
-      metadata: {
-        arweaveId: metadataArweaveId,
-        arweaveUrl: metadataUrl,
-      },
-      certificate: {
-        arweaveId: certificateArweaveId,
-        arweaveUrl: certificateUrl,
-      },
-      message: `Cell #${cellNumber.toString().padStart(4, "0")} minted successfully via ${mode} mode`,
-    });
-
-    } catch (mintError) {
-      // Something failed after reservation — release cell so it's available again
+    } catch (lookupError) {
       await releaseCell(cellNumber);
-      console.error("Mint pipeline error:", mintError);
+      console.error("Cell lookup error:", lookupError);
       return NextResponse.json(
-        { error: mintError instanceof Error ? mintError.message : "Mint failed" },
+        { error: lookupError instanceof Error ? lookupError.message : "Failed to look up cell" },
         { status: 500 }
       );
     }
@@ -331,7 +207,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Mint error:", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Mint failed" },
+      { error: error instanceof Error ? error.message : "Request failed" },
       { status: 500 }
     );
   }
