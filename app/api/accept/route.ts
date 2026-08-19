@@ -1,20 +1,20 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { createAcceptOfferPayload } from "@/lib/illiqua/xaman";
+import { createBuyOfferPayload } from "@/lib/illiqua/xaman";
 
 export async function POST(request: NextRequest) {
   try {
-    const { offerId } = await request.json();
+    const { tokenId, ownerAddress, amountXrp } = await request.json();
 
-    if (!offerId) {
+    if (!tokenId || !ownerAddress || !amountXrp) {
       return NextResponse.json(
-        { error: "offerId is required" },
+        { error: "tokenId, ownerAddress, and amountXrp are all required" },
         { status: 400 }
       );
     }
 
-    const payload = await createAcceptOfferPayload(offerId);
+    const payload = await createBuyOfferPayload(tokenId, ownerAddress, amountXrp);
 
     return NextResponse.json({
       success: true,
@@ -25,9 +25,9 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error("Accept offer payload error:", error);
+    console.error("Buy offer payload error:", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to create accept request" },
+      { error: error instanceof Error ? error.message : "Failed to create buy offer request" },
       { status: 500 }
     );
   }
