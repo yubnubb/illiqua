@@ -56,6 +56,10 @@ export type Artwork = {
   gallery_location: string | null;
   appraised_value: number | null;
   created_at: string;
+  charity_wallet_address: string | null;
+  broker_fee_bps: number | null;
+  authorized_minter_tx_hash: string | null;
+  authorized_minter_at: string | null;
 };
 
 export type Certificate = {

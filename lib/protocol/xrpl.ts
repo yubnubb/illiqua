@@ -438,3 +438,22 @@ export type XRPLNFToken = {
   transferFee: number;
   flags: number;
 };
+
+// Given a transaction hash, look up the resulting NFTokenOffer's ledger
+// index. Used after a buyer signs a buy-offer payload via Xaman — Xaman
+// only returns the transaction hash, not the resulting offer's on-ledger
+// ID, so this looks it up directly the same way mint results already are.
+// Reuses the existing extractOfferId() already in this file.
+export async function getOfferIdFromTxHash(txHash: string): Promise<string | null> {
+  const client = await getClient();
+  try {
+    const result = await client.request({
+      command: "tx",
+      transaction: txHash,
+    });
+    const meta = result.result.meta as unknown as Record<string, unknown>;
+    return extractOfferId(meta);
+  } finally {
+    await client.disconnect();
+  }
+}
