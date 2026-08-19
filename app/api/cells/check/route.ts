@@ -6,12 +6,12 @@ export async function GET(request: NextRequest) {
   try {
     const cellNumber = parseInt(request.nextUrl.searchParams.get("cellNumber") ?? "0");
 
-    let totalTokens = 100000;
+    let totalTokens = 5000;
     try {
       const artwork = await getArtwork();
-      totalTokens = artwork?.total_tokens ?? 100000;
+      totalTokens = artwork?.total_tokens ?? 5000;
     } catch {
-      totalTokens = 100000;
+      totalTokens = 5000;
     }
 
     if (!cellNumber || cellNumber < 1 || cellNumber > totalTokens) {
@@ -21,13 +21,19 @@ export async function GET(request: NextRequest) {
     const db = getSupabaseAdmin();
     const { data } = await db
       .from("cells")
-      .select("cell_number")
+      .select("status")
       .eq("cell_number", cellNumber)
       .maybeSingle();
 
+    // Under the broker model, a cell is only genuinely available if the
+    // charity has already minted and listed it. No row at all means the
+    // charity hasn't gotten to it yet — not available, same as taken from
+    // a buyer's perspective. Only status = 'listed' means it's for sale.
+    const available = data?.status === "listed";
+
     return NextResponse.json({
-      available: !data,
-      reason: data ? "taken" : "available",
+      available,
+      reason: !data ? "not_yet_minted" : available ? "available" : "taken",
     });
   } catch (error) {
     console.error("Cell check error:", error);
