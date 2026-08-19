@@ -29,16 +29,32 @@ async function getAccount(wallet: string): Promise<{
       .eq("wallet_address", wallet)
       .maybeSingle();
 
+    // 'minted' = legacy pre-broker purchases. 'sold' = the broker model's
+    // completed state, set by broker-accept. Both represent a real,
+    // completed purchase — a cell still sitting at 'reserved' isn't owned
+    // yet, so it's correctly excluded either way.
     const { data: cells, error } = await db
       .from("cells")
-      .select("cell_number, grid_x, grid_y, nft_id, certificate_arweave_url, minted_at")
+      .select("cell_number, grid_x, grid_y, nft_id, certificate_arweave_url, minted_at, sold_at")
       .eq("owner_wallet", wallet)
-      .eq("status", "minted")
+      .in("status", ["minted", "sold"])
       .order("cell_number", { ascending: true });
 
     if (error) throw error;
 
-    return { wallet, email: holder?.email ?? null, cells: cells ?? [] };
+    // Reuse the existing minted_at field rather than touching the JSX
+    // below — legacy cells already have minted_at set; broker-settled
+    // cells only have sold_at, so fall back to that under the same name.
+    const normalizedCells: AccountCell[] = (cells ?? []).map((c) => ({
+      cell_number: c.cell_number,
+      grid_x: c.grid_x,
+      grid_y: c.grid_y,
+      nft_id: c.nft_id,
+      certificate_arweave_url: c.certificate_arweave_url,
+      minted_at: c.minted_at ?? c.sold_at,
+    }));
+
+    return { wallet, email: holder?.email ?? null, cells: normalizedCells };
   } catch (error) {
     console.error("Account lookup error:", error);
     return null;
