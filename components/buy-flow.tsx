@@ -4,7 +4,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 type Mode = "next" | "random" | "pick";
-type Step = "email" | "select" | "showcase" | "minting" | "paying" | "done" | "error";
+type Step = "email" | "select" | "showcase" | "minting" | "paying" | "settling" | "done" | "error";
 
 type BuyFlowProps = {
   walletAddress: string;
@@ -13,8 +13,10 @@ type BuyFlowProps = {
 };
 
 // Maps internal Step to the 0-4 index used by the left-column step journey
-// in app/purchase/page.tsx. "error" reports nothing — the journey stays on
-// whatever step it was on when things broke.
+// in app/purchase/page.tsx. "settling" shares an index with "paying" — both
+// are the same visual step in that journey, just two phases of it. "error"
+// reports nothing — the journey stays on whatever step it was on when
+// things broke.
 function progressIndexForStep(step: Step): number | null {
   switch (step) {
     case "email":
@@ -24,6 +26,7 @@ function progressIndexForStep(step: Step): number | null {
     case "minting":
       return 2;
     case "paying":
+    case "settling":
       return 3;
     case "done":
       return 4;
@@ -81,7 +84,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const [deepLink, setDeepLink] = useState<string | null>(null);
   const [mintSeconds, setMintSeconds] = useState(0);
   const [mintStage, setMintStage] = useState(0);
-  const [result, setResult] = useState<{ cellNumber: number; tokenId: string; offerId: string } | null>(null);
+  const [result, setResult] = useState<{ cellNumber: number; tokenId: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [certificateUrl, setCertificateUrl] = useState<string | null>(null);
   const [certificateFound, setCertificateFound] = useState(false);
@@ -91,7 +94,10 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   const [customAmount, setCustomAmount] = useState("");
   const [payingTimedOut, setPayingTimedOut] = useState(false);
   const cleanupWsRef = useRef<(() => void) | null>(null);
-  const payingContextRef = useRef<{ cellNumber: number; tokenId: string; offerId: string } | null>(null);
+  // No more offerId — nothing about "accepting" happens on the buyer's
+  // side anymore. cellNumber is what /api/buy/status needs to complete
+  // settlement once the buy offer is signed.
+  const payingContextRef = useRef<{ cellNumber: number; tokenId: string } | null>(null);
   const payloadUuidRef = useRef<string | null>(null);
   const resolvedRef = useRef(false);
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -114,10 +120,13 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
   useEffect(() => () => closeSocket(), [closeSocket]);
   useEffect(() => () => stopPolling(), [stopPolling]);
 
-  // Single completion path for the accept-and-pay step — called from the
-  // WebSocket, the visibilitychange fallback, and the polling fallback, so
-  // none of them can duplicate or race the transition into "done"/"error".
-  const handleAcceptResolution = useCallback((signed: boolean) => {
+  // ── Buy offer resolved — signing the buy offer isn't the finish line
+  // anymore. Once signed, Illiqua still has to broker-accept before the
+  // sale is actually settled. This now makes a real network call and
+  // waits on it, rather than immediately declaring victory. Called from
+  // the WebSocket, the visibilitychange fallback, and the polling
+  // fallback, so none of them can duplicate or race this.
+  const handleAcceptResolution = useCallback(async (signed: boolean, uuid: string) => {
     if (resolvedRef.current) return;
     resolvedRef.current = true;
 
@@ -126,14 +135,34 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
 
     const ctx = payingContextRef.current;
 
-    if (signed && ctx) {
-      log("Accepted and paid ✓", ctx);
-      setResult(ctx);
-      setStep("done");
-    } else {
-      log("Accept-and-pay rejected by user");
+    if (!signed || !ctx) {
+      log("Buy offer rejected by user");
       setStep("error");
-      setError("Payment was rejected in Xaman");
+      setError("Buy offer was rejected in Xaman");
+      return;
+    }
+
+    log("Buy offer signed — settling purchase", ctx);
+    setStep("settling");
+
+    try {
+      const res = await fetch(`/api/buy/status/${uuid}?cellNumber=${ctx.cellNumber}`);
+      const data = await res.json();
+      log("GET /api/buy/status ←", data);
+
+      if (data.settled) {
+        log("Purchase settled ✓", { cell: data.cell, nft: data.nft });
+        setResult({ cellNumber: data.cell.cellNumber, tokenId: data.nft.tokenId });
+        setStep("done");
+      } else {
+        log("Settlement failed ✗", data.settleError);
+        setStep("error");
+        setError(data.settleError || "Purchase could not be completed");
+      }
+    } catch (e) {
+      log("Settlement check failed ✗", e);
+      setStep("error");
+      setError(e instanceof Error ? e.message : "Failed to complete purchase");
     }
   }, [closeSocket, stopPolling]);
 
@@ -147,22 +176,22 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       const res = await fetch(`/api/xaman/status/${uuid}`);
       const data = await res.json();
       if (data.resolved) {
-        handleAcceptResolution(data.signed);
+        void handleAcceptResolution(data.signed, uuid);
       }
     } catch (e) {
       log("Fallback status check failed ✗", e);
     }
   }, [handleAcceptResolution]);
 
-  // ── Fallback detection for the accept-and-pay step ────────────────────
+  // ── Fallback detection for the buy-offer step ─────────────────────────
   // The WebSocket above is the fast path, but mobile OSes can suspend or
   // kill it while the tab is backgrounded (user switches to the Xaman app
   // to approve). These two independent mechanisms exist purely so a
-  // successful on-chain accept isn't stranded behind a dead socket:
+  // successful on-chain sign-off isn't stranded behind a dead socket:
   //   1. visibilitychange — check immediately when the tab regains focus.
-  //   2. polling every 4s, capped at 10 minutes (createAcceptOfferPayload's
-  //      expire: 10, in minutes — polling past that is pointless, Xaman
-  //      will never resolve an expired payload).
+  //   2. polling every 4s, capped at 10 minutes (createBuyOfferPayload's
+  //      expire: 5, in minutes — this cap is intentionally more generous
+  //      than that).
   // Both call the exact same handleAcceptResolution as the WebSocket.
   useEffect(() => {
     if (step !== "paying") return;
@@ -175,7 +204,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       if (Date.now() >= deadline) {
         stopPolling();
         if (!resolvedRef.current) {
-          log("Accept-and-pay polling timed out");
+          log("Buy offer polling timed out");
           setPayingTimedOut(true);
         }
         return;
@@ -325,18 +354,22 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     };
   }, [step, mode, cellInput]);
 
-  // ── Step: accept-and-pay — buyer pays 2 XRP and receives the NFT in the
-  // same Xaman transaction by accepting the sell offer created during mint ──
-  const startPay = useCallback(async (offerId: string, cellNumber: number, tokenId: string) => {
-    log("ENTER startPay", { offerId, cellNumber, tokenId });
+  // ── Step: create a buy offer for the NFT the charity already minted ────
+  const startPay = useCallback(async (
+    cellNumber: number,
+    tokenId: string,
+    ownerAddress: string,
+    amountXrp: number
+  ) => {
+    log("ENTER startPay", { cellNumber, tokenId, ownerAddress, amountXrp });
 
-    if (!offerId) {
+    if (!tokenId || !ownerAddress) {
       setStep("error");
-      setError("Mint succeeded but no offer ID was returned — cannot deliver certificate");
+      setError("Cell lookup succeeded but the NFT details were incomplete — cannot create a buy offer");
       return;
     }
 
-    payingContextRef.current = { cellNumber, tokenId, offerId };
+    payingContextRef.current = { cellNumber, tokenId };
     resolvedRef.current = false;
     setPayingTimedOut(false);
     setStep("paying");
@@ -345,28 +378,28 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       const res = await fetch("/api/accept", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ offerId }),
+        body: JSON.stringify({ tokenId, ownerAddress, amountXrp }),
       });
 
       const data = await res.json();
       log("POST /api/accept ←", data);
 
-      if (!data.success) throw new Error(data.error || "Failed to create accept request");
+      if (!data.success) throw new Error(data.error || "Failed to create buy offer request");
 
       setQrPng(data.qrPng);
       setDeepLink(data.deepLink);
       payloadUuidRef.current = data.uuid;
-      log("Accept-and-pay payload created — opening websocket", { uuid: data.uuid });
+      log("Buy offer payload created — opening websocket", { uuid: data.uuid });
 
       cleanupWsRef.current = listenToXamanSocket(
         data.websocketUrl,
-        (signed) => handleAcceptResolution(signed)
+        (signed) => void handleAcceptResolution(signed, data.uuid)
       );
 
     } catch (e) {
-      log("Accept-and-pay flow failed ✗", e);
+      log("Buy offer flow failed ✗", e);
       setStep("error");
-      setError(e instanceof Error ? e.message : "Failed to start payment");
+      setError(e instanceof Error ? e.message : "Failed to start purchase");
     }
   }, [handleAcceptResolution]);
 
@@ -437,12 +470,13 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
     setStep("showcase");
   }, [mode, cellInput, cellAvailability, walletAddress, closeSocket, paymentAmount]);
 
-  // ── Step: mint the NFT server-side, no Xaman interaction yet ─────────────
+  // ── Step: reserve the cell and look up its NFT — nothing mints here ──────
+  // anymore, the charity already minted and listed this cell ahead of time.
   const startMint = useCallback(async () => {
     setError(null);
     closeSocket();
 
-    log("Starting mint", { walletAddress, mode, cellInput: cellInput || undefined });
+    log("Starting purchase", { walletAddress, mode, cellInput: cellInput || undefined });
     setStep("minting");
 
     try {
@@ -465,13 +499,13 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       const data = await res.json();
       log("POST /api/mint ←", data);
 
-      if (!data.success) throw new Error(data.error || "Failed to mint");
+      if (!data.success) throw new Error(data.error || "Failed to reserve cell");
 
-      void startPay(data.nft.offerId, data.cell.cellNumber, data.nft.tokenId);
+      void startPay(data.cell.cellNumber, data.nft.tokenId, data.nft.ownerAddress, data.amountXrp);
     } catch (e) {
-      log("Mint failed ✗", e);
+      log("Reservation failed ✗", e);
       setStep("error");
-      setError(e instanceof Error ? e.message : "Minting failed");
+      setError(e instanceof Error ? e.message : "Reservation failed");
     }
   }, [mode, cellInput, walletAddress, paymentAmount, previewCellNumber, closeSocket, startPay]);
 
@@ -756,7 +790,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             style={MONO}
             className="w-full bg-[#FFD700] text-[#0a0a08] text-[13px] tracking-[0.25em] uppercase py-5 rounded-[2px] hover:bg-[#FFD700]/90 transition-colors cursor-pointer"
           >
-            Mint and Pay {paymentAmount} XRP
+            Buy for {paymentAmount} XRP
           </button>
 
           <button
@@ -772,14 +806,14 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       {step === "minting" && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
           <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
-            Minting your certificate
+            Confirming your cell
           </h1>
 
           <div className="flex flex-col items-center gap-6 mt-4 w-full max-w-[400px]">
             <div className="w-6 h-6 border-2 border-white/20 border-t-[#FFD700]/70 rounded-full animate-spin" />
             <div className="flex flex-col items-center gap-1 w-full">
               <p style={MONO} className="text-[12px] text-white/60 uppercase tracking-[0.1em]">
-                {["Reserving your cell", "Minting on XRP Ledger", "Creating your sell offer", "Almost there..."][mintStage]}
+                {["Reserving your cell", "Confirming with the charity", "Preparing your offer", "Almost there..."][mintStage]}
               </p>
               <p style={MONO} className="text-[11px] text-white/30">
                 {mintSeconds}s
@@ -792,7 +826,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
               />
             </div>
             <p style={MONO} className="text-[11px] text-white/25 text-center">
-              Please keep this window open while we mint your certificate.
+              Please keep this window open.
             </p>
           </div>
         </div>
@@ -801,7 +835,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
       {step === "paying" && qrPng && (
         <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
           <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
-            Accept and pay {paymentAmount} XRP
+            Confirm your offer of {paymentAmount} XRP
           </h1>
 
           <div className="flex flex-col items-center gap-4 bg-[#141410] border border-white/10 rounded-[4px] p-6 w-full max-w-[400px] mx-auto px-4">
@@ -809,7 +843,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
               {[
                 "Open your Xaman app on your phone",
                 "Scan the QR code below",
-                `Review and slide to accept. You will pay ${paymentAmount} XRP and receive your certificate`,
+                `Review and slide to confirm your offer of ${paymentAmount} XRP. Your certificate follows once the sale settles.`,
               ].map((line, i) => (
                 <p key={line} style={MONO} className="text-[12px] text-white/40 text-left">
                   {i + 1}. {line}
@@ -837,7 +871,7 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
               <div className="border border-[#FFD700]/30 bg-[#FFD700]/5 rounded-[4px] px-4 py-3 w-full">
                 <p style={MONO} className="text-[11px] text-white/50 leading-relaxed mb-3">
                   This is taking longer than expected. If you already approved in Xaman,
-                  your certificate may still be on its way — check again below.
+                  your purchase may still be settling — check again below.
                 </p>
                 <button
                   onClick={() => void checkAcceptStatus()}
@@ -856,6 +890,24 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
             >
               Cancel
             </button>
+          </div>
+        </div>
+      )}
+
+      {step === "settling" && (
+        <div className="flex flex-col items-center w-full max-w-[480px] mx-auto text-center">
+          <h1 style={SERIF} className="text-[40px] font-light text-white/92 mb-8">
+            Completing your purchase
+          </h1>
+
+          <div className="flex flex-col items-center gap-6 mt-4 w-full max-w-[400px]">
+            <div className="w-6 h-6 border-2 border-white/20 border-t-[#FFD700]/70 rounded-full animate-spin" />
+            <p style={MONO} className="text-[12px] text-white/60 uppercase tracking-[0.1em]">
+              Your offer was confirmed — settling the sale on-chain
+            </p>
+            <p style={MONO} className="text-[11px] text-white/25 text-center">
+              Please keep this window open for a few more seconds.
+            </p>
           </div>
         </div>
       )}
