@@ -447,11 +447,25 @@ export type XRPLNFToken = {
 export async function getOfferIdFromTxHash(txHash: string): Promise<string | null> {
   const client = await getClient();
   try {
-    const result = await client.request({
-      command: "tx",
-      transaction: txHash,
-    });
-    const meta = result.result.meta as unknown as Record<string, unknown>;
+    // meta only exists once the transaction is included in a validated
+    // ledger — Xaman reporting "signed" just means submitted, not yet
+    // validated. Retry rather than crash on the first check, same
+    // reasoning as the Xaman payload status retry.
+    let meta: Record<string, unknown> | undefined;
+    let attempts = 0;
+    while (!meta && attempts < 5) {
+      const result = await client.request({
+        command: "tx",
+        transaction: txHash,
+      });
+      meta = result.result.meta as unknown as Record<string, unknown> | undefined;
+      if (!meta) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      attempts++;
+    }
+ 
+    if (!meta) return null;
     return extractOfferId(meta);
   } finally {
     await client.disconnect();
