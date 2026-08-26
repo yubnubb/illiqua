@@ -96,7 +96,7 @@ export default function OfferingsPage() {
                   <img
                     src={art.charityLogo}
                     alt={art.charityName}
-                    className="w-full h-auto max-h-[70px] object-contain"
+                    className="w-full h-auto max-h-[140px] object-contain"
                   />
                   <span
                     style={MONO}
