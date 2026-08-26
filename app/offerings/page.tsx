@@ -27,7 +27,7 @@ const OFFERINGS = [
     price: "2 XRP",
     status: "active",
     image: "/artwork/Ominous_Ripples_373.png",
-    charityLogo: "/charity/war-child-logo.png",
+    charityLogo: "/charity/Logo-red-war-child.png",
     charityName: "War Child",
   },
   // Future artworks get added here as they are tokenized
