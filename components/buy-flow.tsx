@@ -155,9 +155,14 @@ export default function BuyFlow({ walletAddress, onComplete, onStepChange }: Buy
         setResult({ cellNumber: data.cell.cellNumber, tokenId: data.nft.tokenId });
         setStep("done");
       } else {
-        log("Settlement failed ✗", data.settleError);
+        // /api/buy/status has two different failure shapes depending on
+        // which branch it fails in — some return settleError, others
+        // return a plain error field. Check both rather than silently
+        // swallowing whichever one wasn't checked.
+        const failureMessage = data.settleError || data.error || "Purchase could not be completed";
+        log("Settlement failed ✗", failureMessage);
         setStep("error");
-        setError(data.settleError || "Purchase could not be completed");
+        setError(failureMessage);
       }
     } catch (e) {
       log("Settlement check failed ✗", e);
