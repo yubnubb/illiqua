@@ -149,7 +149,7 @@ export default function GalleryPage() {
       //    underneath only where cells have been claimed.
       if (artworkLoaded && artworkImgRef.current) {
         // ── Layer 1: Draw artwork as base ──────────────────────────────
-        ctx.filter = "blur(12px)";
+        ctx.filter = "none";
         ctx.drawImage(
           artworkImgRef.current,
           OFFSET_X,

@@ -78,7 +78,7 @@ export default function OfferingsPage() {
                 <img
                   src={art.image}
                   alt={`${art.name} by ${art.artist}`}
-                  className="w-full h-full object-contain blur-md scale-105"
+                  className="w-full h-full object-contain"
                 />
               </div>
 
