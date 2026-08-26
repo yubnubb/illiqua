@@ -61,12 +61,12 @@ export default async function HomePage() {
           </p>
 
           <h1 style={SERIF} className="text-[42px] md:text-[72px] font-light leading-[1.05] md:leading-[1.0] tracking-[-0.02em] text-white/92 max-w-[800px] mb-8">
-            Fund a fraction of<br />
-            <em className="text-white/38">Art History.</em>
+            Turn donated art into<br />
+            <em className="text-white/38">real charitable impact.</em>
           </h1>
 
           <p style={SERIF} className="text-[16px] md:text-[20px] font-light text-white/35 max-w-[520px] leading-relaxed mb-14">
-            A permanent on-chain receipt for every gift — Illiqua turns donated artwork
+            A permanent on-chain receipt for every gift. Illiqua turns donated artwork
             into thousands of on-chain contribution receipts, crowdfunding its full value
             for charities and museums through collectors, artist fans, and donors worldwide.
           </p>
