@@ -11,16 +11,24 @@ export const metadata = {
 };
 
 const isTestnet = process.env.XRPL_NETWORK?.includes("altnet");
+
+// TEMPORARY — reveals the real artwork/artist name for the War Child demo
+// video, same approach as the earlier blur removal. Revert by setting
+// this back to false once recording is done.
+const DEMO_MODE = true;
+
 const OFFERINGS = [
   {
     slug: "ominous-ripples",
-    name: isTestnet ? "Test Certificate" : "Ominous Ripples",
-    artist: isTestnet ? "John / Jane Doe" : "Shepard Fairey",
+    name: isTestnet && !DEMO_MODE ? "Test Certificate" : "Ominous Ripples",
+    artist: isTestnet && !DEMO_MODE ? "John / Jane Doe" : "Shepard Fairey",
     edition: "373 of 500",
     cells: "5,000",
     price: "2 XRP",
     status: "active",
     image: "/artwork/Ominous_Ripples_373.png",
+    charityLogo: "/charity/war-child-logo.png",
+    charityName: "War Child",
   },
   // Future artworks get added here as they are tokenized
 ];
@@ -82,6 +90,23 @@ export default function OfferingsPage() {
                 />
               </div>
 
+              {/* Charity logo — who this campaign benefits */}
+              {art.charityLogo && (
+                <div className="w-full h-[120px] md:h-auto md:w-[160px] flex-shrink-0 bg-white/[0.02] border border-white/10 rounded-[2px] flex flex-col items-center justify-center gap-3 p-4">
+                  <img
+                    src={art.charityLogo}
+                    alt={art.charityName}
+                    className="w-full h-auto max-h-[70px] object-contain"
+                  />
+                  <span
+                    style={MONO}
+                    className="text-[9px] tracking-[0.15em] text-white/25 uppercase text-center"
+                  >
+                    Benefiting {art.charityName}
+                  </span>
+                </div>
+              )}
+
               {/* Artwork info and actions */}
               <div className="bg-white/[0.02] border border-white/10 rounded-[4px] p-8 flex flex-col md:flex-row md:items-center justify-between flex-1 min-h-[220px] gap-6">
                 <div>
@@ -128,7 +153,7 @@ export default function OfferingsPage() {
                     style={MONO}
                     className="border border-white/15 text-white/40 text-[12px] tracking-[0.15em] uppercase px-5 py-3.5 rounded-[2px] hover:border-white/35 hover:text-white/70 transition-colors cursor-pointer text-center"
                   >
-                    Campaign Details
+                    {art.charityName} Campaign Details
                   </Link>
                 </div>
               </div>
