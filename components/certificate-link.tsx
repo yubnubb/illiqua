@@ -5,7 +5,24 @@ import { useState, useEffect } from "react";
 const MONO = { fontFamily: "'DM Mono', monospace" };
 
 function isCertificateReady(mintedAt: string): boolean {
-  const mintTime = new Date(mintedAt.endsWith("Z") ? mintedAt : mintedAt + "Z").getTime();
+  // Postgres/PostgREST can return a timestamptz in any of three shapes:
+  // "...Z" (already valid), "...+00:00" / "...+00" (already valid, just
+  // not the literal "Z"), or a bare "YYYY-MM-DD HH:MM:SS" with no
+  // timezone info at all (ambiguous — needs "Z" appended, or the browser
+  // treats it as local time). The old check only handled the first and
+  // third shapes — blindly appending "Z" to the second produced an
+  // invalid, unparseable string.
+  const hasTimezoneInfo = /Z$|[+-]\d{2}:?\d{2}$/.test(mintedAt);
+  const normalized = hasTimezoneInfo ? mintedAt : mintedAt + "Z";
+  const mintTime = new Date(normalized).getTime();
+
+  if (Number.isNaN(mintTime)) {
+    // If this still can't be parsed, don't silently hide the certificate
+    // forever — fail open instead, so a parsing edge case doesn't
+    // permanently mask something that's actually ready.
+    return true;
+  }
+
   const now = Date.now();
   const tenMinutes = 10 * 60 * 1000;
   return (now - mintTime) > tenMinutes;
