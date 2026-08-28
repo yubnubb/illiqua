@@ -4,7 +4,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/illiqua/supabase-admin";
 
 const ILLIQUA_TAXON = 1337;
-const TRANSFER_FEE = 3000;
+// Illiqua's fee is already collected explicitly and correctly through the
+// broker-accept step's NFTokenBrokerFee. This is set to 0 deliberately —
+// a nonzero value here would fire XRPL's native resale royalty on every
+// single sale (issuer != owner is always true under this architecture,
+// not just on genuine resales), silently taking an extra cut from the
+// charity on top of the intended broker fee. Confirmed on cell 235:
+// TransferFee: 3000 (3%) took an unintended extra 3% from every sale.
+const TRANSFER_FEE = 0;
 
 // Wide open on purpose — this endpoint is gated by MANIFEST_ACCESS_TOKEN,
 // which is the real security boundary. CORS is only about which browser
